@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Gopher from "./Gopher.jsx";
 import { Castle, Cloud, House, Pine, Tree, Carrot } from "./Scenery.jsx";
 import { MAP_W, MAP_H, themeFor, trailPath } from "../themes.js";
@@ -30,6 +30,18 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [gopherAt.from, gopherAt.to]);
 
+  // The map is taller than most screens, so bring Gofi's spot into view.
+  const gopherRef = useRef(null);
+  useEffect(() => {
+    const el = gopherRef.current;
+    if (!el || typeof el.scrollIntoView !== "function") return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    }
+  }, [gopherAt.to, walking]);
+
   const g = themeFor(pos);
   const focus = levels.find((l) => l.id === (hover ?? gopherAt.to));
 
@@ -45,6 +57,10 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
             <linearGradient id="map-land" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#a9dc7f" />
               <stop offset="1" stopColor="#7cc576" />
+            </linearGradient>
+            <linearGradient id="far-land" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#b9d77a" />
+              <stop offset="1" stopColor="#e8b968" />
             </linearGradient>
             <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
               <feDropShadow dx="0" dy="4" stdDeviation="3" floodOpacity=".25" />
@@ -89,6 +105,71 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
           </g>
           <path d="M488 466 Q520 440 552 466" fill="none" stroke="#8a5a3b" strokeWidth="8" />
           <Carrot x={140} y={600} s={0.8} rot={30} />
+
+          {/* the Autumn Lands, south of the valley (levels 11-22) */}
+          <path d="M0 655 Q180 615 380 650 T760 645 T1000 630 L1000 1180 L0 1180 Z" fill="url(#far-land)" />
+          <path d="M0 930 Q260 890 520 930 T1000 910 L1000 1180 L0 1180 Z" fill="#e0a85a" opacity=".45" />
+          {/* the river ends in a lake */}
+          <path d="M470 640 L520 640 Q530 660 515 675 L470 680 Q462 660 470 640 Z" fill="#5fb0d8" />
+          <ellipse cx="480" cy="690" rx="62" ry="22" fill="#5fb0d8" />
+          <path d="M455 688 q14 -5 28 0" stroke="#bfe7ff" strokeWidth="3" fill="none" strokeLinecap="round" />
+          {/* Gopher Peak */}
+          <path d="M820 890 L940 690 L1060 890 Z" fill="#a7b4c4" />
+          <path d="M940 690 L972 744 L952 734 L938 748 L922 734 L908 744 Z" fill="#fff" />
+          <line x1="940" y1="690" x2="940" y2="660" stroke="#2b3a4a" strokeWidth="3" />
+          <path className="flag" d="M940 660 L962 667 L940 674 Z" fill="#f6c445" />
+          {/* weather vane on Weather Hill */}
+          <g transform="translate(965 400)" stroke="#2b3a4a" strokeWidth="3" strokeLinecap="round">
+            <line x1="0" y1="0" x2="0" y2="-52" />
+            <path d="M-16 -46 L16 -46 M10 -52 L16 -46 L10 -40" fill="none" />
+            <circle cx="0" cy="-52" r="4" fill="#f6c445" />
+          </g>
+          {/* mine entrance */}
+          <g transform="translate(950 640)">
+            <path d="M-34 0 L-34 -26 Q0 -58 34 -26 L34 0 Z" fill="#8a6a4a" stroke="#2b3a4a" strokeWidth="3" />
+            <path d="M-20 0 L-20 -20 Q0 -40 20 -20 L20 0 Z" fill="#2c1b0f" />
+          </g>
+          {/* signpost */}
+          <g transform="translate(770 700)" stroke="#2b3a4a" strokeWidth="2">
+            <rect x="-3" y="-40" width="6" height="40" fill="#8a5a3b" />
+            <path d="M-26 -40 L18 -40 L26 -33 L18 -26 L-26 -26 Z" fill="#f6c445" />
+          </g>
+          {/* barn */}
+          <g transform="translate(235 715)">
+            <rect x="-30" y="-34" width="60" height="34" fill="#d9534f" stroke="#2b3a4a" strokeWidth="2.5" />
+            <path d="M-36 -32 L0 -58 L36 -32 Z" fill="#a23b37" stroke="#2b3a4a" strokeWidth="2.5" strokeLinejoin="round" />
+            <path d="M-10 0 L-10 -20 L10 -20 L10 0 M-10 -20 L10 0 M10 -20 L-10 0" fill="#fff3de" stroke="#fff3de" strokeWidth="2" />
+          </g>
+          {/* pebble pond */}
+          <ellipse cx="225" cy="860" rx="44" ry="15" fill="#5fb0d8" />
+          {[[190, 872], [258, 868], [215, 878]].map(([x, y]) => (
+            <ellipse key={x} cx={x} cy={y} rx="7" ry="4" fill="#9aa5ad" stroke="#2b3a4a" strokeWidth="1.5" />
+          ))}
+          {/* wagon */}
+          <g transform="translate(55 1050)">
+            <rect x="-28" y="-26" width="56" height="20" fill="#c08a4f" stroke="#2b3a4a" strokeWidth="2.5" />
+            <circle cx="-16" cy="-4" r="8" fill="#6b4529" stroke="#2b3a4a" strokeWidth="2.5" />
+            <circle cx="16" cy="-4" r="8" fill="#6b4529" stroke="#2b3a4a" strokeWidth="2.5" />
+          </g>
+          {/* lanterns */}
+          <path d="M410 930 Q470 950 530 930" fill="none" stroke="#2b3a4a" strokeWidth="2" />
+          {[430, 470, 510].map((x, i) => (
+            <rect key={x} x={x - 6} y={934 + (i === 1 ? 8 : 0)} width="12" height="16" rx="5" fill="#ffd34d" stroke="#2b3a4a" strokeWidth="2" />
+          ))}
+          {/* echo cave */}
+          <g transform="translate(735 1150)">
+            <path d="M-70 0 Q-60 -70 0 -76 Q60 -70 70 0 Z" fill="#7d7670" stroke="#2b3a4a" strokeWidth="3" />
+            <path d="M-26 0 Q-24 -38 0 -40 Q24 -38 26 0 Z" fill="#1d1f3a" />
+          </g>
+          {/* podium */}
+          <g transform="translate(895 1050)" stroke="#2b3a4a" strokeWidth="2.5">
+            <rect x="-14" y="-34" width="28" height="34" fill="#f6c445" />
+            <rect x="-40" y="-22" width="26" height="22" fill="#cfd6dc" />
+            <rect x="14" y="-14" width="26" height="14" fill="#e0a06a" />
+          </g>
+          {[[50, 720], [600, 690], [570, 880], [255, 930], [700, 880], [60, 1150], [390, 1150], [980, 1150]].map(([x, y], i) => (
+            <Tree key={`a${i}`} x={x} y={y} s={0.7} color={["#e07a2f", "#d9a12b", "#c4532d"][i % 3]} />
+          ))}
 
           {/* the trail */}
           <path d={path} fill="none" stroke="#f3e2bd" strokeWidth="18" strokeLinecap="round" />
@@ -142,6 +223,7 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
         </svg>
 
         <div
+          ref={gopherRef}
           className="map-gopher"
           style={{ left: `${(g.x / MAP_W) * 100}%`, top: `${(g.y / MAP_H) * 100}%` }}
           aria-hidden="true"

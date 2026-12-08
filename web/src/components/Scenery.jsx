@@ -93,7 +93,7 @@ export function LevelScene({ theme }) {
         </linearGradient>
       </defs>
       <rect width="600" height="260" fill={`url(#${gid})`} />
-      {theme.props === "night" ? (
+      {theme.props === "night" || theme.dark ? (
         <>
           <Stars count={30} w={600} h={150} />
           <circle cx="500" cy="50" r="24" fill="#fff6c9" />
@@ -192,6 +192,172 @@ function SceneProps({ kind }) {
       );
     case "castle":
       return <Castle x={460} y={214} s={1} />;
+    case "windy":
+      return (
+        <>
+          <g transform="translate(450 214)" stroke="#2b3a4a" strokeWidth="4" strokeLinecap="round">
+            <line x1="0" y1="0" x2="0" y2="-84" />
+            <path d="M-40 -72 L40 -72 M28 -84 L40 -72 L28 -60" fill="none" />
+            <path d="M-40 -72 L-52 -82 L-52 -62 Z" fill="#e05a47" />
+            <circle cx="0" cy="-84" r="7" fill="#f6c445" />
+          </g>
+          <path d="M250 150 q40 -14 80 0 M300 178 q36 -12 72 0 M520 150 q30 -10 60 0" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity=".8" />
+          <Tree x={560} y={212} s={0.8} />
+        </>
+      );
+    case "mine":
+      return (
+        <>
+          <path d="M330 220 Q380 90 470 80 Q570 90 600 220 Z" fill="#8a6a4a" stroke="#2b3a4a" strokeWidth="3" />
+          <path d="M420 220 L420 160 Q465 120 510 160 L510 220 Z" fill="#2c1b0f" stroke="#5b4334" strokeWidth="8" />
+          <path d="M150 236 L560 236 M150 248 L560 248" stroke="#6b4529" strokeWidth="4" />
+          {[170, 210, 250, 290, 330, 370].map((x) => <line key={x} x1={x} y1="232" x2={x} y2="252" stroke="#6b4529" strokeWidth="4" />)}
+          {[130, 170].map((x, i) => <Carrot key={x} x={x} y={204} rot={i ? 20 : -15} />)}
+        </>
+      );
+    case "signs":
+      return (
+        <>
+          {[[150, -8, "#f6c445"], [430, 6, "#00add8"]].map(([x, rot, c]) => (
+            <g key={x} transform={`translate(${x} 214)`}>
+              <rect x="-5" y="-70" width="10" height="70" fill="#8a5a3b" stroke="#2b3a4a" strokeWidth="2.5" />
+              <g transform={`rotate(${rot} 0 -60)`}>
+                <rect x="-60" y="-86" width="120" height="34" rx="4" fill={c} stroke="#2b3a4a" strokeWidth="3" />
+                <path d="M-44 -69 H44" stroke="#2b3a4a" strokeWidth="4" strokeDasharray="10 6" />
+              </g>
+            </g>
+          ))}
+          <g transform="translate(540 214)">
+            <rect x="-12" y="-30" width="24" height="30" fill="#e05a47" stroke="#2b3a4a" strokeWidth="2.5" />
+            <line x1="0" y1="-30" x2="18" y2="-60" stroke="#8a5a3b" strokeWidth="5" />
+          </g>
+        </>
+      );
+    case "library":
+      return (
+        <g transform="translate(430 216)">
+          <rect x="-110" y="-76" width="220" height="76" fill="#efe4c8" stroke="#2b3a4a" strokeWidth="3" />
+          <path d="M-126 -74 L0 -112 L126 -74 Z" fill="#7a6aa8" stroke="#2b3a4a" strokeWidth="3" strokeLinejoin="round" />
+          {[-80, -40, 40, 80].map((x) => <rect key={x} x={x - 7} y="-68" width="14" height="68" fill="#fff8e6" stroke="#2b3a4a" strokeWidth="2" />)}
+          <path d="M-18 0 L-18 -48 Q0 -64 18 -48 L18 0 Z" fill="#5b4334" stroke="#2b3a4a" strokeWidth="2.5" />
+          <g transform="translate(-190 -10) rotate(-12)">
+            <rect x="-26" y="-14" width="52" height="28" fill="#fff3d6" stroke="#2b3a4a" strokeWidth="2" />
+            <circle cx="-26" cy="0" r="7" fill="#e9c58f" stroke="#2b3a4a" strokeWidth="2" />
+            <circle cx="26" cy="0" r="7" fill="#e9c58f" stroke="#2b3a4a" strokeWidth="2" />
+          </g>
+        </g>
+      );
+    case "barn":
+      return (
+        <>
+          <g transform="translate(440 216)">
+            <rect x="-80" y="-64" width="160" height="64" fill="#d9534f" stroke="#2b3a4a" strokeWidth="3" />
+            <path d="M-92 -62 L0 -108 L92 -62 Z" fill="#a23b37" stroke="#2b3a4a" strokeWidth="3" strokeLinejoin="round" />
+            <rect x="-30" y="-46" width="60" height="46" fill="#fff3de" stroke="#2b3a4a" strokeWidth="2.5" />
+            <path d="M-30 -46 L30 0 M30 -46 L-30 0" stroke="#d9534f" strokeWidth="5" />
+          </g>
+          {[150, 200, 250].map((x, i) => (
+            <circle key={x} cx={x} cy={206 + (i % 2) * 6} r={14 + i * 2} fill={["#d6336c", "#f08a24", "#8a3b8f"][i]} stroke="#2b3a4a" strokeWidth="2" />
+          ))}
+        </>
+      );
+    case "pond":
+      return (
+        <>
+          <ellipse cx="380" cy="228" rx="170" ry="26" fill="#3e95c4" />
+          <ellipse cx="350" cy="222" rx="60" ry="8" fill="#bfe7ff" opacity=".5" />
+          {[230, 300, 470, 520].map((x, i) => (
+            <ellipse key={x} cx={x} cy={238 + (i % 2) * 4} rx="14" ry="7" fill="#9aa5ad" stroke="#2b3a4a" strokeWidth="2" />
+          ))}
+          <g className="twinkle"><circle cx="420" cy="226" r="9" fill="#b98cff" stroke="#2b3a4a" strokeWidth="2" /></g>
+          <Tree x={570} y={210} s={0.8} color="#6aa84f" />
+        </>
+      );
+    case "wagon":
+      return (
+        <g transform="translate(420 214)">
+          <rect x="-90" y="-60" width="180" height="44" fill="#c08a4f" stroke="#2b3a4a" strokeWidth="3" />
+          <path d="M-90 -40 H90" stroke="#8a5a3b" strokeWidth="3" />
+          {[-50, 50].map((x) => (
+            <g key={x}>
+              <circle cx={x} cy="-12" r="22" fill="#6b4529" stroke="#2b3a4a" strokeWidth="3" />
+              <circle cx={x} cy="-12" r="5" fill="#2b3a4a" />
+            </g>
+          ))}
+          <line x1="90" y1="-30" x2="140" y2="-10" stroke="#8a5a3b" strokeWidth="6" strokeLinecap="round" />
+          {[-60, -30, 0, 30, 60].map((x, i) => <Carrot key={x} x={x} y={-62} s={0.7} rot={i * 15 - 30} />)}
+        </g>
+      );
+    case "autumn":
+      return (
+        <>
+          {[70, 170, 430, 530].map((x, i) => (
+            <Tree key={x} x={x} y={212 + (i % 2) * 6} s={0.9 + (i % 2) * 0.2} color={["#e07a2f", "#d9a12b", "#c4532d", "#e07a2f"][i]} />
+          ))}
+          <g fill="#2b3a4a" fontSize="26" fontWeight="700" fontFamily="sans-serif">
+            <text x="270" y="190">♪</text>
+            <text x="320" y="166">♫</text>
+            <text x="370" y="192">♪</text>
+          </g>
+        </>
+      );
+    case "lanterns":
+      return (
+        <>
+          <g transform="translate(450 214)">
+            <rect x="-70" y="-70" width="140" height="70" fill="#6d4c6f" stroke="#1d1f3a" strokeWidth="3" />
+            <path d="M-84 -68 L0 -110 L84 -68 Z" fill="#46365e" stroke="#1d1f3a" strokeWidth="3" />
+            <rect x="-50" y="-50" width="40" height="30" fill="#ffd34d" />
+            <path d="M10 0 V-44 H44 V0" fill="#3a2a2a" />
+          </g>
+          <path d="M60 110 Q200 150 340 110" fill="none" stroke="#1d1f3a" strokeWidth="2" />
+          {[100, 160, 220, 280].map((x, i) => (
+            <rect key={x} className="twinkle" style={{ animationDelay: `${i * 0.3}s` }}
+              x={x - 9} y={118 + (i === 1 || i === 2 ? 12 : 2)} width="18" height="24" rx="8" fill="#ffd34d" stroke="#1d1f3a" strokeWidth="2" />
+          ))}
+        </>
+      );
+    case "cave":
+      return (
+        <>
+          <path d="M240 222 Q260 70 420 60 Q580 70 600 222 Z" fill="#7d7670" stroke="#1d1f3a" strokeWidth="3" />
+          <path d="M340 222 Q350 130 420 124 Q490 130 500 222 Z" fill="#141626" />
+          {[380, 420, 460].map((x, i) => (
+            <path key={x} d={`M${x} 128 l6 ${14 + i * 4} l6 -${14 + i * 4}`} fill="#9a938c" />
+          ))}
+          <g fill="none" stroke="#c9d3ff" strokeWidth="3" strokeLinecap="round" opacity=".7">
+            <path d="M520 150 q14 12 0 24" />
+            <path d="M540 140 q22 22 0 44" />
+          </g>
+        </>
+      );
+    case "podium":
+      return (
+        <>
+          <g transform="translate(430 216)" stroke="#2b3a4a" strokeWidth="3">
+            <rect x="-30" y="-80" width="60" height="80" fill="#f6c445" />
+            <rect x="-90" y="-54" width="60" height="54" fill="#cfd6dc" />
+            <rect x="30" y="-36" width="60" height="36" fill="#e0a06a" />
+          </g>
+          <g fill="#2b3a4a" fontWeight="900" fontSize="24" fontFamily="sans-serif" textAnchor="middle">
+            <text x="430" y="170">1</text>
+            <text x="370" y="196">2</text>
+            <text x="490" y="208">3</text>
+          </g>
+          <path d="M60 240 H580" stroke="#fff" strokeWidth="4" strokeDasharray="18 12" />
+        </>
+      );
+    case "summit":
+      return (
+        <>
+          <path d="M300 220 L450 120 L600 220 Z" fill="#a7b4c4" stroke="#2b3a4a" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M450 120 L486 144 L466 140 L450 152 L434 140 L414 144 Z" fill="#fff" />
+          <line x1="450" y1="120" x2="450" y2="88" stroke="#2b3a4a" strokeWidth="3" />
+          <path className="flag" d="M450 90 L478 98 L450 106 Z" fill="#f6c445" />
+          <Pine x={180} y={214} s={0.9} />
+          {[140, 220].map((x) => <Carrot key={x} x={x} y={216} s={0.7} rot={x === 140 ? -20 : 20} />)}
+        </>
+      );
     default:
       return (
         <>
