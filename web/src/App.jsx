@@ -96,7 +96,7 @@ export default function App() {
           <Gopher size={150} mood="happy" className="bounce title-gopher" />
           <h1>Gopher <span>Quest</span></h1>
           <p className="title-lead">
-            Help Gofi the gopher cross the land by writing real Go code. Ten short levels,
+            Help Gofi the gopher cross the land by writing real Go code. {levels.length} short levels,
             from your very first line to handling errors like a pro.
           </p>
           <ol className="title-steps" aria-label="How it works">
