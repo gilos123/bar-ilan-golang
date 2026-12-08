@@ -1,40 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { caretAfter, newHistory, record, redo, undo } from "../editHistory.js";
-
-const KEYWORDS = new Set([
-  "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "for", "func",
-  "go", "goto", "if", "import", "interface", "map", "package", "range", "return", "select", "struct",
-  "switch", "type", "var",
-]);
-const TYPES = new Set(["int", "string", "bool", "float64", "error", "byte", "rune", "any", "int64", "uint"]);
-const CONSTS = new Set(["true", "false", "nil", "iota"]);
-
-// A tiny Go tokenizer, good enough to colour beginner programs.
-const TOKEN_RE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"?|`[^`]*`?|'(?:[^'\\\n]|\\.)*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(:=|[-+*/%=<>!&|]+)/g;
-
-function highlight(code) {
-  const out = [];
-  let last = 0;
-  let m;
-  TOKEN_RE.lastIndex = 0;
-  while ((m = TOKEN_RE.exec(code))) {
-    if (m.index > last) out.push(code.slice(last, m.index));
-    const [text, comment, str, num, call, word, op] = m;
-    let cls = null;
-    if (comment) cls = "tk-comment";
-    else if (str) cls = "tk-string";
-    else if (num) cls = "tk-number";
-    else if (call) cls = KEYWORDS.has(call) ? "tk-keyword" : TYPES.has(call) ? "tk-type" : "tk-call";
-    else if (word) cls = KEYWORDS.has(word) ? "tk-keyword" : TYPES.has(word) ? "tk-type" : CONSTS.has(word) ? "tk-const" : null;
-    else if (op) cls = "tk-op";
-    out.push(cls ? <span key={m.index} className={cls}>{text}</span> : text);
-    last = m.index + text.length;
-  }
-  if (last < code.length) out.push(code.slice(last));
-  // A trailing newline needs a character after it or the last line collapses.
-  out.push("\n");
-  return out;
-}
+import { highlight } from "../highlight.jsx";
 
 // Sorts a browser edit into "type", "delete" or "other" for the undo history.
 function inputKind(ev) {
@@ -47,11 +13,16 @@ function inputKind(ev) {
 // A small code editor with no library: a transparent <textarea> where the
 // player types, laid exactly on top of a <pre> that shows the same text in
 // colour. Line numbers sit in a gutter on the left, and errorLine is marked red.
-export default function CodeEditor({ value, onChange, onRun, errorLine }) {
+// The editor grows with the code (at least MIN_ROWS rows), so the whole program
+// is visible without scrolling inside a small box. fontSize is in pixels.
+export const MIN_ROWS = 18;
+export default function CodeEditor({ value, onChange, onRun, errorLine, fontSize }) {
   const taRef = useRef(null);
   const preRef = useRef(null);
   const gutterRef = useRef(null);
   const lines = value.split("\n").length;
+  // One spare row, so a horizontal scroll bar never hides the last line.
+  const rows = Math.max(MIN_ROWS, lines + 1);
   const colored = useMemo(() => highlight(value), [value]);
 
   // Undo and redo history (see editHistory.js). A ref, because changing it
@@ -158,7 +129,11 @@ export default function CodeEditor({ value, onChange, onRun, errorLine }) {
   };
 
   return (
-    <div className="code-editor">
+    <div
+      className="code-editor"
+      data-rows={rows}
+      style={{ "--rows": rows, ...(fontSize ? { fontSize: `${fontSize}px` } : {}) }}
+    >
       <pre className="code-gutter" ref={gutterRef} aria-hidden="true">
         {Array.from({ length: lines }, (_, i) => (
           <span key={i} className={errorLine === i + 1 ? "gutter-line err" : "gutter-line"}>{i + 1}{"\n"}</span>

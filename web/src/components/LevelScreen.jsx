@@ -8,9 +8,9 @@ import { StarRow } from "./WorldMap.jsx";
 import { themeFor } from "../themes.js";
 import { RUNNER, runCode } from "../api.js";
 import { play } from "../sound.js";
-import { useRunnerStatus } from "../hooks.js";
+import { useCodeSize, useRunnerStatus } from "../hooks.js";
 import { RunnerBadge, SoundToggle } from "./HudExtras.jsx";
-import { RichText } from "../richText.jsx";
+import { Markdown } from "../markdown.jsx";
 
 // Used to show the right shortcut under the editor: ⌘+Enter on a Mac, Ctrl+Enter elsewhere.
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -59,6 +59,7 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
   // on to another level is ignored.
   const levelRef = useRef(level.id);
   const runner = useRunnerStatus();
+  const [codeSize, sizeUp, sizeDown] = useCodeSize();
   const goLoading = RUNNER === "wasm" && runner.state === "loading";
 
   useEffect(() => {
@@ -189,16 +190,16 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
 
           <div className="card lesson-card">
             <div className="card-label"><span className="chip">{level.concept}</span> Learn</div>
-            <p><RichText text={level.lesson} /></p>
+            <Markdown text={level.lesson} />
           </div>
 
           <div className="card quest-card">
             <div className="card-label">🎯 Your quest</div>
-            <p><RichText text={level.task} /></p>
+            <Markdown text={level.task} className="md-task" />
             {!showHint ? (
               <button className="btn btn-hint" onClick={revealHint}>💡 Show a hint <small>(costs 1 star)</small></button>
             ) : (
-              <pre className="hint-box">{level.hint}</pre>
+              <div className="hint-box" role="note" aria-label="Hint"><Markdown text={level.hint} /></div>
             )}
           </div>
         </section>
@@ -208,13 +209,17 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
             <div className="editor-bar">
               <span className="file-tab">main.go</span>
               <div className="editor-actions">
+                <div className="text-size" role="group" aria-label="Code text size">
+                  <button className="btn btn-ghost btn-size" onClick={sizeDown} disabled={!sizeDown} aria-label="Smaller code text" title="Smaller code text">A−</button>
+                  <button className="btn btn-ghost btn-size" onClick={sizeUp} disabled={!sizeUp} aria-label="Bigger code text" title="Bigger code text">A+</button>
+                </div>
                 <button className="btn btn-ghost" onClick={reset} disabled={running}>Reset</button>
                 <button className={`btn btn-run ${running ? "running" : ""}`} onClick={run} disabled={running}>
                   {running ? "Running…" : "▶ Run"}
                 </button>
               </div>
             </div>
-            <CodeEditor value={code} onChange={change} onRun={run} errorLine={errorLine} />
+            <CodeEditor value={code} onChange={change} onRun={run} errorLine={errorLine} fontSize={codeSize} />
             <div className="editor-foot">Tab indents · {IS_MAC ? "⌘" : "Ctrl"}+Z undoes · {IS_MAC ? "⌘" : "Ctrl"}+Enter runs</div>
           </div>
 
