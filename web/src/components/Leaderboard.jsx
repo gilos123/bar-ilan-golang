@@ -12,6 +12,7 @@ export default function Leaderboard({ player, onPlayer, stars, levels, onClose }
   const [error, setError] = useState(null);
   const [name, setName] = useState(player?.name || "");
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   // `who` is the player to mark as "me" (passed in, because right after
   // joining the `player` prop is not updated yet).
@@ -21,6 +22,13 @@ export default function Leaderboard({ player, onPlayer, stars, levels, onClose }
       .catch(() => setError("Gofi can't reach the leaderboard right now. Try again later."));
 
   useEffect(() => { load(); }, []);
+
+  // The free server can take up to a minute to wake up. Say so, so the
+  // pop-up never looks stuck.
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
 
   const clean = name.trim().replace(/\s+/g, " ");
   const nameOk = NAME_RE.test(clean);
@@ -61,7 +69,9 @@ export default function Leaderboard({ player, onPlayer, stars, levels, onClose }
       <h2 id="lb-title">Leaderboard</h2>
 
       {error && <p className="lb-error" role="alert">{error}</p>}
-      {!rows && !error && <p>Loading…</p>}
+      {!rows && !error && (
+        <p role="status">{slow ? "Gofi is waking up the leaderboard server. This can take up to a minute…" : "Loading…"}</p>
+      )}
       {rows && rows.length === 0 && <p>Nobody is here yet. Be the first!</p>}
       {rows && rows.length > 0 && (
         <ol className="lb-list">

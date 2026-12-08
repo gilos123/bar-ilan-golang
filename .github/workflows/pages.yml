@@ -48,7 +48,9 @@ jobs:
         with:
           path: dist-pages
 
-  # Checks the leaderboard database script (supabase/) on a throwaway Postgres.
+  # Checks the leaderboard database script (supabase/) on a throwaway Postgres,
+  # then runs the Go leaderboard against it through a real PostgREST (the REST
+  # layer Supabase uses), so the Go server's queries are tested for real.
   database:
     runs-on: ubuntu-latest
     services:
@@ -58,18 +60,33 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      postgrest:
+        image: postgrest/postgrest:v12.2.3
+        env:
+          PGRST_DB_URI: postgres://postgres:postgres@postgres:5432/postgres
+          PGRST_DB_SCHEMAS: public
+          PGRST_DB_ANON_ROLE: service_role
+        ports: ["3000:3000"]
     env:
       PGHOST: localhost
       PGUSER: postgres
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
       - name: Test supabase/schema.sql
         run: |
-          psql -qc "create role anon nologin; create role authenticated nologin;"
+          psql -qc "create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;"
           psql -q -v ON_ERROR_STOP=1 -f supabase/schema.sql
           psql -q -v ON_ERROR_STOP=1 -f supabase/schema.sql
           psql -q -f supabase/test.sql
+      - name: Test the Go leaderboard through PostgREST
+        run: |
+          psql -qc "grant service_role to postgres; notify pgrst, 'reload schema';"
+          for i in $(seq 30); do curl -sf http://localhost:3000/players?limit=0 >/dev/null && break; sleep 1; done
+          LEADERBOARD_TEST_URL=http://localhost:3000 go test -run OnPostgREST -v ./internal/leaderboard/
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

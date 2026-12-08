@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import Leaderboard from "../components/Leaderboard.jsx";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -21,5 +21,33 @@ describe("Leaderboard", () => {
     // The other Gil is not marked.
     expect(document.querySelectorAll("li.me")).toHaveLength(1);
     expect(screen.getByText("⋯")).toBeTruthy();
+  });
+
+  it("asks the Go server's API, never the database", async () => {
+    const fetchMock = vi.fn(async (url) => ({
+      ok: true, status: 200,
+      json: async () => (String(url).includes("/api/score") ? { rank: 1 } : []),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Leaderboard player={null} onPlayer={() => {}} stars={3} levels={1} onClose={() => {}} />);
+    await screen.findByLabelText(/nickname/i);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/leaderboard");
+
+    fireEvent.change(screen.getByLabelText(/nickname/i), { target: { value: " Gil " } });
+    await act(async () => { fireEvent.submit(screen.getByLabelText(/nickname/i).closest("form")); });
+    const [url, opts] = fetchMock.mock.calls.find(([u]) => u === "/api/score");
+    expect(JSON.parse(opts.body)).toMatchObject({ name: "Gil", stars: 3, levels: 1 });
+    expect(url).toBe("/api/score");
+    expect(fetchMock.mock.calls.some(([u]) => /supabase|rest\/v1/.test(String(u)))).toBe(false);
+  });
+
+  it("says the server is waking up when the board is slow", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    render(<Leaderboard player={null} onPlayer={() => {}} stars={0} levels={0} onClose={() => {}} />);
+    expect(screen.getByRole("status").textContent).toBe("Loading…");
+    act(() => { vi.advanceTimersByTime(3500); });
+    expect(screen.getByRole("status").textContent).toMatch(/waking up/);
+    vi.useRealTimers();
   });
 });
