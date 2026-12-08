@@ -16,6 +16,37 @@ globalThis.fs.writeSync = function (fd, buf) {
   return writeSync.call(this, fd, buf);
 };
 
+// Size of gq.wasm before compression. build-pages.sh writes the real value into
+// the first line of this file; Content-Length can be the gzipped size instead.
+const WASM_BYTES = self.GQ_WASM_BYTES || 0;
+
+// Reads the runner while telling the page how far the download has got, so the
+// first visit shows a progress bar instead of a frozen Run button.
+async function download(resp) {
+  const header = Number(resp.headers.get("content-length")) || 0;
+  if (!resp.body || !resp.body.getReader) return new Uint8Array(await resp.arrayBuffer());
+  const reader = resp.body.getReader();
+  const chunks = [];
+  let got = 0;
+  let lastSent = -1;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    const total = Math.max(WASM_BYTES, header, got);
+    const pct = Math.floor((got / total) * 100);
+    if (pct !== lastSent) {
+      lastSent = pct;
+      self.postMessage({ progress: pct });
+    }
+  }
+  const out = new Uint8Array(got);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
+}
+
 function load() {
   if (!ready) {
     ready = (async () => {
@@ -23,12 +54,9 @@ function load() {
       go.argv = ["gqwasm"];
       go.env = {};
       const resp = await fetch("gq.wasm");
-      let result;
-      if (WebAssembly.instantiateStreaming && resp.headers.get("content-type") === "application/wasm") {
-        result = await WebAssembly.instantiateStreaming(resp, go.importObject);
-      } else {
-        result = await WebAssembly.instantiate(await resp.arrayBuffer(), go.importObject);
-      }
+      if (!resp.ok) throw new Error(`could not download the Go runner (${resp.status})`);
+      const bytes = await download(resp);
+      const result = await WebAssembly.instantiate(bytes, go.importObject);
       // registers self.gopherQuestRun, then waits forever (unless the runtime dies)
       go.run(result.instance).finally(() => { exited = true; });
       for (let i = 0; i < 200 && typeof self.gopherQuestRun !== "function"; i++) {

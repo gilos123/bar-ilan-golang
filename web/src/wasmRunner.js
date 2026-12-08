@@ -7,9 +7,37 @@ let worker = null;
 let warm = null;
 let nextId = 1;
 
+// Loading status of the runner, shown as a progress bar on the first visit.
+// state: "idle" | "loading" | "ready" | "error"; pct: 0-100 while loading.
+let status = { state: "idle", pct: 0 };
+const listeners = new Set();
+function setStatus(next) {
+  // Once the runner has worked, a restart after a timeout stays quiet.
+  if (status.state === "ready" && next.state !== "ready") return;
+  status = next;
+  listeners.forEach((fn) => fn(status));
+}
+
+export function runnerStatus() {
+  return status;
+}
+
+export function onRunnerStatus(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
 function spawn() {
   worker = new Worker(`${base}gq-worker.js`);
+  worker.addEventListener("message", (e) => {
+    if (typeof e.data?.progress === "number") setStatus({ state: "loading", pct: e.data.progress });
+  });
+  setStatus({ state: "loading", pct: 0 });
   warm = call(undefined, 120000); // load the WebAssembly runner now
+  warm.then(
+    () => setStatus({ state: "ready", pct: 100 }),
+    () => setStatus({ state: "error", pct: 0 }),
+  );
   return worker;
 }
 
@@ -42,7 +70,14 @@ export function preloadRunner() {
 
 export async function runInBrowser(code) {
   if (!worker) spawn();
-  await warm;
+  try {
+    await warm;
+  } catch {
+    // The download failed (for example the network dropped): try once more.
+    worker.terminate();
+    spawn();
+    await warm;
+  }
   try {
     return await call(code, RUN_TIMEOUT_MS);
   } catch (err) {
