@@ -30,7 +30,7 @@ that code, then Gofi cheers, sulks or points at the broken line.
 - **Feedback:** the player's output next to the goal, a plain-English note on the first line that differs, and compile and runtime errors reworded for beginners.
 - **Rewards:** up to 3 stars per level (a hint costs one, three or more failed runs cost one), carrots as the running total, confetti and a win screen.
 - **Progress** is saved in the browser (`localStorage`). No account needed.
-- **Leaderboard (online version):** an opt-in top 20 by stars, stored in a Cloudflare D1 database. Players pick a nickname to join and can leave at any time; only the nickname, stars and levels cleared are sent.
+- **Leaderboard (online version):** an opt-in top 20 by stars, stored in a Supabase (Postgres) database. Players pick a nickname to join and can leave at any time; only the nickname, stars and levels cleared are sent.
 - Works on phones and laptops, and respects "reduce motion".
 
 ## Two ways to run it
@@ -58,61 +58,46 @@ scripts/build-pages.sh            # writes dist-pages/ for the /bar-ilan-golang/
 scripts/build-pages.sh /          # for a site served at the domain root
 ```
 
-## Leaderboard on Cloudflare
+## Leaderboard on Supabase
 
-The leaderboard API is a [Cloudflare Worker](https://developers.cloudflare.com/workers/)
-in `cloudflare/` with a [D1](https://developers.cloudflare.com/d1/) (SQLite)
-database named `gopher-quest`. `.github/workflows/cloudflare.yml` tests it on
-pull requests and, on every push to `main` that touches `cloudflare/`, uses the
-database whose `database_id` is in `cloudflare/wrangler.jsonc` (made in the
-Cloudflare dashboard; if the id is all zeros it finds or creates one named
-`gopher-quest`), applies the migrations in
-`cloudflare/migrations/` and deploys the Worker to
-`https://gopher-quest-api.<your-subdomain>.workers.dev`. You can also run it by
-hand from **Actions → Cloudflare API and database → Run workflow**.
+The leaderboard is stored in a [Supabase](https://supabase.com) Postgres
+database. The game talks to it straight from the browser through Supabase's
+REST API, so there is no server and nothing to deploy.
 
-One-time setup:
+`supabase/schema.sql` creates a `players` table that the public cannot read or
+change directly, and three functions the game may call:
 
-1. In Cloudflare, open **My Profile → API Tokens → Create Token**, use the
-   **Edit Cloudflare Workers** template and add **Account → D1 → Edit**.
-2. Copy your **Account ID** from the Workers & Pages page (opening that page
-   once also creates your free `workers.dev` subdomain).
-3. In GitHub, **Settings → Secrets and variables → Actions**, add the secrets
-   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-
-The Pages workflow uses the same secrets to look up the API address and builds
-it into the game as `VITE_API_URL`. To use another address, set the repository
-variable `GQ_API_URL`. Without either, the game builds without a leaderboard.
-Only `https://gilos123.github.io` and `localhost` may call the API (change
-`ALLOWED_ORIGINS` in `cloudflare/wrangler.jsonc`).
-
-| Request | Does |
+| Function | Does |
 | --- | --- |
-| `GET /leaderboard` | Top 20 `{name, stars, levels}`, most stars first |
-| `POST /scores` `{player, name, stars, levels}` | Adds or updates a player, keeps their best numbers, returns `{ok, rank}` |
-| `DELETE /scores/<player>` | Removes a player from the board |
-| `GET /health` | `{ok: true}` |
+| `get_leaderboard()` | Top 20 `{name, stars, levels}`, most stars first |
+| `submit_score(player, player_name, stars, levels)` | Adds or updates a player, keeps their best numbers, returns their rank |
+| `leave_leaderboard(player)` | Removes a player from the board |
 
 `player` is a random id the browser makes once (`localStorage` key
 `gopherquest.player`). Scores are on trust, since the game runs in the browser:
-the API only checks that they are in range (at most 3 stars per level, names of
-1 to 20 letters, digits, spaces, `.`, `_` or `-`).
+the functions only check that they are in range (at most 3 stars per level,
+names of 1 to 20 letters, digits, spaces, `.`, `_` or `-`).
 
-Run it locally (Node 22+), with a local database:
+One-time setup:
+
+1. Sign up at [supabase.com](https://supabase.com) (GitHub login works) and create a project.
+2. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and press **Run**.
+3. Open **Connect** (top of the project page) and copy the **Project URL** and the
+   **publishable key** (`sb_publishable_…`, or the legacy `anon` key) into `web/.env`.
+   Both are public by design. Never use a secret or `service_role` key here.
+4. Rebuild: `cd web && npm run build`, commit, and merge. The Pages build reads `web/.env` too.
+
+With `web/.env` empty, the game builds without a leaderboard. To change the
+database, edit `supabase/schema.sql` so it can be run again on an existing
+database (`create or replace`, `if not exists`), and run it in the SQL Editor.
+
+Test the script on a local Postgres (CI does this on every push):
 
 ```sh
-cd cloudflare
-npm install
-npm test         # API tests against a throwaway local D1
-npm run dev      # applies migrations locally, serves on http://localhost:8787
+psql -c "create role anon nologin; create role authenticated nologin;"
+psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
+psql -f supabase/test.sql
 ```
-
-To try the leaderboard in the game, build the static site against it:
-`VITE_API_URL=http://localhost:8787 scripts/build-pages.sh /`, then serve
-`dist-pages/` on `localhost`.
-
-To change the schema, add a new numbered file in `cloudflare/migrations/`.
-Never edit a migration that has already been deployed.
 
 ## Run it locally
 
@@ -150,14 +135,14 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 | `cmd/gqwasm/` | Browser runner: yaegi interpreter compiled to WebAssembly (`symbols/` holds only the allowed packages) |
 | `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
 | `scripts/build-pages.sh` | Builds the GitHub Pages site into `dist-pages/` |
-| `.github/workflows/pages.yml` | Tests on pull requests, deploys to GitHub Pages from `main` |
-| `cloudflare/` | Leaderboard API: Worker (`src/index.js`), D1 migrations, tests, `wrangler.jsonc` |
-| `.github/workflows/cloudflare.yml` | Tests the API on pull requests; creates the D1 database and deploys the Worker from `main` |
+| `.github/workflows/pages.yml` | Tests (including the database script) on pull requests, deploys to GitHub Pages from `main` |
+| `supabase/` | Leaderboard database: `schema.sql` (run once in Supabase) and `test.sql` |
 | `web/pages/gq-worker.js` | Web Worker that loads the WebAssembly runner (static site only) |
 | `*_test.go` | Go tests, including compiling every reference solution |
 | `web/` | React 19 + Vite source for the front end |
 | `web/src/components/` | `WorldMap`, `LevelScreen`, `CodeEditor`, `Gopher`, `Scenery`, `Confetti`, `Leaderboard` |
-| `web/src/leaderboard.js` | Calls the leaderboard API (only when built with `VITE_API_URL`) |
+| `web/src/leaderboard.js` | Calls the leaderboard database (only when `web/.env` has the Supabase URL and key) |
+| `web/.env` | Public Supabase URL and publishable key for the leaderboard |
 | `web/src/themes.js` | Map position and scene look for each level |
 | `static/` | Built front end (generated, committed, embedded) |
 | `PRD.md` | Product plan: goals, scope, every screen and part of the system |
@@ -189,5 +174,5 @@ go test ./...          # full suite: every solution through the compiler and the
 go test -short ./...   # skips tests that compile Go programs
 cd web && npm run build  # checks the front end compiles
 scripts/build-pages.sh   # checks the static site builds
-cd cloudflare && npm test  # leaderboard API against a local D1 database
+psql -f supabase/test.sql  # leaderboard database, after loading schema.sql (see above)
 ```

@@ -4,7 +4,7 @@ import LevelScreen from "./components/LevelScreen.jsx";
 import Gopher from "./components/Gopher.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
 import { fetchLevels, RUNNER } from "./api.js";
-import { API_URL, loadPlayer, savePlayer, sendScore } from "./leaderboard.js";
+import { LEADERBOARD_ON, loadPlayer, savePlayer, sendScore } from "./leaderboard.js";
 
 const STORE_KEY = "gopherquest.v2";
 
@@ -41,7 +41,7 @@ export default function App() {
 
   // Keep the leaderboard up to date once the player has joined it.
   useEffect(() => {
-    if (!API_URL || !player) return;
+    if (!LEADERBOARD_ON || !player) return;
     sendScore(player, totalStars, levelsDone).catch(() => { /* offline: try next time */ });
   }, [player, totalStars, levelsDone]);
 
@@ -149,7 +149,7 @@ export default function App() {
           </div>
           <span>{done}/{levels.length} levels</span>
           <span className="hud-pill carrots">🥕 <b>{carrots}</b></span>
-          {API_URL && (
+          {LEADERBOARD_ON && (
             <button className="hud-pill board-btn" onClick={() => setShowBoard(true)} aria-haspopup="dialog" aria-label="Leaderboard">
               🏆 <span>Leaderboard</span>
             </button>
