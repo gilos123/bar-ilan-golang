@@ -5,7 +5,12 @@ import Confetti from "./Confetti.jsx";
 import { LevelScene } from "./Scenery.jsx";
 import { StarRow } from "./WorldMap.jsx";
 import { themeFor } from "../themes.js";
-import { runCode } from "../api.js";
+import { RUNNER, runCode } from "../api.js";
+import { play } from "../sound.js";
+import { useRunnerStatus } from "../hooks.js";
+import { RunnerBadge, SoundToggle } from "./HudExtras.jsx";
+
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 import { RichText } from "../richText.jsx";
 
 // Point the player at the first line that differs from the goal.
@@ -45,6 +50,16 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
   const [errorLine, setErrorLine] = useState(null);
   const [shake, setShake] = useState(false);
   const levelRef = useRef(level.id);
+  const runner = useRunnerStatus();
+  const goLoading = RUNNER === "wasm" && runner.state === "loading";
+
+  // Escape closes the "level complete" window.
+  useEffect(() => {
+    if (!win) return;
+    const onKey = (e) => e.key === "Escape" && setWin(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [win]);
 
   useEffect(() => {
     levelRef.current = level.id;
@@ -71,6 +86,7 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
     setSpeech(say);
     setResult({ kind, text });
     setFails((f) => f + 1);
+    play("wrong");
     setShake(true);
     setTimeout(() => setShake(false), 500);
   };
@@ -79,6 +95,7 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
     if (running) return;
     const id = level.id;
     setRunning(true);
+    play("run");
     setMood("thinking");
     setSpeech("Compiling your code… let's see what happens!");
     setResult({ kind: "info", text: "Running…" });
@@ -106,6 +123,7 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
         setSpeech("We did it! On to the next adventure!");
         setResult({ kind: "pass", text });
         const first = !bestStars;
+        play("win");
         onWin(id, stars);
         setTimeout(() => { if (levelRef.current === id) setWin({ stars, first }); }, 600);
       } else if (data.stage === "run") {
@@ -114,7 +132,13 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
         fail(diffHint(data.output, data.expected), "wrong", text || "(nothing was printed)");
       }
     } catch (err) {
-      fail("I can't reach the Gopher Quest server. Is it still running?", "error", String(err.message || err));
+      fail(
+        RUNNER === "wasm"
+          ? "I couldn't load the Go tools. Check your internet and press Run again."
+          : "I can't reach the Gopher Quest server. Is it still running?",
+        "error",
+        String(err.message || err),
+      );
     } finally {
       setRunning(false);
     }
@@ -142,7 +166,9 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
           <span className="hud-pill" title="Stars you can still earn on this level">
             <StarRow n={potential} size={18} />
           </span>
-          <span className="hud-pill carrots" title="Carrots collected">🥕 <b>{carrots}</b></span>
+          <RunnerBadge />
+          <span className="hud-pill carrots" title="Carrots collected" aria-label={`${carrots} carrots`}>🥕 <b>{carrots}</b></span>
+          <SoundToggle />
         </div>
       </div>
 
@@ -186,13 +212,17 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
               </div>
             </div>
             <CodeEditor value={code} onChange={change} onRun={run} errorLine={errorLine} />
-            <div className="editor-foot">Tab indents · Ctrl+Enter runs</div>
+            <div className="editor-foot">Tab indents · {IS_MAC ? "⌘" : "Ctrl"}+Enter runs</div>
           </div>
 
           <div className="console-grid">
             <div className={`console ${result ? `console-${result.kind}` : ""}`}>
               <div className="console-title">Your output</div>
-              <pre aria-live="polite">{result ? result.text : "Press ▶ Run to try your code."}</pre>
+              <pre aria-live="polite">
+                {running && goLoading
+                  ? `Gofi is unpacking the Go tools (${runner.pct}%). This only happens on your first visit…`
+                  : result ? result.text : "Press ▶ Run to try your code."}
+              </pre>
             </div>
             <div className="console console-goal">
               <div className="console-title">Goal</div>

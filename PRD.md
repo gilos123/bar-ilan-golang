@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08 (Supabase leaderboard). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
+_Last updated: 2026-12-08 (website polish: loading progress, sound, title screen, link preview). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
 
 ## 1. Summary
 
@@ -41,8 +41,13 @@ concept and is cleared by writing a real Go program whose output matches the goa
 ## 5. Screens and components
 
 ### 5.1 Title screen (`App.jsx`)
-- Animated happy Gofi, game title, short description.
-- Primary button: start or continue. Secondary: start over (asks for confirmation, clears stars and saved code).
+- Animated happy Gofi (centred), game title, short description.
+- "How it works" in three steps: read a tiny lesson, write a few lines of Go, press Run and earn stars.
+- Primary button: start or continue. Returning players also see their carrots and levels done. Secondary: start over (asks for confirmation, clears stars and saved code).
+- "What will I learn?" opens the list of all levels with their concept.
+- A note that it is free, needs no sign-up, and (online) runs in the browser.
+- Sound toggle in the top corner.
+- `index.html` has a description and Open Graph / Twitter tags with `og-image.png` (1200 x 630, `web/public/`), so a shared link shows a preview card.
 
 ### 5.2 World map (`WorldMap.jsx`, `themes.js`)
 - Illustrated SVG (1000 x 640 viewBox): sky, clouds, mountains, a river, forest, village, owl tower, castle.
@@ -50,17 +55,22 @@ concept and is cleared by writing a real Go program whose output matches the goa
 - Node states: **locked** (grey with a padlock, not clickable), **open** (white with a pulsing ring), **done** (gold with 1 to 3 stars).
 - Gofi stands on the newest open level and animates a walk there after the player clears a level.
 - Side card for the hovered or current level: place name, title, concept, story, stars, Play button.
-- Header: logo (back to title), progress bar, carrot count, and a 🏆 Leaderboard button when the build has a leaderboard API (text hidden under 640 px, still labelled).
+- Header: logo (back to title), progress bar, Go loading badge (online, first visit only), carrot count, a 🏆 Leaderboard button when the build has a leaderboard API (text hidden under 640 px, still labelled), and the sound toggle.
 - Keyboard: open nodes are focusable and start with Enter or Space.
 
 ### 5.3 Level screen (`LevelScreen.jsx`)
-- **HUD:** back to map, place and level number, title, stars still available, carrots.
+- **HUD:** back to map, place and level number, title, stars still available, Go loading badge (online, first visit only), carrots, sound toggle.
 - **Scene:** themed backdrop per level (`Scenery.jsx`), Gofi, and a speech bubble that tells the story and then reacts to each run.
 - **Learn card:** the concept chip and lesson text, with Go snippets in code font.
 - **Quest card:** the task and a hint button. A hint costs one star.
 - **Editor (`CodeEditor.jsx`):** syntax highlighting, line numbers, auto-indent after `{`, Tab inserts a tab, `}` outdents, Ctrl/Cmd+Enter runs, Reset restores the starter code. The line from a compile error is marked in the gutter.
-- **Console:** "Your output" next to "Goal". Border colour shows pass, wrong output, or error.
-- **Win modal:** happy Gofi, animated stars, confetti, next level or back to map.
+- **Console:** "Your output" next to "Goal". Border colour shows pass, wrong output, or error. If the player presses Run before the Go runner has downloaded, it shows the download percentage.
+- **Win modal:** happy Gofi, animated stars, confetti, next level or back to map. Escape or a click outside closes it.
+- The editor hint shows ⌘+Enter on Mac and Ctrl+Enter elsewhere.
+
+### 5.6 Sound and loading (`sound.js`, `HudExtras.jsx`, `wasmRunner.js`)
+- **Sound effects** are made with the Web Audio API (no audio files): a blip on Run, a low two-note sound on a wrong answer or error, a rising jingle on a win, a click when sound is turned on. The 🔊/🔇 toggle is on every screen and the choice is saved in `localStorage` key `gopherquest.muted`. Sound is on by default.
+- **Go loading badge:** on the online version the worker streams `gq.wasm` and reports progress. The badge "Getting Go ready ▬ 42%" (a `progressbar` for screen readers) shows until the runner is ready, then disappears. `build-pages.sh` writes the uncompressed size into the worker, because GitHub Pages sends a gzipped `Content-Length`. If the download fails, the badge says so and the next Run tries again.
 
 ### 5.4 Gofi (`Gopher.jsx`)
 | Mood | When | Look |
@@ -142,7 +152,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - **Front end:** React 19, Vite 8, plain CSS, no UI library, no router (screens are state in `App.jsx`). Built into `static/` and embedded with `//go:embed` for the server, and into `dist-pages/` for GitHub Pages.
 - **Browser runner:** `cmd/gqwasm`, yaegi v0.16 compiled with `GOOS=js GOARCH=wasm` (about 13 MB, about 3 MB compressed). It links only the allowed packages (`cmd/gqwasm/symbols`), and loads in the background when the game opens.
 - **Back end:** Go standard library only. No database. (yaegi is used only by the browser runner.)
-- **Persistence:** `localStorage` key `gopherquest.v2` with `{stars, code, lastSeen}`, and `gopherquest.player` with `{id, name}` once the player joins the leaderboard.
+- **Persistence:** `localStorage` key `gopherquest.v2` with `{stars, code, lastSeen}`, `gopherquest.muted` (`"1"` when sound is off), and `gopherquest.player` with `{id, name}` once the player joins the leaderboard.
 - **Leaderboard database:** Supabase Postgres, called from the browser over its REST API with the public publishable key (no server, no deploy). `supabase/schema.sql` makes table `players(id, name, stars, levels, created_at, updated_at)` with row level security on and no policies, so the public can only call `get_leaderboard()`, `submit_score(...)` and `leave_leaderboard(player)` (security definer functions that validate input). The URL and key live in `web/.env`.
 - **Concurrency:** at most 4 programs compile or run at once.
 - **Errors for beginners:** compile output is rewritten to `Line N: message`, with extra tips for unused imports and variables. Panics are cut to the message and the line in `main.go`.
@@ -163,10 +173,8 @@ RunResult {stage, output, error, timedOut} + passed + expected
 
 ## 10. Roadmap ideas
 
-- Sound effects with a mute toggle.
 - More worlds: loops and strings practice, pointers, interfaces, goroutines.
 - Hebrew interface and lessons (right-to-left layout).
 - Teacher mode: export progress, class code.
 - Hardened server runner: run player programs in a container.
-- Show the Go runner's download progress on the first visit to the online version.
 - Accessibility pass with a screen reader on the editor.
