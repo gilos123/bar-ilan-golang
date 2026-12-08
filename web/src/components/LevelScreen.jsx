@@ -222,7 +222,7 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
               </div>
             </div>
             <CodeEditor value={code} onChange={change} onRun={run} errorLine={errorLine} />
-            <div className="editor-foot">Tab indents · {IS_MAC ? "⌘" : "Ctrl"}+Enter runs</div>
+            <div className="editor-foot">Tab indents · {IS_MAC ? "⌘" : "Ctrl"}+Z undoes · {IS_MAC ? "⌘" : "Ctrl"}+Enter runs</div>
           </div>
 
           <div className="console-grid">
