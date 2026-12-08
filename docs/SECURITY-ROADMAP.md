@@ -1,8 +1,13 @@
 # What's next: Go for security tools
 
 You finished Gopher Quest. This roadmap takes you from those 33 levels to
-writing your own small security tools in Go, in five stages of about 2 to 3
-weeks each. Every exercise names the Go skill it practises.
+writing your own small security tools in Go, in seven areas with 10 to 11
+exercises each (76 in total). Plan on 2 to 3 weeks per area. Every exercise
+names the Go skill it practises and where you may run it.
+
+The exercises go from easy to medium inside each area. Do them in order: later
+exercises reuse code from earlier ones (area 2 uses the worker pool from
+area 1, and area 7 uses almost everything).
 
 ## Rules first: only test what you are allowed to test
 
@@ -12,76 +17,176 @@ weeks each. Every exercise names the Go skill it practises.
   countries, including Israel (Computer Law, 1995) and the US (CFAA).
 - Keep targets on a host-only virtual network, so they never reach the
   internet or your home network.
-- Each stage also has a detector exercise, so you learn to spot the same
-  activity from the defender's side.
+- Every tool you write takes its target from a flag and refuses anything
+  outside a list of lab addresses (exercise 1.6). Keep that check in every
+  later tool.
+- Every area has detector exercises (marked **D**), so you learn to spot the
+  same activity from the defender's side. Run each tool and its detector
+  together and check that the detector catches it.
 
-## Stage 0: Go for tools (bridge from Gopher Quest)
+## Overview
 
-| # | Exercise | Go skills |
-| --- | --- | --- |
-| 0.1 | Command-line tool with flags such as host and timeout | `flag`, `os.Args` |
-| 0.2 | Read a wordlist file line by line and count lines | `bufio.Scanner`, `os.Open`, errors |
-| 0.3 | Worker pool: 1,000 jobs, 50 goroutines | goroutines, channels, `sync.WaitGroup` |
-| 0.4 | Load JSON into structs and print a report | `encoding/json`, structs |
+| Area | Topic | Exercises | Main lab targets |
+| --- | --- | --- | --- |
+| 1 | Go for tools (bridge from Gopher Quest) | 10 | your laptop |
+| 2 | Network basics | 11 | localhost, Metasploitable 2 |
+| 3 | Recon with DNS and HTTP | 11 | your own domain, Juice Shop, CTF scope |
+| 4 | Web application testing | 11 | DVWA, Juice Shop, your own Go app |
+| 5 | Passwords and cryptography | 11 | local files, CTF hashes |
+| 6 | Packets, files and forensics | 11 | sample captures, your own files |
+| 7 | Secure code review, detection and capstone | 11 | your own code, full lab |
 
-## Stage 1: Network basics
+## Area 1: Go for tools (bridge from Gopher Quest)
+
+Goal: write command-line tools that are fast, safe and testable before you
+point them at anything.
 
 | # | Exercise | Go skills | Practise on |
 | --- | --- | --- | --- |
-| 1.1 | TCP echo server and client | `net.Listen`, `net.Dial` | localhost |
-| 1.2 | Port checker for one host | `net.DialTimeout` | localhost |
-| 1.3 | Concurrent port scanner with sorted results | worker pool from 0.3 | lab VM (Metasploitable) |
-| 1.4 | Banner grabber for open ports | `bufio`, read deadlines | lab VM |
-| 1.5 | Detector: log every connection to a listening port | `net.Listener`, `log` | localhost |
+| 1.1 | Command-line tool with flags for host, port range and timeout, with `-h` help | `flag`, `os.Args` | laptop |
+| 1.2 | Read a wordlist line by line, count lines, skip blanks and comments | `bufio.Scanner`, `os.Open`, errors | laptop |
+| 1.3 | Parse a port range such as `20-25,80,443` into a sorted list, with table tests | `strings.Split`, `strconv`, `testing` | laptop |
+| 1.4 | Worker pool: 1,000 jobs, 50 goroutines, results collected and sorted | goroutines, channels, `sync.WaitGroup` | laptop |
+| 1.5 | Add a global timeout and clean Ctrl+C handling to the worker pool | `context.WithTimeout`, `os/signal` | laptop |
+| 1.6 | Scope guard: accept a target only if it is inside a list of lab CIDRs | `net.ParseCIDR`, `net.IPNet.Contains` | laptop |
+| 1.7 | Rate limiter: at most N requests per second across all workers | `time.Ticker`, buffered channels | laptop |
+| 1.8 | Load JSON config into structs; print a report as JSON, CSV and a table | `encoding/json`, `encoding/csv`, `text/tabwriter` | laptop |
+| 1.9 | Structured logging with levels and a `-v` flag | `log/slog` | laptop |
+| 1.10 | Split a tool into packages (`cmd/`, `internal/`) and cross-compile for Linux and Windows | packages, `GOOS`, `GOARCH` | laptop |
 
-## Stage 2: Recon with DNS and HTTP
+## Area 2: Network basics
 
-| # | Exercise | Go skills | Practise on |
-| --- | --- | --- | --- |
-| 2.1 | DNS lookup tool: A, MX, NS and TXT records | `net.LookupHost`, `net.LookupMX` | your own domain |
-| 2.2 | Subdomain checker from a wordlist, concurrent | worker pool, `net.Resolver` | CTF scope or your own domain |
-| 2.3 | HTTP prober: status code, title, server header | `net/http`, client timeouts | DVWA, Juice Shop |
-| 2.4 | Web crawler that lists links within one site | `golang.org/x/net/html`, maps | Juice Shop |
-| 2.5 | Read the source of subfinder and httpx and compare with yours | reading real Go code | GitHub |
-
-## Stage 3: Web testing and passwords
+Goal: understand TCP and UDP from both ends, then scan your own lab.
 
 | # | Exercise | Go skills | Practise on |
 | --- | --- | --- | --- |
-| 3.1 | Directory finder: try paths from a wordlist, report hits | `net/http`, rate limiting with `time.Ticker` | DVWA, Juice Shop |
-| 3.2 | Simple parameter fuzzer that flags error pages | `net/url`, string search | DVWA (low level) |
-| 3.3 | Hash cracker for MD5 and SHA-256 hashes you made yourself | `crypto/md5`, `crypto/sha256`, `encoding/hex` | local files, CTF hashes |
-| 3.4 | Compare with bcrypt: time how much slower it is to crack | `golang.org/x/crypto/bcrypt`, `time` | local |
-| 3.5 | Detector: flag IPs with many failed logins in a log file | `regexp`, maps | sample auth log |
+| 2.1 | TCP echo server and client | `net.Listen`, `net.Dial` | localhost |
+| 2.2 | Chat server that serves many clients at once | goroutine per connection, `sync.Mutex` | localhost |
+| 2.3 | UDP echo server and client; note how it differs from TCP | `net.ListenUDP`, `net.DialUDP` | localhost |
+| 2.4 | Port checker for one host and one port | `net.DialTimeout` | localhost |
+| 2.5 | Concurrent TCP port scanner with sorted results, using 1.3, 1.4 and 1.6 | worker pool, scope guard | Metasploitable 2 |
+| 2.6 | Banner grabber for open ports (FTP, SSH, SMTP, HTTP) | `bufio`, `SetReadDeadline` | Metasploitable 2 |
+| 2.7 | Service guesser: match banners against a small table of patterns | `regexp`, maps of structs | Metasploitable 2 |
+| 2.8 | Host discovery on the lab /24 with TCP connects to a few common ports | CIDR iteration, worker pool | host-only network |
+| 2.9 | TCP proxy that forwards traffic and prints the bytes in both directions | `io.Copy`, `io.TeeReader` | localhost |
+| 2.10 | **D** Connection logger: listen on unused ports and log every connection attempt | `net.Listener`, `log/slog` | localhost |
+| 2.11 | **D** Scan detector: flag an IP that touched 10+ ports in 60 seconds in the 2.10 log | sliding window, `time` | run 2.5 against 2.10 |
 
-## Stage 4: Packets, files and CTF skills
+## Area 3: Recon with DNS and HTTP
+
+Goal: collect facts about a target in scope, and nothing outside it.
 
 | # | Exercise | Go skills | Practise on |
 | --- | --- | --- | --- |
-| 4.1 | Read a .pcap file and count packets per IP and port | `gopacket` | sample captures |
-| 4.2 | Find cleartext HTTP logins in a capture | `gopacket` layers, `strings` | CTF pcaps |
-| 4.3 | PNG chunk reader, then hide and recover a message | `encoding/binary`, `bytes` | your own images |
-| 4.4 | XOR and Base64 decoder for CTF puzzles | `encoding/base64`, byte slices | CTF challenges |
-| 4.5 | Capstone: a mini recon tool combining 1.3, 2.3 and 3.1 with JSON output | packages, interfaces, tests | full lab |
+| 3.1 | DNS lookup tool: A, AAAA, MX, NS and TXT records | `net.LookupHost`, `net.LookupMX` | your own domain |
+| 3.2 | Reverse DNS for every IP in the lab range | `net.LookupAddr` | host-only network |
+| 3.3 | Subdomain checker from a wordlist, concurrent, with wildcard detection | worker pool, `net.Resolver` | CTF scope or your own domain |
+| 3.4 | Run your own small DNS server that answers for a test zone | `github.com/miekg/dns` | localhost |
+| 3.5 | HTTP prober: status code, title, server header and redirect chain | `net/http`, `CheckRedirect`, timeouts | DVWA, Juice Shop |
+| 3.6 | TLS certificate reader: subject, issuer, expiry and alternative names | `crypto/tls`, `crypto/x509` | your own site, lab HTTPS |
+| 3.7 | Security header checker: report missing CSP, HSTS and X-Frame-Options | `http.Header`, tables | Juice Shop, your own site |
+| 3.8 | Web crawler that lists links and forms within one site, with a depth limit | `golang.org/x/net/html`, recursion | Juice Shop |
+| 3.9 | Technology fingerprinter from headers, cookies and HTML meta tags | `regexp`, interfaces | DVWA, Juice Shop |
+| 3.10 | Read the source of subfinder and httpx; write down three ideas to copy into yours | reading real Go code | GitHub |
+| 3.11 | **D** Web log watcher: flag a client that asks for 100+ different paths in a minute | `bufio`, `regexp`, maps | your own web server log |
 
-After stage 4, go on with Black Hat Go chapters 8 to 11 and the PentesterLab
-Go track for secure code review.
+## Area 4: Web application testing
+
+Goal: find the classic web bugs in deliberately vulnerable apps, then write
+the same bug and its fix in your own small Go app.
+
+| # | Exercise | Go skills | Practise on |
+| --- | --- | --- | --- |
+| 4.1 | Directory finder: try paths from a wordlist, report hits, use the 1.7 rate limit | `net/http`, `time.Ticker` | DVWA, Juice Shop |
+| 4.2 | Session helper: log in once, keep the cookie, reuse it for later requests | `net/http/cookiejar` | DVWA |
+| 4.3 | Parameter fuzzer that flags error pages and changes in response length | `net/url`, `bytes` | DVWA (low level) |
+| 4.4 | Reflection checker: send a unique marker, report where it comes back unescaped | `strings.Contains`, `html` | DVWA XSS (low level) |
+| 4.5 | SQL injection checker: compare responses for a true and a false condition | response diffing | DVWA SQLi (low level) |
+| 4.6 | Build a small Go app with a SQL injection bug, exploit it, then fix it with placeholders | `database/sql`, `?` parameters | localhost |
+| 4.7 | Same app: an XSS bug with `text/template`, then the fix with `html/template` | `text/template`, `html/template` | localhost |
+| 4.8 | Same app: an access control bug (user A reads user B's note), then the fix | handlers, middleware | localhost |
+| 4.9 | Same app: a path traversal bug in a file download, then the fix | `filepath.Clean`, `os.Root` | localhost |
+| 4.10 | JWT inspector: decode a token, show its claims and spot `alg: none` | `encoding/base64`, `encoding/json` | Juice Shop |
+| 4.11 | **D** Request filter middleware that logs and blocks the payloads from 4.3 to 4.5 | `http.Handler` middleware, `regexp` | your 4.6 app |
+
+## Area 5: Passwords and cryptography
+
+Goal: see why weak hashing and home-made crypto fail, and what to use instead.
+Crack only hashes you made yourself or that a CTF gives you.
+
+| # | Exercise | Go skills | Practise on |
+| --- | --- | --- | --- |
+| 5.1 | Hash a string with MD5, SHA-1 and SHA-256 and print the hex | `crypto/md5`, `crypto/sha256`, `encoding/hex` | laptop |
+| 5.2 | Dictionary cracker for MD5 and SHA-256 hashes you made yourself | `bufio.Scanner`, maps | local files |
+| 5.3 | Make the cracker concurrent and measure hashes per second | worker pool, `time.Since` | local files |
+| 5.4 | Add simple rules: capital first letter, add a year, swap `a` for `@` | string building, `strings.Builder` | local files |
+| 5.5 | Show why salt matters: the same password with and without a salt | `crypto/rand`, byte slices | laptop |
+| 5.6 | Time bcrypt against SHA-256 at different costs | `golang.org/x/crypto/bcrypt`, `time` | laptop |
+| 5.7 | Password policy checker: length, character classes and a common-password list | `unicode`, maps | laptop |
+| 5.8 | Encrypt and decrypt a file with AES-GCM, key from a passphrase with scrypt | `crypto/aes`, `crypto/cipher`, `golang.org/x/crypto/scrypt` | laptop |
+| 5.9 | Break repeating-key XOR on a message you encrypted yourself | byte frequency, loops | laptop, CTF |
+| 5.10 | Sign and verify a message, then show that a changed byte fails | `crypto/ed25519` | laptop |
+| 5.11 | **D** Login guard for your 4.6 app: lock an account after 5 failed logins in 10 minutes | maps with `sync.Mutex`, `time` | your 4.6 app |
+
+## Area 6: Packets, files and forensics
+
+Goal: read what really went over the wire and what is really inside a file.
+
+| # | Exercise | Go skills | Practise on |
+| --- | --- | --- | --- |
+| 6.1 | Read a .pcap file and count packets per IP and port | `github.com/google/gopacket` | sample captures |
+| 6.2 | List every DNS question in a capture | `gopacket/layers` | sample captures |
+| 6.3 | Rebuild HTTP requests from a capture and print method, host and path | TCP stream reassembly | CTF pcaps |
+| 6.4 | Find cleartext logins (FTP, HTTP Basic, Telnet) in a capture | `layers`, `strings`, `encoding/base64` | CTF pcaps |
+| 6.5 | Live capture on your own lab interface with a BPF filter | `gopacket/pcap` | host-only network |
+| 6.6 | File type checker: read magic bytes and compare with the extension | `bytes.HasPrefix`, `os.ReadFile` | your own files |
+| 6.7 | PNG chunk reader, then hide and recover a message in a PNG | `encoding/binary`, `bytes` | your own images |
+| 6.8 | Strings tool: print readable text runs of 4+ characters from any file | `bufio.Reader`, `unicode` | CTF binaries |
+| 6.9 | EXIF and metadata reader for JPEG photos | `encoding/binary`, structs | your own photos |
+| 6.10 | Decoder for CTF puzzles: Base64, hex, ROT13 and XOR, tried in a chain | `encoding/base64`, interfaces | CTF challenges |
+| 6.11 | **D** File integrity monitor: hash a folder, then report added, changed and deleted files | `filepath.WalkDir`, `crypto/sha256`, JSON | your own folder |
+
+## Area 7: Secure code review, detection and capstone
+
+Goal: think like a defender, find bugs in Go code before attackers do, and
+join your tools into one project.
+
+| # | Exercise | Go skills | Practise on |
+| --- | --- | --- | --- |
+| 7.1 | Run `go vet`, `staticcheck` and `gosec` on your area 4 app and fix every finding | tooling, reading reports | your own code |
+| 7.2 | Run `govulncheck` on a project and upgrade a module with a known bug | `go.mod`, modules | your own code |
+| 7.3 | Find and fix a data race in a worker pool with the race detector | `go test -race`, `sync` | your own code |
+| 7.4 | Fuzz your 1.3 port-range parser until it finds a crash, then fix it | `testing.F`, `go test -fuzz` | your own code |
+| 7.5 | Code review drill: find the bug in 10 short Go snippets (PentesterLab track) | reading code | PentesterLab |
+| 7.6 | Log parser that turns SSH auth logs into JSON events | `regexp`, `encoding/json` | sample auth log |
+| 7.7 | **D** Brute-force detector: flag IPs with many failed logins, with tests | maps, sliding window, `testing` | sample auth log |
+| 7.8 | **D** Simple rule engine: load detection rules from YAML and run them over events | interfaces, `gopkg.in/yaml.v3` | events from 7.6 |
+| 7.9 | **D** Alert sender: post detector alerts to a local webhook you run yourself | `net/http`, JSON | localhost |
+| 7.10 | Capstone: one recon tool joining 2.5, 2.6, 3.5 and 4.1, with scope guard and JSON report | packages, interfaces, tests | full lab |
+| 7.11 | Capstone defence: run the 7.10 tool against your lab while 2.11, 3.11 and 7.8 watch, and write a one-page report of what each side saw | writing, Markdown | full lab |
+
+After area 7, go on with Black Hat Go chapters 8 to 11 and the PentesterLab Go
+track for secure code review.
 
 ## Lab setup
 
-One laptop is enough: VirtualBox or VMware with a host-only network.
+One laptop is enough: VirtualBox or VMware with a host-only network, plus
+Docker for the web apps.
 
-| Target | What it is | Stages |
+| Target | What it is | Areas |
 | --- | --- | --- |
-| Metasploitable 2 | Deliberately vulnerable Linux VM with many open services | 1, 4 |
-| DVWA | Vulnerable web app with adjustable difficulty | 2, 3 |
-| OWASP Juice Shop | Modern web app with 100+ challenges, runs in Docker | 2, 3 |
+| Metasploitable 2 | Deliberately vulnerable Linux VM with many open services | 2, 6, 7 |
+| DVWA | Vulnerable web app with adjustable difficulty | 3, 4 |
+| OWASP Juice Shop | Modern web app with 100+ challenges, runs in Docker | 3, 4 |
+| Your own Go app (4.6) | Small app you write with bugs on purpose, then fix | 4, 5, 7 |
+| Sample captures | Wireshark sample captures and CTF pcaps | 6 |
 | TryHackMe, Hack The Box | Online labs over VPN, legal by design | all |
-| PortSwigger Web Security Academy | Free online web labs | 3 |
+| PortSwigger Web Security Academy | Free online web labs | 4 |
+| PentesterLab | Go code review exercises | 7 |
 
 ## Where the exercises come from
 
-The stage order follows the books and courses below (checked 2026-12-08).
+The area order follows the books and courses below (checked 2026-12-08).
 
 - [Black Hat Go](https://nostarch.com/blackhatgo) by Steele, Patten and Kottmann (No Starch, 2020): scanners, proxies, DNS, packets, fuzzing, crypto.
 - [Security with Go](https://oreilly.com/library/view/security-with-go/9781788627917) by John Daniel Leon (Packt, 2018): files, forensics, SSH, brute force, banner grabbing.
@@ -90,3 +195,5 @@ The stage order follows the books and courses below (checked 2026-12-08).
 - [PentesterLab: Go for AppSec Engineers](https://pentesterlab.com/tracks/go-for-appsec-engineers): 63 code-review exercises on Go security bugs.
 - [ProjectDiscovery open-source tools](https://docs.projectdiscovery.io/opensource) (subfinder, naabu, httpx, nuclei): real Go tools to read after writing your own.
 - [TryHackMe: where to practise hacking legally](https://tryhackme.com/resources/blog/vulnerable-machines-and-sites-where-to-practice-hacking-legally).
+- [Go security best practices](https://go.dev/doc/security/best-practices): `govulncheck`, fuzzing and the race detector, used in area 7.
+- [gosec](https://github.com/securego/gosec): Go security linter used in 7.1.
