@@ -71,8 +71,10 @@ The full curriculum, with what each level asks the player to do, is in
 ## What's next
 
 Finished all 33 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
-five-stage roadmap of Go exercises for security tools (port scanner, DNS and HTTP
-recon, hash cracking, packet reading), all practised in a legal home lab or CTF.
+roadmap of 76 Go exercises for security tools in seven areas (Go tooling, network
+basics, DNS and HTTP recon, web testing, passwords and crypto, packets and
+forensics, secure code review and detection), each with a defender exercise,
+all practised in a legal home lab or CTF.
 
 ## Two ways to run it
 
