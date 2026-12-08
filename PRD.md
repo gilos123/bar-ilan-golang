@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
+_Last updated: 2026-12-08. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -268,7 +268,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 ## 9. Quality bar
 
 - `gofmt -l .` prints nothing, and `go vet ./...` and `go test ./...` pass (level structure, every solution passes and every starter fails in both runners, unsafe imports rejected, compile, panic and timeout handling, API, embedded files).
-- `npm run build` in `web/` succeeds and the result is committed to `static/`.
+- `npm test` in `web/` passes (CI step "Front-end tests"), and `npm run build` succeeds with the result committed to `static/`.
 - `scripts/build-pages.sh` succeeds and the GitHub Actions workflow is green.
 - `supabase/test.sql` passes on Postgres 16 (CI job `database`).
 - No console errors in a playthrough. The layout works from 390 px wide.

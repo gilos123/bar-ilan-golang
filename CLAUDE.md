@@ -22,6 +22,7 @@ go test -short ./...                   # fast checks, skips tests that compile G
 gofmt -l .                             # must print nothing
 cd web && npm install && npm run build # rebuild the front end into ../static
 cd web && npm run dev                  # front-end dev server on :5173 (needs `go run .` on :8080)
+cd web && npm test                     # front-end tests (Vitest + jsdom, in web/src/test/)
 scripts/build-pages.sh                 # build the GitHub Pages site into dist-pages/
 go generate ./cmd/gqwasm/symbols       # regenerate interpreter symbols after changing the allowlist
 psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (needs anon/authenticated roles, see README)
@@ -63,7 +64,7 @@ psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (ne
 ## Before you finish
 
 - [ ] `gofmt -l .` prints nothing, and `go vet ./...` and `go test ./...` pass.
-- [ ] If `web/` changed: `npm run build` succeeded and `static/` is committed.
+- [ ] If `web/` changed: `npm test` passes, `npm run build` succeeded and `static/` is committed. New front-end behaviour gets a test in `web/src/test/`.
 - [ ] If `web/`, `cmd/` or levels changed: `scripts/build-pages.sh` succeeds.
 - [ ] If `supabase/` changed: `supabase/test.sql` passes, and tell the person to run the new `schema.sql` in the Supabase SQL Editor.
 - [ ] Play through at least one level in a browser (or headless) with no console errors.

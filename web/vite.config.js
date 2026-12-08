@@ -13,4 +13,10 @@ export default defineConfig({
   server: {
     proxy: { "/api": "http://localhost:8080" },
   },
+  // `npm test` runs the tests in src/**/*.test.{js,jsx} in a fake browser (jsdom).
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.test.{js,jsx}"],
+    setupFiles: ["src/test/setup.js"],
+  },
 });
