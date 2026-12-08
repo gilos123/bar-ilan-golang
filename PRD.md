@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08 (GitHub Pages version). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
+_Last updated: 2026-12-08 (Cloudflare leaderboard). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
 
 ## 1. Summary
 
@@ -18,7 +18,8 @@ concept and is cleared by writing a real Go program whose output matches the goa
 - Zero setup for players: open https://gilos123.github.io/bar-ilan-golang/ and play. Zero setup for hosts beyond `go run .`.
 
 **Non-goals (for now)**
-- User accounts, server-side progress, leaderboards.
+- User accounts and server-side progress. (An opt-in leaderboard exists, see 5.5.)
+- Cheat-proof scores: the game runs in the browser, so leaderboard scores are on trust.
 - Advanced Go (goroutines, channels, generics, packages, modules, testing).
 - A full IDE: no autocomplete, no multi-file programs.
 - Hardened public hosting. The runner is fit for local and classroom use (see section 8).
@@ -49,7 +50,7 @@ concept and is cleared by writing a real Go program whose output matches the goa
 - Node states: **locked** (grey with a padlock, not clickable), **open** (white with a pulsing ring), **done** (gold with 1 to 3 stars).
 - Gofi stands on the newest open level and animates a walk there after the player clears a level.
 - Side card for the hovered or current level: place name, title, concept, story, stars, Play button.
-- Header: logo (back to title), progress bar, carrot count.
+- Header: logo (back to title), progress bar, carrot count, and a 🏆 Leaderboard button when the build has a leaderboard API (text hidden under 640 px, still labelled).
 - Keyboard: open nodes are focusable and start with Enter or Space.
 
 ### 5.3 Level screen (`LevelScreen.jsx`)
@@ -68,6 +69,14 @@ concept and is cleared by writing a real Go program whose output matches the goa
 | thinking | while code runs | eyes up, swaying, thinking dots |
 | happy | level passed, walking on the map | closed happy eyes, open smile, arms up, hopping |
 | sad | wrong output or error | brows, tear, slumped, screen shake |
+
+### 5.5 Leaderboard (`Leaderboard.jsx`, `leaderboard.js`)
+- A pop-up from the map header. Shows the top 20 players: rank, nickname, stars, levels cleared. The player's own row is outlined.
+- Opt-in: the player types a nickname (1 to 20 letters, digits, spaces, `.`, `_`, `-`) and presses Join. The note says only the nickname, stars and levels are shared and asks for no real names.
+- After joining, the score is sent whenever stars or levels change. The server keeps the best numbers seen.
+- The player can rename (Save) or remove themselves (Leave the board). Escape or a click outside closes it.
+- If the API can't be reached, Gofi says so kindly and the game carries on.
+- Only in builds with `VITE_API_URL` (the GitHub Pages build when Cloudflare is set up). The local server build has no leaderboard.
 
 ## 6. Game rules
 
@@ -133,7 +142,8 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - **Front end:** React 19, Vite 8, plain CSS, no UI library, no router (screens are state in `App.jsx`). Built into `static/` and embedded with `//go:embed` for the server, and into `dist-pages/` for GitHub Pages.
 - **Browser runner:** `cmd/gqwasm`, yaegi v0.16 compiled with `GOOS=js GOARCH=wasm` (about 13 MB, about 3 MB compressed). It links only the allowed packages (`cmd/gqwasm/symbols`), and loads in the background when the game opens.
 - **Back end:** Go standard library only. No database. (yaegi is used only by the browser runner.)
-- **Persistence:** `localStorage` key `gopherquest.v2` with `{stars, code, lastSeen}`.
+- **Persistence:** `localStorage` key `gopherquest.v2` with `{stars, code, lastSeen}`, and `gopherquest.player` with `{id, name}` once the player joins the leaderboard.
+- **Leaderboard API:** a Cloudflare Worker (`cloudflare/src/index.js`, plain JavaScript, no runtime dependencies) with a D1 database `gopher-quest`, table `players(id, name, stars, levels, created_at, updated_at)`. Endpoints: `GET /leaderboard`, `POST /scores`, `DELETE /scores/:id`, `GET /health`. CORS allows `https://gilos123.github.io` and `localhost` only. Deployed by `.github/workflows/cloudflare.yml` (uses the `database_id` in `wrangler.jsonc`, or creates a database if it is all zeros; applies migrations; deploys) with the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. The Pages build finds the Worker address with the same secrets, or uses the `GQ_API_URL` variable.
 - **Concurrency:** at most 4 programs compile or run at once.
 - **Errors for beginners:** compile output is rewritten to `Line N: message`, with extra tips for unused imports and variables. Panics are cut to the message and the line in `main.go`.
 
@@ -146,7 +156,8 @@ RunResult {stage, output, error, timedOut} + passed + expected
 
 - `go test ./...` passes (structure of every level, every solution passes, starters do not, sandbox rejects unsafe imports, compile, panic and timeout handling, API, embedded assets).
 - `npm run build` in `web/` succeeds and the result is committed to `static/`.
-- `scripts/build-pages.sh` succeeds, and the GitHub Actions workflow is green.
+- `scripts/build-pages.sh` succeeds, and the GitHub Actions workflows are green.
+- `npm test` in `cloudflare/` passes (API against a local D1).
 - No console errors in a playthrough. Layout works at 390 px wide and up.
 - Keyboard: all buttons and open map nodes reachable. Motion reduced with `prefers-reduced-motion`.
 
