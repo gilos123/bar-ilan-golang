@@ -25,7 +25,8 @@ function call(code, timeoutMs) {
       if (e.data?.id !== id) return;
       clearTimeout(timer);
       w.removeEventListener("message", onMsg);
-      if (e.data.error) reject(new Error(e.data.error));
+      if (e.data.crashed) reject(Object.assign(new Error("crashed"), { crashed: true, detail: e.data.detail || "" }));
+      else if (e.data.error) reject(new Error(e.data.error));
       else resolve(e.data.result);
     }
     w.addEventListener("message", onMsg);
@@ -45,9 +46,10 @@ export async function runInBrowser(code) {
   try {
     return await call(code, RUN_TIMEOUT_MS);
   } catch (err) {
-    if (!err.timeout) throw err;
+    if (!err.timeout && !err.crashed) throw err;
     worker.terminate();
     spawn();
+    if (err.crashed) return { stage: "run", output: "", error: crashMessage(err.detail) };
     return {
       stage: "run",
       output: "",
@@ -55,4 +57,18 @@ export async function runInBrowser(code) {
       error: "your program ran longer than 5 seconds. Is there a loop that never ends?",
     };
   }
+}
+
+// When the Go runtime stops, it only leaves a fatal error on stderr. Turn the
+// common ones into the same messages and tips the server gives.
+function crashMessage(detail) {
+  if (/deadlock/.test(detail)) {
+    return "fatal error: all goroutines are asleep - deadlock!\n\nTip: every goroutine is waiting and none can go on (a deadlock). " +
+      "Check that each receive (<-ch) has a matching send (ch <- v), and close a channel before you range over it to the end.";
+  }
+  if (/stack overflow|stack exceeds/.test(detail)) {
+    return "stack overflow\n\nTip: a function called itself too many times. A recursive function needs a base case that stops it.";
+  }
+  const line = detail.split("\n").find((l) => l.trim()) || "";
+  return `your program stopped the Go runner${line ? `: ${line.trim()}` : ""}. It has been restarted, so you can run again.`;
 }

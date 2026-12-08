@@ -93,7 +93,7 @@ export default function App() {
         <div className="title-card">
           <Gopher size={150} mood="happy" className="bounce" />
           <h1>Gopher <span>Quest</span></h1>
-          <p>Help Gofi the gopher cross the land by writing real Go code. Ten levels, from your very first line to handling errors like a pro.</p>
+          <p>Help Gofi the gopher cross the land by writing real Go code. {levels.length} levels, from your very first line to goroutines and channels.</p>
           <button className="btn btn-play big" autoFocus onClick={() => setScreen({ name: "map" })}>
             {done ? `Continue (${done}/${levels.length})` : "Start the quest"}
           </button>

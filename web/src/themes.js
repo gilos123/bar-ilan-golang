@@ -1,8 +1,8 @@
-// Where each level sits on the world map (in a 1000 x 1180 viewBox) and how its scene looks.
+// Where each level sits on the world map (in a 1000 x 1720 viewBox) and how its scene looks.
 // Levels 1-10 are in the green valley at the top (y < 640). Levels 11-22 continue
-// south into the Autumn Lands. `dark: true` gives a level scene a night sky.
+// south into the Autumn Lands, and levels 23-33 along the Starlight Coast and its islands. `dark: true` gives a level scene a night sky.
 export const MAP_W = 1000;
-export const MAP_H = 1180;
+export const MAP_H = 1720;
 
 export const themes = {
   1: { place: "The Burrow", x: 95, y: 548, sky: ["#ffd9a8", "#ffeccf"], ground: "#a8744a", props: "burrow" },
@@ -27,6 +27,17 @@ export const themes = {
   20: { place: "Echo Cave", x: 640, y: 1080, sky: ["#1f2a44", "#4d5f80"], ground: "#5e5a55", props: "cave", dark: true },
   21: { place: "Race Track", x: 800, y: 980, sky: ["#bfe7ff", "#eef9ff"], ground: "#d08b4f", props: "podium" },
   22: { place: "Gopher Peak", x: 915, y: 820, sky: ["#9fd0f5", "#e8f5ff"], ground: "#e8eef2", props: "summit" },
+  23: { place: "Harbor Gate", x: 950, y: 1250, sky: ["#bfe7ff", "#eef9ff"], ground: "#e9d29a", props: "harbor" },
+  24: { place: "Fish Market", x: 780, y: 1295, sky: ["#ffe9a8", "#fff6d8"], ground: "#e9d29a", props: "fishmarket" },
+  25: { place: "Shell Beach", x: 600, y: 1250, sky: ["#ffd9c2", "#fff0e6"], ground: "#f0dca6", props: "shells" },
+  26: { place: "Tide Pools", x: 420, y: 1300, sky: ["#c4ecf2", "#effcff"], ground: "#d9c48e", props: "tidepools" },
+  27: { place: "Lighthouse", x: 230, y: 1260, sky: ["#2a2f5a", "#5a5d9c"], ground: "#c9b37e", props: "lighthouse", dark: true },
+  28: { place: "Bottle Bay", x: 95, y: 1400, sky: ["#bfe7ff", "#e9f8ff"], ground: "#f0dca6", props: "bottles" },
+  29: { place: "Shipyard", x: 240, y: 1515, sky: ["#d6ecff", "#f1f8ff"], ground: "#b8935f", props: "shipyard" },
+  30: { place: "Coral Reef", x: 420, y: 1450, sky: ["#9fe0f0", "#e0fbff"], ground: "#2f8fb8", props: "coral" },
+  31: { place: "Treasure Island", x: 600, y: 1565, sky: ["#ffe3b0", "#fff6e2"], ground: "#f0dca6", props: "island" },
+  32: { place: "Fishing Fleet", x: 780, y: 1475, sky: ["#bfe7ff", "#eef9ff"], ground: "#3e95c4", props: "fleet" },
+  33: { place: "Starlight Port", x: 925, y: 1610, sky: ["#141a3a", "#3d3f7a"], ground: "#2c4a6a", props: "port", dark: true },
 };
 
 export function themeFor(id) {

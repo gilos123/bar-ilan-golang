@@ -113,6 +113,26 @@ export function LevelScene({ theme }) {
   );
 }
 
+// A strip of sea along the bottom of a coast scene.
+function Sea({ y = 214, color = "#3e95c4" }) {
+  return (
+    <>
+      <path d={`M0 ${y} Q150 ${y - 10} 300 ${y} T600 ${y} L600 260 L0 260 Z`} fill={color} />
+      <path d={`M40 ${y + 18} q14 -8 28 0 M260 ${y + 28} q14 -8 28 0 M480 ${y + 16} q14 -8 28 0`} stroke="#bfe7ff" strokeWidth="3" fill="none" strokeLinecap="round" />
+    </>
+  );
+}
+
+function Boat({ x, y, s = 1, sail = "#fff" }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-50 0 L50 0 L34 24 L-34 24 Z" fill="#a8744a" stroke="#2b3a4a" strokeWidth="3" />
+      <line x1="0" y1="0" x2="0" y2="-70" stroke="#2b3a4a" strokeWidth="3" />
+      <path d="M4 -66 L40 -8 L4 -8 Z" fill={sail} stroke="#2b3a4a" strokeWidth="2.5" />
+    </g>
+  );
+}
+
 function SceneProps({ kind }) {
   switch (kind) {
     case "burrow":
@@ -356,6 +376,161 @@ function SceneProps({ kind }) {
           <path className="flag" d="M450 90 L478 98 L450 106 Z" fill="#f6c445" />
           <Pine x={180} y={214} s={0.9} />
           {[140, 220].map((x) => <Carrot key={x} x={x} y={216} s={0.7} rot={x === 140 ? -20 : 20} />)}
+        </>
+      );
+    case "harbor":
+      return (
+        <>
+          <Sea y={226} />
+          <g transform="translate(440 216)" stroke="#2b3a4a" strokeWidth="3">
+            <rect x="-60" y="-60" width="120" height="60" fill="#fff3de" />
+            <path d="M-70 -58 L0 -96 L70 -58 Z" fill="#00add8" strokeLinejoin="round" />
+            <rect x="-14" y="-34" width="28" height="34" fill="#5b4334" />
+            <rect x="24" y="-46" width="22" height="18" fill="#9fd8ff" strokeWidth="2" />
+          </g>
+          <path d="M520 226 H600" stroke="#8a5a3b" strokeWidth="8" />
+          <Boat x={240} y={234} s={0.6} />
+        </>
+      );
+    case "fishmarket":
+      return (
+        <>
+          {[250, 490].map((sx, k) => (
+            <g key={sx} transform={`translate(${sx} 214)`}>
+              <rect x="-56" y="-38" width="112" height="38" fill="#e9c58f" stroke="#2b3a4a" strokeWidth="2.5" />
+              <path d="M-64 -38 L64 -38 L56 -62 L-56 -62 Z" fill={k ? "#00add8" : "#f6c445"} stroke="#2b3a4a" strokeWidth="2.5" />
+              {[-32, 0, 32].map((fx) => (
+                <g key={fx} transform={`translate(${fx} -28)`}>
+                  <ellipse rx="13" ry="6" fill="#9fb3c8" stroke="#2b3a4a" strokeWidth="1.5" />
+                  <path d="M12 0 L20 -6 L20 6 Z" fill="#9fb3c8" stroke="#2b3a4a" strokeWidth="1.5" />
+                </g>
+              ))}
+            </g>
+          ))}
+          <rect x="338" y="150" width="64" height="44" fill="#2b3a4a" rx="4" />
+          <path d="M348 164 H392 M348 176 H382" stroke="#fff" strokeWidth="3" />
+        </>
+      );
+    case "shells":
+      return (
+        <>
+          <Sea y={236} />
+          {[[200, 212, "#ffb3a7"], [300, 222, "#ffd9a8"], [420, 210, "#f4c2e0"], [510, 224, "#ffb3a7"]].map(([x, y, c]) => (
+            <path key={x} d={`M${x} ${y} l-14 -16 a18 18 0 0 1 28 0 Z`} fill={c} stroke="#2b3a4a" strokeWidth="2" />
+          ))}
+          <g transform="translate(360 200)">
+            <ellipse rx="22" ry="14" fill="#e05a47" stroke="#2b3a4a" strokeWidth="2.5" />
+            <path d="M-20 -6 l-10 -12 M20 -6 l10 -12 M-16 8 l-12 8 M16 8 l12 8" stroke="#2b3a4a" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="-6" cy="-12" r="3" fill="#2b3a4a" /><circle cx="6" cy="-12" r="3" fill="#2b3a4a" />
+          </g>
+        </>
+      );
+    case "tidepools":
+      return (
+        <>
+          {[0, 1, 2].map((r) => [0, 1, 2].map((c) => (
+            <ellipse key={`${r}${c}`} cx={300 + c * 90 - r * 20} cy={180 + r * 26} rx="38" ry="11" fill="#5fb0d8" stroke="#8a8f94" strokeWidth="5" />
+          )))}
+          {[[390, 180], [280, 206], [440, 232]].map(([x, y]) => (
+            <ellipse key={x} cx={x} cy={y - 2} rx="9" ry="6" fill="#e05a47" stroke="#2b3a4a" strokeWidth="2" />
+          ))}
+        </>
+      );
+    case "lighthouse":
+      return (
+        <>
+          <Sea y={230} color="#24476b" />
+          <g transform="translate(540 224) scale(0.75)">
+            <path d="M-30 0 L-20 -150 L20 -150 L30 0 Z" fill="#fff" stroke="#1d1f3a" strokeWidth="3" />
+            <path d="M-27 -40 L27 -40 L25 -70 L-25 -70 Z M-23 -100 L23 -100 L21 -125 L-21 -125 Z" fill="#d9534f" />
+            <rect x="-22" y="-176" width="44" height="26" fill="#ffd34d" stroke="#1d1f3a" strokeWidth="3" />
+            <path d="M-28 -176 L0 -196 L28 -176 Z" fill="#d9534f" stroke="#1d1f3a" strokeWidth="3" />
+            <path d="M-22 -168 L-180 -200 L-180 -130 Z M22 -168 L150 -200 L150 -136 Z" fill="#ffd34d" opacity=".3" />
+          </g>
+        </>
+      );
+    case "bottles":
+      return (
+        <>
+          <Sea y={226} />
+          {[[220, 214, -30, "#8fd1b0"], [380, 236, 20, "#9fd8ff"], [500, 210, -60, "#c4e3a1"]].map(([x, y, rot, c]) => (
+            <g key={x} transform={`translate(${x} ${y}) rotate(${rot})`}>
+              <rect x="-12" y="-30" width="24" height="40" rx="8" fill={c} stroke="#2b3a4a" strokeWidth="2.5" opacity=".9" />
+              <rect x="-6" y="-42" width="12" height="14" fill={c} stroke="#2b3a4a" strokeWidth="2.5" />
+              <rect x="-5" y="-48" width="10" height="7" fill="#a8744a" />
+              <rect x="-7" y="-20" width="14" height="18" fill="#fff3d6" />
+            </g>
+          ))}
+        </>
+      );
+    case "shipyard":
+      return (
+        <>
+          <Sea y={236} />
+          <g transform="translate(420 212)">
+            <path d="M-120 0 L120 0 L96 34 L-96 34 Z" fill="#a8744a" stroke="#2b3a4a" strokeWidth="3" />
+            {[-50, 10, 70].map((mx) => (
+              <g key={mx}>
+                <line x1={mx} y1="0" x2={mx} y2="-84" stroke="#2b3a4a" strokeWidth="4" />
+                <rect x={mx - 28} y="-76" width="56" height="54" rx="6" fill="#fff" stroke="#2b3a4a" strokeWidth="2.5" />
+              </g>
+            ))}
+          </g>
+          <path d="M120 200 L140 120 M160 200 L140 120" stroke="#8a5a3b" strokeWidth="6" />
+        </>
+      );
+    case "coral":
+      return (
+        <>
+          <rect x="0" y="150" width="600" height="110" fill="#2f8fb8" opacity=".55" />
+          {[[180, "#ff7f7f"], [300, "#ffb347"], [430, "#d27ff0"], [530, "#ff7f7f"]].map(([x, c]) => (
+            <path key={x} d={`M${x} 236 V200 M${x} 214 l-16 -18 M${x} 208 l14 -20 M${x - 16} 196 v-12 M${x + 14} 188 v-10`}
+              stroke={c} strokeWidth="8" fill="none" strokeLinecap="round" />
+          ))}
+          {[[240, 170], [380, 150]].map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <ellipse rx="16" ry="9" fill="#f6c445" stroke="#2b3a4a" strokeWidth="2" />
+              <path d="M14 0 L24 -8 L24 8 Z" fill="#f6c445" stroke="#2b3a4a" strokeWidth="2" />
+            </g>
+          ))}
+          {[200, 330, 470].map((x, i) => <circle key={x} className="twinkle" style={{ animationDelay: `${i * 0.5}s` }} cx={x} cy={120 - i * 10} r="5" fill="none" stroke="#fff" strokeWidth="2" />)}
+        </>
+      );
+    case "island":
+      return (
+        <>
+          <Sea y={226} />
+          <path d="M440 222 q-6 -70 10 -110" stroke="#8a5a3b" strokeWidth="9" fill="none" />
+          <path d="M450 112 q-40 -14 -70 10 M450 112 q40 -16 70 8 M450 112 q-20 -30 -50 -30 M450 112 q24 -28 54 -26" stroke="#3f9a4f" strokeWidth="10" fill="none" strokeLinecap="round" />
+          <g transform="translate(300 214)">
+            <rect x="-34" y="-30" width="68" height="30" fill="#a8744a" stroke="#2b3a4a" strokeWidth="3" />
+            <path d="M-34 -30 Q0 -58 34 -30 Z" fill="#8a5a3b" stroke="#2b3a4a" strokeWidth="3" />
+            <rect x="-6" y="-36" width="12" height="14" fill="#f6c445" stroke="#2b3a4a" strokeWidth="2" />
+            {[-20, -4, 14].map((cx) => <circle key={cx} cx={cx} cy="-36" r="5" fill="#ffd34d" stroke="#2b3a4a" strokeWidth="1.5" />)}
+          </g>
+          <path d="M520 212 l10 -10 m-10 0 l10 10" stroke="#d9534f" strokeWidth="4" strokeLinecap="round" />
+        </>
+      );
+    case "fleet":
+      return (
+        <>
+          <Sea y={200} />
+          <Boat x={200} y={214} s={0.7} sail="#f6c445" />
+          <Boat x={360} y={206} s={0.9} sail="#fff" />
+          <Boat x={510} y={218} s={0.6} sail="#00add8" />
+        </>
+      );
+    case "port":
+      return (
+        <>
+          <Sea y={220} color="#24476b" />
+          <g transform="translate(450 214)">
+            <rect x="-80" y="-56" width="160" height="56" fill="#3d3a5c" stroke="#0f1226" strokeWidth="3" />
+            <path d="M-92 -54 L0 -92 L92 -54 Z" fill="#2b2846" stroke="#0f1226" strokeWidth="3" />
+            {[-50, -10, 30].map((wx) => <rect key={wx} x={wx} y="-40" width="20" height="18" fill="#ffd34d" />)}
+          </g>
+          <path d="M300 214 V140 M300 140 l26 6 -26 6" stroke="#c9d3ff" strokeWidth="3" fill="none" />
+          <g className="twinkle"><path d="M200 70 l4 10 10 0 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 0 Z" fill="#ffe680" /></g>
         </>
       );
     default:
