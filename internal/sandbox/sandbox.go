@@ -20,15 +20,23 @@ const MaxSourceBytes = 64 << 10
 // Anything that touches the file system, network or other processes is left out.
 // The list must work both with the real Go toolchain and with the yaegi
 // interpreter used in the browser build (which lacks parts of slices and maps).
+//
+// bytes, crypto/sha256 and net/netip were added for the security levels
+// (34-45). They only work on values in memory: bytes handles byte slices,
+// crypto/sha256 computes hashes, and net/netip parses and compares IP
+// addresses without opening any connection (unlike the net package).
 var AllowedImports = map[string]bool{
-	"errors":       true,
-	"fmt":          true,
-	"math":         true,
-	"sort":         true,
-	"strconv":      true,
-	"strings":      true,
-	"unicode":      true,
-	"unicode/utf8": true,
+	"bytes":         true,
+	"crypto/sha256": true,
+	"errors":        true,
+	"fmt":           true,
+	"math":          true,
+	"net/netip":     true,
+	"sort":          true,
+	"strconv":       true,
+	"strings":       true,
+	"unicode":       true,
+	"unicode/utf8":  true,
 }
 
 // CheckSource parses the program and rejects anything outside the beginner sandbox.

@@ -133,6 +133,37 @@ function Boat({ x, y, s = 1, sail = "#fff" }) {
   );
 }
 
+// A stone wall with towers behind every Signal Citadel scene.
+function CitadelWall() {
+  return (
+    <g stroke="#1c2436" strokeWidth="3">
+      <rect x="0" y="150" width="600" height="50" fill="#56627e" />
+      {[0, 60, 120, 180, 240, 300, 360, 420, 480, 540].map((x) => (
+        <rect key={x} x={x + 6} y="138" width="30" height="14" fill="#56627e" />
+      ))}
+      {[70, 530].map((x) => (
+        <g key={x}>
+          <rect x={x - 24} y="80" width="48" height="120" fill="#4b5672" />
+          <rect x={x - 8} y="104" width="16" height="22" fill="#7fe3ff" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// A glowing screen with a few lines of text on it.
+function Screen({ x, y, lines, color = "#7fe3ff" }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x="-70" y="-60" width="140" height="70" rx="6" fill="#101830" stroke="#1c2436" strokeWidth="3" />
+      {lines.map((t, i) => (
+        <text key={i} x="-60" y={-40 + i * 16} fill={color} fontSize="12" fontFamily="monospace">{t}</text>
+      ))}
+      <rect x="-8" y="10" width="16" height="12" fill="#2b3a4a" />
+    </g>
+  );
+}
+
 function SceneProps({ kind }) {
   switch (kind) {
     case "burrow":
@@ -531,6 +562,148 @@ function SceneProps({ kind }) {
           </g>
           <path d="M300 214 V140 M300 140 l26 6 -26 6" stroke="#c9d3ff" strokeWidth="3" fill="none" />
           <g className="twinkle"><path d="M200 70 l4 10 10 0 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 0 Z" fill="#ffe680" /></g>
+        </>
+      );
+    case "ledger":
+      return (
+        <>
+          <CitadelWall />
+          <g transform="translate(300 214)" stroke="#2b3a4a" strokeWidth="3">
+            <rect x="-60" y="-50" width="120" height="50" fill="#f3e2bd" />
+            <line x1="0" y1="-50" x2="0" y2="0" />
+          </g>
+          <text x="248" y="186" fontSize="13" fontFamily="monospace" fill="#2b3a4a">22,80,</text>
+          <text x="305" y="186" fontSize="13" fontFamily="monospace" fill="#2b3a4a">8000-8002</text>
+        </>
+      );
+    case "scope":
+      return (
+        <>
+          <CitadelWall />
+          <path d="M240 214 V120 Q300 70 360 120 V214" fill="#2c3650" stroke="#1c2436" strokeWidth="4" />
+          <text x="300" y="112" textAnchor="middle" fontSize="13" fontFamily="monospace" fill="#f6c445">10.0.0.0/24</text>
+          <circle cx="440" cy="170" r="16" fill="#5bd16b" stroke="#1c2436" strokeWidth="3" />
+          <circle cx="480" cy="170" r="16" fill="#e05a47" stroke="#1c2436" strokeWidth="3" />
+        </>
+      );
+    case "sweep":
+      return (
+        <>
+          <CitadelWall />
+          {[200, 260, 320, 380, 440].map((x, i) => (
+            <g key={x}>
+              <rect x={x - 18} y="160" width="36" height="54" fill="#8a6a4a" stroke="#1c2436" strokeWidth="3" />
+              <circle cx={x} cy="140" r="7" fill={[1, 3].includes(i) ? "#5bd16b" : "#6b7590"} />
+            </g>
+          ))}
+          <path className="twinkle" d="M150 120 Q320 60 490 120" fill="none" stroke="#7fe3ff" strokeWidth="3" strokeDasharray="6 8" />
+        </>
+      );
+    case "bells":
+      return (
+        <>
+          <CitadelWall />
+          {[220, 300, 380].map((x, i) => (
+            <g key={x} transform={`translate(${x} ${150 + i * 6})`}>
+              <path d="M-20 20 Q-20 -14 0 -16 Q20 -14 20 20 Z" fill={["#f6c445", "#c9d3ff", "#e0a06a"][i]} stroke="#1c2436" strokeWidth="3" />
+              <circle cy="24" r="5" fill="#1c2436" />
+            </g>
+          ))}
+        </>
+      );
+    case "watchtower":
+      return (
+        <>
+          <g transform="translate(300 214)" stroke="#1c2436" strokeWidth="3">
+            <rect x="-26" y="-130" width="52" height="130" fill="#56627e" />
+            <rect x="-38" y="-150" width="76" height="22" fill="#4b5672" />
+            <rect x="-12" y="-120" width="24" height="18" fill="#ffd34d" />
+          </g>
+          <path d="M310 90 L560 40 L560 130 Z" fill="#ffe680" opacity=".25" />
+        </>
+      );
+    case "shield":
+      return (
+        <>
+          <CitadelWall />
+          {[200, 300, 400].map((x, i) => (
+            <path key={x} d={`M${x - 30} 130 H${x + 30} V170 Q${x + 30} 205 ${x} 214 Q${x - 30} 205 ${x - 30} 170 Z`}
+              fill={i === 1 ? "#00add8" : "#3a4560"} stroke="#1c2436" strokeWidth="3" strokeDasharray={i === 1 ? "" : "6 6"} />
+          ))}
+        </>
+      );
+    case "echo":
+      return (
+        <>
+          <CitadelWall />
+          <Screen x={300} y={200} lines={["<p>Hello,", "&lt;script&gt;", "</p>"]} />
+        </>
+      );
+    case "login":
+      return (
+        <>
+          <CitadelWall />
+          <Screen x={300} y={200} lines={["name: admin' --", "pw:   *****", "> Logged in"]} color="#ffd34d" />
+        </>
+      );
+    case "gatefilter":
+      return (
+        <>
+          <CitadelWall />
+          <g stroke="#1c2436" strokeWidth="3">
+            <path d="M230 214 V120 Q300 80 370 120 V214" fill="#2c3650" />
+            {[250, 275, 300, 325, 350].map((x) => <line key={x} x1={x} y1="112" x2={x} y2="214" stroke="#8a93a8" strokeWidth="5" />)}
+          </g>
+          <circle cx="430" cy="190" r="14" fill="#e05a47" stroke="#1c2436" strokeWidth="3" />
+          <path d="M422 182 l16 16 m0 -16 l-16 16" stroke="#fff" strokeWidth="3" />
+        </>
+      );
+    case "hashes":
+      return (
+        <>
+          <CitadelWall />
+          <g transform="translate(300 214)" stroke="#1c2436" strokeWidth="3">
+            <rect x="-60" y="-80" width="120" height="80" rx="6" fill="#8a93a8" />
+            <circle r="24" cy="-40" fill="#5a6684" />
+            <path d="M0 -40 l14 -14 M0 -40 l-14 14" stroke="#ffd34d" />
+          </g>
+          <text x="80" y="236" fontSize="12" fontFamily="monospace" fill="#7fe3ff">a69ff0ac9593f81f…</text>
+          <text x="400" y="236" fontSize="12" fontFamily="monospace" fill="#7fe3ff">5e884898da2804…</text>
+        </>
+      );
+    case "forge":
+      return (
+        <>
+          <CitadelWall />
+          <g transform="translate(300 214)" stroke="#1c2436" strokeWidth="3">
+            <path d="M-50 0 L-40 -30 H40 L50 0 Z" fill="#2b2b33" />
+            <path d="M-30 -30 Q0 -70 30 -30" fill="#f08a24" className="twinkle" />
+          </g>
+          <g transform="translate(430 160) rotate(-20)" stroke="#1c2436" strokeWidth="3">
+            <circle r="14" fill="#f6c445" />
+            <rect x="12" y="-4" width="40" height="8" fill="#f6c445" />
+            <rect x="40" y="4" width="6" height="8" fill="#f6c445" />
+          </g>
+        </>
+      );
+    case "magic":
+      return (
+        <>
+          <CitadelWall />
+          {[200, 300, 400].map((x, i) => (
+            <g key={x} transform={`translate(${x} 214)`} stroke="#1c2436" strokeWidth="3">
+              <path d="M-28 0 V-60 H14 L28 -46 V0 Z" fill={i === 2 ? "#ffb3a7" : "#f3e2bd"} />
+              <text x="-20" y="-24" fontSize="11" fontFamily="monospace" fill="#2b3a4a" stroke="none">{["‰PNG", "%PDF", "MZ!"][i]}</text>
+            </g>
+          ))}
+        </>
+      );
+    case "nightwatch":
+      return (
+        <>
+          <CitadelWall />
+          <Screen x={300} y={200} lines={["FAIL root  .66", "FAIL admin .66", "ALERT .66 x4"]} color="#ff8a7a" />
+          <circle className="twinkle" cx="420" cy="110" r="10" fill="#e05a47" />
         </>
       );
     default:

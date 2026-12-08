@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
+_Last updated: 2026-12-08. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -35,7 +35,7 @@ any machine with `go run .`.
 
 **Goals**
 
-- A beginner can finish all 33 levels in about three hours and come away able to read and write small Go programs.
+- A beginner can finish the 33 Go levels in about three hours, then the 13 security levels of the Signal Citadel in about one more, and come away able to read and write small Go programs.
 - Learning feels like a game: a map to travel, a character who reacts, stars and carrots to collect.
 - Players write and run real Go. No multiple choice, no drag and drop.
 - Zero setup for players: open the link and play. Zero setup for hosts beyond `go run .`.
@@ -45,7 +45,7 @@ any machine with `go run .`.
 
 - User accounts and progress stored on a server. Progress stays in the browser; the leaderboard (5.5) is opt-in and stores only a nickname and totals.
 - Cheat-proof scores. The game runs in the browser, so leaderboard scores are on trust.
-- Go beyond a first course: packages and modules, `select`, the `sync` package, testing, and anything that needs the file system or network.
+- Go beyond a first course: packages and modules, `select`, the `sync` package, testing, and anything that needs the file system or network. The security levels work on sample data inside the program (a pretend lab server, a toy database, log lines, file bytes) and never touch a real network.
 - A full IDE: no autocomplete, no multi-file programs.
 - Hardened public hosting of the server runner. It is fit for local and classroom use (see 8.7).
 
@@ -57,11 +57,11 @@ any machine with `go run .`.
 
 ## 4. Player journey
 
-1. **Title screen.** Gofi bounces next to a one-line pitch and a "Start the quest" button. Returning players see "Continue (n/33)" and a "Start over" link.
+1. **Title screen.** Gofi bounces next to a one-line pitch and a "Start the quest" button. Returning players see "Continue (n/46)" and a "Start over" link.
 2. **World map.** The whole journey is visible. The next open level pulses, finished levels show stars, later levels are locked. Gofi walks along the trail to the newest open level.
 3. **Level.** Read the story and lesson, write code, press Run, read Gofi's reaction and the output, fix, and win.
 4. **Win.** Confetti, 1 to 3 stars, carrots added, then "Next level" or "Stay here".
-5. **Finish.** After level 33 the window says "Quest complete!" for reaching Starlight Port, and the player can go back to the map to replay levels for 3 stars.
+5. **Finish.** After level 46 the window says "Quest complete!" for reaching Night Watch Keep, and the player can go back to the map to replay levels for 3 stars.
 
 ## 5. Screens and components
 
@@ -79,12 +79,13 @@ any machine with `go run .`.
 
 ### 5.2 World map (`WorldMap.jsx`, `themes.js`)
 
-- An illustrated SVG (1000 x 1720 viewBox) with three regions from top to bottom:
+- An illustrated SVG (1000 x 2420 viewBox) with four regions from top to bottom:
   - **Green Valley** (levels 1-10): sky, clouds, mountains, a river, forest, village, owl tower and castle.
   - **Autumn Lands** (levels 11-22): weather vane, mine, signpost, lake, barn, pebble pond, wagon, lanterns, echo cave, podium and Gopher Peak.
   - **Starlight Coast** (levels 23-33): a beach with a lighthouse, pier, stalls and shells, then the sea with boats and sand islands.
+  - **Signal Citadel** (levels 34-46): a dark stone island across the sea with walls, towers, a radar dish and glowing circuit lines. Its scenes share a citadel wall and add a prop per level (ledger, gate, doors, bells, watchtower, shields, screens, vault, forge, files).
 - The map is taller than most screens, so it scrolls Gofi's spot into view (instantly when motion is reduced).
-- A smooth trail joins the 33 level nodes. Finished stretches are painted gold.
+- A smooth trail joins the 46 level nodes. Finished stretches are painted gold.
 - Node states: **locked** (grey with a padlock, not clickable), **open** (white with a pulsing ring), **done** (gold with 1 to 3 stars).
 - Gofi stands on the newest open level, and walks there after the player clears a level.
 - A side card for the hovered or current level: place, title, concept, story, stars and a Play button.
@@ -172,6 +173,21 @@ Gofi is original SVG art made for this project.
 | 31 | Treasure Island | Treasure Island | generics, type parameter with a union constraint | find the biggest item of any listed type |
 | 32 | The Fishing Fleet | Fishing Fleet | `go`, `make(chan int)`, send and receive | add up values sent by three goroutines |
 | 33 | The Starlight Port | Starlight Port | `close`, `range` over a channel | send 1 to n, then the receiver ranges |
+| 34 | The Gate Ledger | Gate Ledger | parsing a port list, `strings.Split`, `strconv.Atoi` | expand `8000-8002` style ranges |
+| 35 | The Scope Guard | Scope Gate | `net/netip`, `Prefix.Contains` | keep only lab addresses inside 10.0.0.0/24 |
+| 36 | The Port Sweep | Practice Range | port scan with goroutines and a channel | collect and sort the open ports of a pretend lab target |
+| 37 | The Bell Listener | Bell Tower | banner matching, `strings.HasPrefix` | guess the service from its banner |
+| 38 | The Watchtower | The Watchtower | detector: map of maps | flag an address that touched 5+ ports |
+| 39 | The Shield Check | Shield Hall | security headers, comma-ok | list missing CSP, HSTS and X-Frame-Options |
+| 40 | The Safe Echo | Echo Square | XSS, `strings.NewReplacer` | escape a name before putting it in HTML |
+| 41 | The Login Trick | Login Hall | SQL injection | log in as admin to a toy in-memory database with `admin' --` |
+| 42 | The Gate Filter | Citadel Gate | detector: request filter | block requests with XSS, SQL injection and `../` signs |
+| 43 | The Hash Cracker | Hash Vault | `crypto/sha256`, `%x` | crack CTF hashes with a wordlist |
+| 44 | The Strong Key | Key Forge | password policy, `unicode.IsUpper`, `IsDigit` | say why a password is weak |
+| 45 | The Magic Bytes | Byte Archive | `bytes.HasPrefix`, magic bytes | spot a program pretending to be a PDF |
+| 46 | The Night Watch | Night Watch Keep | detector: brute-force logins | alert on an address with 3+ failed logins |
+
+Levels 34-46 (Signal Citadel) turn exercises from `docs/SECURITY-ROADMAP.md` into levels. The browser runner has no network or files, so every target is sample data inside the program: a map stands in for a lab server, a slice of structs for a database table, and string slices for logs. Each attack level is paired with a detector or fix (38 after 36, 40 and 42 after the XSS and SQL injection tricks, 46 for brute force).
 
 Every level has a story, lesson, task, starter code, hint, expected output and
 a reference solution. The solution and expected output never leave the server
@@ -260,7 +276,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 
 ### 8.7 Security limits
 
-- Import allowlist: `fmt`, `strings`, `strconv`, `math`, `sort`, `errors`, `unicode`, `unicode/utf8`. `cgo` is blocked. (`slices` and `maps` were removed because yaegi supports only part of them.)
+- Import allowlist: `fmt`, `strings`, `strconv`, `math`, `sort`, `errors`, `unicode`, `unicode/utf8`, plus `bytes`, `crypto/sha256` and `net/netip` for the security levels. These three work only on values in memory (`net/netip` parses addresses and never connects, unlike `net`). `cgo` is blocked. (`slices` and `maps` were removed because yaegi supports only part of them.)
 - Online, code runs in the player's own browser, so it cannot reach any server.
 - On the local server, each program may use 2 CPU cores (`GOMAXPROCS`), and on Linux and macOS 1 GB of address space and 10 s of CPU time (set with `ulimit` by `sh` just before the program starts, because Go's standard library can't limit a child process on its own). A program that runs out of memory gets a beginner tip, in both runners.
 - These limits are still not a sandbox. Public hosting needs a container or VM with no network, CPU and memory limits, and a read-only file system.
@@ -282,4 +298,4 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - Teacher mode: a class code and exported progress.
 - A hardened server runner that runs player programs in a container.
 - A screen reader pass on the code editor.
-- After the game: `docs/SECURITY-ROADMAP.md` lists 76 Go exercises for security tools in seven areas, each area with detector exercises,, practised only in a legal lab or CTF. It is a reading list, not levels: network code cannot run in the browser sandbox.
+- After the game: `docs/SECURITY-ROADMAP.md` lists 76 Go exercises for security tools in seven areas, each area with detector exercises,, practised only in a legal lab or CTF. The exercises that work on data alone became levels 34-46; the ones that need a real network, files or outside tools stay a reading list.

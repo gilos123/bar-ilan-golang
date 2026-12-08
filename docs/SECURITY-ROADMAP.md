@@ -1,6 +1,7 @@
 # What's next: Go for security tools
 
-You finished Gopher Quest. This roadmap takes you from those 33 levels to
+You finished Gopher Quest. Levels 34-46 (the Signal Citadel) already
+practise the data-only parts of areas 1 to 7 in the browser. This roadmap takes you from those levels to
 writing your own small security tools in Go, in seven areas with 10 to 11
 exercises each (76 in total). Plan on 2 to 3 weeks per area. Every exercise
 names the Go skill it practises and where you may run it.

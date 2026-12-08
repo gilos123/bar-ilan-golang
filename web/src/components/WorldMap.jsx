@@ -223,6 +223,36 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
             <rect x="-3" y="-22" width="6" height="7" fill="#a8744a" />
           </g>
 
+          {/* the Signal Citadel across the sea: the security levels (34-46) */}
+          <path d="M0 1750 Q200 1715 420 1745 T800 1735 T1000 1725 L1000 2420 L0 2420 Z" fill="#3d4b63" />
+          <path d="M0 1750 Q200 1715 420 1745 T800 1735 T1000 1725" fill="none" stroke="#bfe7ff" strokeWidth="5" opacity=".6" />
+          <path d="M0 2140 Q250 2110 500 2145 T1000 2130 L1000 2420 L0 2420 Z" fill="#33405a" />
+          {/* glowing circuit lines in the ground */}
+          <path d="M40 1960 H200 V2000 H380 M560 1940 H640 V1990 H800 M120 2200 H300 V2180 H420 M560 2360 H760 V2330 H960 M40 2380 H180"
+            fill="none" stroke="#00add8" strokeWidth="3" opacity=".45" strokeLinecap="round" />
+          {[[200, 2000], [380, 2000], [800, 1990], [420, 2180], [960, 2330], [180, 2380]].map(([x, y]) => (
+            <circle key={`c${x}${y}`} cx={x} cy={y} r="5" fill="#7fe3ff" className="twinkle" />
+          ))}
+          {/* the citadel walls and towers */}
+          <path d="M520 1930 H1000 M520 1930 V1905 H545 V1930 M590 1930 V1905 H615 V1930 M660 1930 V1905 H685 V1930 M730 1930 V1905 H755 V1930"
+            stroke="#1c2436" strokeWidth="4" fill="none" />
+          {[[960, 1900], [560, 2150], [80, 2140], [990, 2360]].map(([x, y]) => (
+            <g key={`t${x}`} transform={`translate(${x} ${y})`}>
+              <rect x="-16" y="-70" width="32" height="70" fill="#5a6684" stroke="#1c2436" strokeWidth="3" />
+              <path d="M-20 -70 V-82 H-10 V-74 H-4 V-82 H4 V-74 H10 V-82 H20 V-70 Z" fill="#5a6684" stroke="#1c2436" strokeWidth="3" />
+              <rect x="-6" y="-56" width="12" height="16" fill="#7fe3ff" />
+            </g>
+          ))}
+          {/* radar dish on the practice range */}
+          <g transform="translate(330 1935)" stroke="#1c2436" strokeWidth="3">
+            <line x1="0" y1="0" x2="0" y2="-26" />
+            <path d="M-22 -34 Q0 -6 22 -34 Z" fill="#c9d3ff" />
+          </g>
+          {/* the citadel's own stars */}
+          {[[60, 1790], [300, 1770], [520, 1880], [940, 1790], [150, 2260], [620, 2390], [760, 2160]].map(([x, y], i) => (
+            <circle key={`st${i}`} className="twinkle" style={{ animationDelay: `${(i % 4) * 0.5}s` }} cx={x} cy={y} r="2" fill="#fff" />
+          ))}
+
           {/* the trail */}
           <path d={path} fill="none" stroke="#f3e2bd" strokeWidth="18" strokeLinecap="round" />
           <path d={path} fill="none" stroke="#c9a46b" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" />
