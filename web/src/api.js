@@ -7,6 +7,8 @@ const base = import.meta.env.BASE_URL;
 
 let levelsCache = null;
 
+// Loads every level (without solutions). On GitHub Pages this also starts
+// downloading the Go runner, so it is ready by the time the player presses Run.
 export async function fetchLevels() {
   if (RUNNER === "wasm") preloadRunner().catch(() => {});
   const res = await fetch(RUNNER === "wasm" ? `${base}levels.json` : "/api/levels");
@@ -15,6 +17,8 @@ export async function fetchLevels() {
   return levelsCache;
 }
 
+// Same rule as NormalizeOutput in internal/game: ignore trailing spaces,
+// trailing blank lines and Windows line endings when comparing output.
 function normalize(s) {
   return s
     .replace(/\r\n/g, "\n")
@@ -24,6 +28,8 @@ function normalize(s) {
     .replace(/\n+$/, "");
 }
 
+// Runs the player's code for a level. Resolves to
+// { stage, output, error, passed, expected } in both modes.
 export async function runCode(level, code) {
   if (RUNNER === "wasm") {
     const lvl = levelsCache?.find((l) => l.id === level);
@@ -37,7 +43,10 @@ export async function runCode(level, code) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ level, code }),
   });
-  const data = await res.json();
+  // A proxy or a crashed server can answer with an HTML error page, so don't
+  // assume the body is JSON.
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `server answered ${res.status}`);
+  if (typeof data.stage !== "string") throw new Error("the server sent an answer Gofi doesn't understand");
   return data;
 }

@@ -7,6 +7,9 @@ import { RunnerBadge, SoundToggle } from "./components/HudExtras.jsx";
 import { fetchLevels, RUNNER } from "./api.js";
 import { LEADERBOARD_ON, loadPlayer, savePlayer, sendScore } from "./leaderboard.js";
 
+// The player's progress lives in the browser's localStorage under this key:
+// { stars: { levelId: 1-3 }, code: { levelId: "their code" }, lastSeen: levelId }.
+// There are no accounts, so clearing the browser data starts the game over.
 const STORE_KEY = "gopherquest.v2";
 
 function loadProgress() {
@@ -19,6 +22,9 @@ function loadProgress() {
   return { stars: {}, code: {}, lastSeen: 1 };
 }
 
+// App is the whole game. It loads the levels, keeps the progress, and shows one
+// of three screens: the title, the world map, or a level. There is no router:
+// `screen` says which one is on show.
 export default function App() {
   const [levels, setLevels] = useState(null);
   const [error, setError] = useState(null);
@@ -48,6 +54,7 @@ export default function App() {
 
   const closeBoard = useCallback(() => setShowBoard(false), []);
 
+  // A level opens once the level before it has at least one star.
   const isUnlocked = useCallback(
     (id) => {
       if (!levels) return false;
@@ -79,9 +86,11 @@ export default function App() {
     );
   }
 
+  // The first level without stars is where Gofi heads next (the last level once all are done).
   const frontier = levels.find((l) => !progress.stars[l.id])?.id ?? levels[levels.length - 1].id;
-  const carrots = Object.values(progress.stars).reduce((a, b) => a + b, 0);
-  const done = levels.filter((l) => progress.stars[l.id]).length;
+  // Every star earned is also a carrot 🥕 in Gofi's basket.
+  const carrots = totalStars;
+  const done = levelsDone;
 
   const play = (id) => setScreen({ name: "level", id });
   const toMap = () => setScreen({ name: "map" });

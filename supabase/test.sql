@@ -33,5 +33,21 @@ begin
   begin update public.players set stars = 300; raise exception 'anon can update players'; exception when insufficient_privilege then null; end;
 end $$;
 
+-- On a tie, whoever reached the score first ranks higher (updated_at). The game
+-- sends the same score every time it opens, and that must not move updated_at.
+-- Checked as the superuser, because anon can't read the table.
+reset role;
+do $$
+begin
+  insert into public.players (id, name, stars, levels, updated_at)
+  values ('ffffffff-6', 'Early', 2, 1, now() - interval '1 day');
+  perform public.submit_score('ffffffff-6', 'Early', 2, 1);
+  assert (select updated_at from public.players where id = 'ffffffff-6') < now() - interval '1 hour',
+         'sending the same score again must not move updated_at';
+  perform public.submit_score('ffffffff-6', 'Early', 3, 1);
+  assert (select updated_at from public.players where id = 'ffffffff-6') > now() - interval '1 hour',
+         'a better score moves updated_at';
+end $$;
+
 rollback;
 \echo 'supabase tests passed'

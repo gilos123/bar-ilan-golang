@@ -158,7 +158,7 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 | `main.go` | HTTP server: `GET /api/levels`, `POST /api/run`, and the embedded `static/` files |
 | `runner.go` | Checks imports, then builds and runs a player's program with time and output limits |
 | `internal/game/` | `Level` type, the 33 levels (`levels_data.go`), output comparison, public view without solutions |
-| `internal/sandbox/` | Import allowlist and source checks, shared by the server and the browser runner |
+| `internal/sandbox/` | Import allowlist, the `func main` check and beginner tips for crashes, shared by the server and the browser runner |
 | `cmd/gqwasm/` | Browser runner: yaegi interpreter compiled to WebAssembly (`symbols/` holds only the allowed packages) |
 | `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
 | `scripts/build-pages.sh` | Builds the GitHub Pages site into `dist-pages/` |

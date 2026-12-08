@@ -3,12 +3,13 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"github.com/gilos123/bar-ilan-golang/internal/game"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/gilos123/bar-ilan-golang/internal/game"
 )
 
 type fakeRunner struct{ out string }

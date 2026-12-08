@@ -34,10 +34,11 @@ type RunResult struct {
 
 // Runner compiles and runs Go programs with the local Go toolchain.
 type Runner struct {
-	GoBin string
-	sem   chan struct{}
+	GoBin string        // path to the go command
+	sem   chan struct{} // one slot per program that may compile or run at the same time
 }
 
+// NewRunner finds the go command and allows maxConcurrent programs at once.
 func NewRunner() *Runner {
 	goBin := "go"
 	if p, err := exec.LookPath("go"); err == nil {
@@ -46,6 +47,7 @@ func NewRunner() *Runner {
 	return &Runner{GoBin: goBin, sem: make(chan struct{}, maxConcurrent)}
 }
 
+// The server shares one Runner, so the maxConcurrent limit covers every player.
 var (
 	runnerOnce sync.Once
 	defaultRun *Runner
@@ -61,10 +63,15 @@ func CheckSource(src string) error { return sandbox.CheckSource(src) }
 
 // Run checks, compiles and runs src, returning its output.
 func (r *Runner) Run(ctx context.Context, src string) RunResult {
+	// 1. Check the imports before touching the disk.
 	if err := CheckSource(src); err != nil {
 		return RunResult{Stage: "check", Error: err.Error()}
 	}
+	if !sandbox.HasMain(src) {
+		return RunResult{Stage: "compile", Error: sandbox.MissingMain}
+	}
 
+	// 2. Wait for a free slot, so many players at once can't overload the machine.
 	select {
 	case r.sem <- struct{}{}:
 		defer func() { <-r.sem }()
@@ -72,6 +79,7 @@ func (r *Runner) Run(ctx context.Context, src string) RunResult {
 		return RunResult{Stage: "check", Error: "the server is busy, please try again"}
 	}
 
+	// 3. Write the program into a fresh temporary folder as a tiny Go module.
 	dir, err := os.MkdirTemp("", "gopherquest-*")
 	if err != nil {
 		return RunResult{Stage: "compile", Error: "could not prepare a workspace: " + err.Error()}
@@ -88,6 +96,7 @@ func (r *Runner) Run(ctx context.Context, src string) RunResult {
 		}
 	}
 
+	// 4. Compile it. GOTOOLCHAIN=local stops Go from downloading another version.
 	bin := filepath.Join(dir, "play")
 	bctx, cancel := context.WithTimeout(ctx, buildTimeout)
 	defer cancel()
@@ -104,6 +113,8 @@ func (r *Runner) Run(ctx context.Context, src string) RunResult {
 		return RunResult{Stage: "compile", Error: friendlyCompileError(buildOut.String())}
 	}
 
+	// 5. Run it with an empty environment and a time limit, keeping only
+	// the first maxOutputBytes of what it prints.
 	rctx, rcancel := context.WithTimeout(ctx, runTimeout)
 	defer rcancel()
 	run := exec.CommandContext(rctx, bin)
@@ -132,6 +143,8 @@ func (r *Runner) Run(ctx context.Context, src string) RunResult {
 		}
 		res.Error = sandbox.WithTip(friendlyRuntimeError(msg))
 	case stderr.Len() > 0:
+		// The program worked but also wrote to stderr (for example with
+		// the built-in println). Show it as a note; it doesn't fail the level.
 		res.Error = strings.TrimSpace(stderr.String())
 	}
 	return res
@@ -161,6 +174,8 @@ func friendlyCompileError(out string) string {
 	return msg
 }
 
+// friendlyRuntimeError shortens a Go crash report ("panic: ..." followed by a
+// long goroutine trace) to the panic message and the line in main.go.
 func friendlyRuntimeError(msg string) string {
 	// Keep the panic message and the first line in main.go, drop runtime internals.
 	lines := strings.Split(msg, "\n")

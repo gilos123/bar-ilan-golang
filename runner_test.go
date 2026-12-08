@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"github.com/gilos123/bar-ilan-golang/internal/sandbox"
 )
 
 func TestCheckSourceRejectsDangerousImports(t *testing.T) {
@@ -64,5 +66,25 @@ func TestRunnerStopsInfiniteLoops(t *testing.T) {
 	}
 	if len(res.Output) > maxOutputBytes+100 {
 		t.Fatalf("output not capped: %d bytes", len(res.Output))
+	}
+}
+
+// Both runners must agree on these, see cmd/gqwasm/run_test.go.
+func TestRunnerMatchesBrowserRunner(t *testing.T) {
+	r := NewRunner()
+	// No compiler needed: the missing main is caught before compiling.
+	if res := r.Run(context.Background(), "package main\n\nfunc helper() {}\n"); res.Stage != "compile" || res.Error != sandbox.MissingMain {
+		t.Fatalf("missing main: got stage %q error %q", res.Stage, res.Error)
+	}
+	if testing.Short() {
+		t.Skip("compiles Go programs")
+	}
+	res := r.Run(context.Background(), "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprintln(\"debug\", 1)\n\tprint(\"x\")\n\tfmt.Println(\"hi\")\n}\n")
+	if res.Stage != "ok" || res.Output != "hi\n" || res.Error != "debug 1\nx" {
+		t.Fatalf("println: got %+v", res)
+	}
+	res = r.Run(context.Background(), "package main\n\nimport \"fmt\"\n\ntype W struct{ N int }\n\nfunc main() {\n\tvar w *W\n\tfmt.Println(w.N)\n}\n")
+	if res.Stage != "run" || !strings.Contains(res.Error, "nil pointer dereference") || !strings.Contains(res.Error, "Tip:") {
+		t.Fatalf("nil pointer: got %+v", res)
 	}
 }
