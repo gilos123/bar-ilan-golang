@@ -1,6 +1,8 @@
-// Where each level sits on the world map (in a 1000 x 640 viewBox) and how its scene looks.
+// Where each level sits on the world map (in a 1000 x 1180 viewBox) and how its scene looks.
+// Levels 1-10 are in the green valley at the top (y < 640). Levels 11-22 continue
+// south into the Autumn Lands. `dark: true` gives a level scene a night sky.
 export const MAP_W = 1000;
-export const MAP_H = 640;
+export const MAP_H = 1180;
 
 export const themes = {
   1: { place: "The Burrow", x: 95, y: 548, sky: ["#ffd9a8", "#ffeccf"], ground: "#a8744a", props: "burrow" },
@@ -13,6 +15,18 @@ export const themes = {
   8: { place: "Map Maker's Hill", x: 450, y: 120, sky: ["#ffe0c7", "#fff2e6"], ground: "#a3c46b", props: "hills" },
   9: { place: "Gopherville", x: 660, y: 170, sky: ["#d6ecff", "#f1f8ff"], ground: "#88c070", props: "village" },
   10: { place: "Gate of Errors", x: 845, y: 175, sky: ["#ffc7b3", "#ffe8dc"], ground: "#8a7f74", props: "castle" },
+  11: { place: "Weather Hill", x: 900, y: 395, sky: ["#a9d4f0", "#e4f3ff"], ground: "#7cbf6a", props: "windy" },
+  12: { place: "Carrot Mine", x: 860, y: 600, sky: ["#f4d3a1", "#fff0d6"], ground: "#9c7650", props: "mine" },
+  13: { place: "Sign Workshop", x: 700, y: 730, sky: ["#ffe3b0", "#fff6e2"], ground: "#c9b45a", props: "signs" },
+  14: { place: "Scroll Library", x: 520, y: 800, sky: ["#e6dcff", "#f7f3ff"], ground: "#b3a56a", props: "library" },
+  15: { place: "Harvest Barn", x: 330, y: 740, sky: ["#ffd8a8", "#fff1dc"], ground: "#d2a94f", props: "barn" },
+  16: { place: "Pebble Pond", x: 140, y: 820, sky: ["#c4ecf2", "#effcff"], ground: "#9fc46b", props: "pond" },
+  17: { place: "Wagon Workshop", x: 130, y: 990, sky: ["#ffe1c2", "#fff4e8"], ground: "#c49a5a", props: "wagon" },
+  18: { place: "Critter Choir", x: 300, y: 1070, sky: ["#ffd0a6", "#ffefdf"], ground: "#c98a3e", props: "autumn" },
+  19: { place: "Lantern Shop", x: 470, y: 990, sky: ["#2d2350", "#6a4f8f"], ground: "#5a4a3a", props: "lanterns", dark: true },
+  20: { place: "Echo Cave", x: 640, y: 1080, sky: ["#1f2a44", "#4d5f80"], ground: "#5e5a55", props: "cave", dark: true },
+  21: { place: "Race Track", x: 800, y: 980, sky: ["#bfe7ff", "#eef9ff"], ground: "#d08b4f", props: "podium" },
+  22: { place: "Gopher Peak", x: 915, y: 820, sky: ["#9fd0f5", "#e8f5ff"], ground: "#e8eef2", props: "summit" },
 };
 
 export function themeFor(id) {

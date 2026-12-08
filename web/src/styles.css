@@ -190,7 +190,7 @@ code {
 .node-star.on { fill: var(--sun) !important; }
 @keyframes pulse { from { opacity: .9; transform: scale(.8); } to { opacity: 0; transform: scale(1.6); } }
 
-.trail-done { stroke-dasharray: 4000; stroke-dashoffset: 4000; animation: draw 1.6s ease forwards; }
+.trail-done { stroke-dasharray: 9000; stroke-dashoffset: 9000; animation: draw 1.6s ease forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 .map-gopher {

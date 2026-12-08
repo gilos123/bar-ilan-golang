@@ -4,8 +4,9 @@ A visual browser game that teaches Go to complete beginners.
 
 **Play online: https://gilos123.github.io/bar-ilan-golang/**
 
-Gofi the gopher travels across a world map, from a burrow to a castle. Each of
-the 10 stops is a level that teaches one idea, and the player clears it by
+Gofi the gopher travels across a world map, from a burrow through the green
+valley to the castle, then south through the Autumn Lands up to Gopher Peak.
+Each of the 22 stops is a level that teaches one idea, and the player clears it by
 writing real Go code that prints the right output. The server compiles and runs
 that code, then Gofi cheers, sulks or points at the broken line.
 
@@ -21,6 +22,18 @@ that code, then Gofi cheers, sulks or points at the broken line.
 | 8 | Map Maker's Hill | Maps |
 | 9 | Gopherville | Structs and methods |
 | 10 | Gate of Errors | Errors |
+| 11 | Weather Hill | `switch` |
+| 12 | Carrot Mine | `for` as a while loop |
+| 13 | Sign Workshop | `strings` package |
+| 14 | Scroll Library | `strconv.Atoi` |
+| 15 | Harvest Barn | Sorting map keys |
+| 16 | Pebble Pond | Pointers |
+| 17 | Wagon Workshop | Pointer receivers |
+| 18 | Critter Choir | Interfaces |
+| 19 | Lantern Shop | Closures |
+| 20 | Echo Cave | Recursion |
+| 21 | Race Track | `sort.Slice` |
+| 22 | Gopher Peak | Variadic functions |
 
 ## Features
 
@@ -130,7 +143,7 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 | --- | --- |
 | `main.go` | HTTP server: `GET /api/levels`, `POST /api/run`, and the embedded `static/` files |
 | `runner.go` | Checks imports, then builds and runs a player's program with time and output limits |
-| `internal/game/` | `Level` type, the 10 levels (`levels_data.go`), output comparison, public view without solutions |
+| `internal/game/` | `Level` type, the 22 levels (`levels_data.go`), output comparison, public view without solutions |
 | `internal/sandbox/` | Import allowlist and source checks, shared by the server and the browser runner |
 | `cmd/gqwasm/` | Browser runner: yaegi interpreter compiled to WebAssembly (`symbols/` holds only the allowed packages) |
 | `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
