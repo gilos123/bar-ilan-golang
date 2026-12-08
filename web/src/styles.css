@@ -458,6 +458,7 @@ code {
   box-shadow: 0 12px 0 rgba(0, 0, 0, .12), 0 30px 70px rgba(0, 0, 0, .3);
   animation: pop .35s cubic-bezier(.2, 1.4, .4, 1);
 }
+.modal:focus { outline: none; }
 .modal h2 { font-size: 2rem; margin-top: .4rem; }
 .modal p { color: var(--muted); margin: .4rem 0 1.25rem; }
 .modal-actions { display: flex; gap: .6rem; }
@@ -480,6 +481,8 @@ code {
 .lb-list li { display: flex; align-items: center; gap: .6rem; padding: .45rem .6rem; border-radius: 12px; }
 .lb-list li:nth-child(odd) { background: var(--cream); }
 .lb-list li.me { outline: 2px solid var(--go); }
+.lb-list li.lb-gap { justify-content: center; background: none; color: var(--muted); padding: 0; }
+.lb-you { color: var(--muted); font-weight: 600; }
 .lb-rank { width: 1.8rem; font-family: var(--round); font-weight: 800; color: var(--muted); }
 .lb-name { flex: 1; font-weight: 700; overflow-wrap: anywhere; }
 .lb-score { font-weight: 800; color: #b98a12; white-space: nowrap; }
@@ -525,3 +528,21 @@ code {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* "Move your progress" pop-up */
+.transfer { text-align: left; }
+.transfer h2 { text-align: center; }
+.pt-lead { margin: .4rem 0 1rem; }
+.pt-label { display: block; font-weight: 800; margin: .8rem 0 .3rem; }
+.pt-code {
+  width: 100%; box-sizing: border-box; resize: vertical;
+  font: .8rem/1.4 var(--mono, monospace); padding: .5rem .6rem;
+  border: 2px solid #d9d2c3; border-radius: 10px; background: var(--cream);
+  word-break: break-all;
+}
+.pt-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.pt-file { position: relative; overflow: hidden; cursor: pointer; }
+.pt-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pt-file:focus-within { outline: 3px solid var(--go); outline-offset: 2px; }
+.pt-note { font-size: .85rem; color: var(--muted); margin: .5rem 0 0; }
+.pt-done { font-weight: 700; color: #2e7d4f; }

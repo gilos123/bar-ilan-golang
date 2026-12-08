@@ -61,7 +61,7 @@ The full curriculum, with what each level asks the player to do, is in
 - **Code editor.** Go syntax highlighting, line numbers, auto-indent, Tab support, Ctrl/⌘+Enter to run, and the broken line marked on compile errors.
 - **Friendly feedback.** Your output next to the goal, a plain-English note on the first line that differs, and compiler and runtime errors reworded for beginners, with tips for common crashes.
 - **Rewards.** Up to 3 stars per level, carrots for every star, confetti and a win screen.
-- **Saved progress.** Stars and code are kept in the browser (`localStorage`). No account needed.
+- **Saved progress.** Stars and code are kept in the browser (`localStorage`). No account needed. A progress code moves them to another device.
 - **Leaderboard.** An opt-in top 20 by stars. Only a nickname, stars and levels cleared are shared.
 - **Sound effects** made in code (Web Audio, no audio files), with a mute button that is remembered.
 - **Loading bar** for the first visit online, so the first Run never looks frozen.
@@ -118,12 +118,13 @@ so `go run .` and `go build` work without Node.
 | `supabase/` | Leaderboard database: `schema.sql` (run in Supabase) and `test.sql` |
 | `web/` | React 19 + Vite source for the front end |
 | `web/src/App.jsx` | Screens (title, map, level) and saved progress |
-| `web/src/components/` | `WorldMap`, `LevelScreen`, `CodeEditor`, `Gopher`, `Scenery`, `Confetti`, `Leaderboard`, `HudExtras` (sound toggle, Go loading badge) |
+| `web/src/components/` | `WorldMap`, `LevelScreen`, `CodeEditor`, `Gopher`, `Scenery`, `Confetti`, `Leaderboard`, `Modal` (pop-up with focus trap), `ProgressTransfer`, `HudExtras` (sound toggle, Go loading badge) |
 | `web/src/themes.js` | Map position and scene look for each level |
 | `web/src/api.js` | Loads levels and runs code, on the server or in the browser |
 | `web/src/wasmRunner.js` | Starts the browser runner worker, restarts it after a timeout or crash, reports download progress |
 | `web/pages/gq-worker.js` | Web Worker that loads the WebAssembly runner (static site only) |
 | `web/src/leaderboard.js` | Talks to the leaderboard database |
+| `web/src/progressCode.js` | Turns progress into a code to move it to another device, and back |
 | `web/src/editHistory.js` | Undo and redo history for the code editor |
 | `web/src/sound.js`, `hooks.js`, `richText.jsx` | Sound effects, small shared React hooks, code font in lesson text |
 | `web/.env` | Public Supabase URL and publishable key |
@@ -200,11 +201,12 @@ The browser calls it directly through Supabase's REST API with plain `fetch`,
 so there is no server to run and nothing to deploy.
 
 `supabase/schema.sql` creates a `players` table that the public cannot read or
-change directly, and three functions the game may call:
+change directly, and these functions the game may call:
 
 | Function | What it does |
 | --- | --- |
-| `get_leaderboard()` | Top 20 `{name, stars, levels}`: most stars, then most levels, then who got there first |
+| `get_board(player)` | Top 20 `{place, name, stars, levels, me}`: most stars, then most levels, then who got there first. `me` marks the asking player's row, which is added when they are below the top 20 |
+| `get_leaderboard()` | Top 20 `{name, stars, levels}`, for game pages opened before `get_board` existed |
 | `submit_score(player, player_name, stars, levels)` | Adds or updates a player, keeps their best numbers, returns their rank |
 | `leave_leaderboard(player)` | Removes a player from the board |
 

@@ -3,6 +3,7 @@ import WorldMap from "./components/WorldMap.jsx";
 import LevelScreen from "./components/LevelScreen.jsx";
 import Gopher from "./components/Gopher.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
+import ProgressTransfer from "./components/ProgressTransfer.jsx";
 import { RunnerBadge, SoundToggle } from "./components/HudExtras.jsx";
 import { fetchLevels, RUNNER } from "./api.js";
 import { LEADERBOARD_ON, loadPlayer, savePlayer, sendScore } from "./leaderboard.js";
@@ -32,6 +33,7 @@ export default function App() {
   const [screen, setScreen] = useState({ name: "title" });
   const [player, setPlayer] = useState(loadPlayer);
   const [showBoard, setShowBoard] = useState(false);
+  const [showTransfer, setShowTransfer] = useState(false);
 
   useEffect(() => {
     fetchLevels().then(setLevels).catch((e) => setError(e.message));
@@ -148,7 +150,18 @@ export default function App() {
               Start over
             </button>
           )}
+          <button className="link-btn" onClick={() => setShowTransfer(true)} aria-haspopup="dialog">
+            Move my progress to another device
+          </button>
         </main>
+        {showTransfer && (
+          <ProgressTransfer
+            progress={progress}
+            levelIds={levels.map((l) => l.id)}
+            onLoad={setProgress}
+            onClose={() => setShowTransfer(false)}
+          />
+        )}
       </div>
     );
   }

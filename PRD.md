@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
+_Last updated: 2026-12-08. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -71,6 +71,7 @@ any machine with `go run .`.
 - "How it works" in three steps: read a tiny lesson, write a few lines of Go, press Run and earn stars.
 - Main button: start or continue. Returning players also see their carrots and how many levels are done.
 - "Start over" asks for confirmation, then clears stars and saved code.
+- "Move my progress to another device" opens a pop-up (`ProgressTransfer.jsx`, `progressCode.js`). It shows a progress code (`GQ1:` + base64 of `{v, stars, code, lastSeen}`) to copy or download as a file, and a box to paste a code or open a file. Before loading it says how many levels and carrots the code holds, and that loading replaces the progress in this browser. Unknown levels and bad values in a code are dropped. Nothing is sent anywhere.
 - "What will I learn?" opens the list of all levels with their concept.
 - A note that the game is free, needs no sign-up, and (online) runs in the browser.
 - Sound toggle in the top corner.
@@ -113,7 +114,7 @@ Gofi is original SVG art made for this project.
 
 ### 5.5 Leaderboard (`Leaderboard.jsx`, `leaderboard.js`)
 
-- A pop-up from the map header showing the top 20 players: rank, nickname, stars, levels cleared. The player's own row is outlined.
+- A pop-up from the map header showing the top 20 players: place, nickname, stars, levels cleared. The player's own row is outlined and says "(you)". It is matched by player id, so someone else with the same nickname is not marked. A player below the top 20 sees "⋯" and then their own row and place.
 - Opt-in: the player types a nickname (1 to 20 letters, digits, spaces, `.`, `_`, `-`) and presses Join. A note says only the nickname, stars and levels are shared, and asks for no real names.
 - After joining, the score is sent when the game opens and whenever stars or levels change. The database keeps the best numbers seen.
 - Order: most stars, then most levels, then whoever reached that score first. Sending the same score again does not change a player's place.
@@ -252,7 +253,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 ### 8.6 Leaderboard database
 
 - Supabase Postgres, called from the browser with plain `fetch` and the public publishable key. No server, no deploy, no Supabase client library.
-- `supabase/schema.sql` creates `players(id, name, stars, levels, created_at, updated_at)` with row level security on and no policies, so the public can only call three security definer functions that check their input: `get_leaderboard()`, `submit_score(player, player_name, stars, levels)` and `leave_leaderboard(player)`.
+- `supabase/schema.sql` creates `players(id, name, stars, levels, created_at, updated_at)` with row level security on and no policies, so the public can only call security definer functions that check their input: `get_board(player)`, `get_leaderboard()` (kept for older open tabs), `submit_score(player, player_name, stars, levels)` and `leave_leaderboard(player)`. If `get_board` is missing (schema not re-run yet), the game falls back to `get_leaderboard()` and marks the row by nickname.
 - The script is safe to run again on a live database (`create or replace`, `if not exists`).
 - The URL and key live in `web/.env`. Never a secret or `service_role` key.
 
@@ -270,6 +271,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - `supabase/test.sql` passes on Postgres 16 (CI job `database`).
 - No console errors in a playthrough. The layout works from 390 px wide.
 - Keyboard: every button and open map node can be reached. Motion is reduced with `prefers-reduced-motion`.
+- Pop-ups (`Modal.jsx`: win window, leaderboard, move progress): Tab and Shift+Tab stay inside the pop-up, Escape or a click outside closes it, and the focus goes back to where it was before it opened.
 
 ## 10. Roadmap ideas
 

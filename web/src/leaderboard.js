@@ -41,7 +41,18 @@ async function rpc(fn, args = {}) {
   return data;
 }
 
-export const fetchLeaderboard = () => rpc("get_leaderboard");
+// The top 20 as [{ place, name, stars, levels, me }], plus the player's own row
+// when they are lower down. `me` marks the player's row.
+export async function fetchLeaderboard(player) {
+  try {
+    return await rpc("get_board", { player: player?.id ?? null });
+  } catch {
+    // The database may not have get_board yet (schema.sql not re-run).
+    // Fall back to the older function and match the row by nickname.
+    const rows = await rpc("get_leaderboard");
+    return rows.map((r, i) => ({ ...r, place: i + 1, me: !!player && r.name === player.name }));
+  }
+}
 
 export const sendScore = (player, stars, levels) =>
   rpc("submit_score", { player: player.id, player_name: player.name, stars, levels });

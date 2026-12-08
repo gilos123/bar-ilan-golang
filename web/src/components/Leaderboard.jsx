@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Gopher from "./Gopher.jsx";
+import Modal from "./Modal.jsx";
 import { fetchLeaderboard, leaveLeaderboard, newPlayerId, sendScore } from "../leaderboard.js";
 
 const NAME_RE = /^[\p{L}\p{N} ._-]{1,20}$/u;
@@ -12,18 +13,14 @@ export default function Leaderboard({ player, onPlayer, stars, levels, onClose }
   const [name, setName] = useState(player?.name || "");
   const [busy, setBusy] = useState(false);
 
-  const load = () =>
-    fetchLeaderboard()
+  // `who` is the player to mark as "me" (passed in, because right after
+  // joining the `player` prop is not updated yet).
+  const load = (who = player) =>
+    fetchLeaderboard(who)
       .then((r) => { setRows(r); setError(null); })
       .catch(() => setError("Gofi can't reach the leaderboard right now. Try again later."));
 
   useEffect(() => { load(); }, []);
-
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   const clean = name.trim().replace(/\s+/g, " ");
   const nameOk = NAME_RE.test(clean);
@@ -36,7 +33,7 @@ export default function Leaderboard({ player, onPlayer, stars, levels, onClose }
     try {
       await sendScore(p, stars, levels);
       onPlayer(p);
-      await load();
+      await load(p);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -50,7 +47,7 @@ export default function Leaderboard({ player, onPlayer, stars, levels, onClose }
       await leaveLeaderboard(player);
       onPlayer(null);
       setName("");
-      await load();
+      await load(null);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -59,56 +56,58 @@ export default function Leaderboard({ player, onPlayer, stars, levels, onClose }
   };
 
   return (
-    <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal leaderboard" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-        <Gopher mood="happy" size={80} />
-        <h2 id="lb-title">Leaderboard</h2>
+    <Modal className="leaderboard" labelledBy="lb-title" onClose={onClose}>
+      <Gopher mood="happy" size={80} />
+      <h2 id="lb-title">Leaderboard</h2>
 
-        {error && <p className="lb-error" role="alert">{error}</p>}
-        {!rows && !error && <p>Loading…</p>}
-        {rows && rows.length === 0 && <p>Nobody is here yet. Be the first!</p>}
-        {rows && rows.length > 0 && (
-          <ol className="lb-list">
-            {rows.map((r, i) => (
-              <li key={i} className={player && r.name === player.name ? "me" : undefined}>
-                <span className="lb-rank">{i + 1}</span>
-                <span className="lb-name">{r.name}</span>
+      {error && <p className="lb-error" role="alert">{error}</p>}
+      {!rows && !error && <p>Loading…</p>}
+      {rows && rows.length === 0 && <p>Nobody is here yet. Be the first!</p>}
+      {rows && rows.length > 0 && (
+        <ol className="lb-list">
+          {rows.map((r, i) => (
+            <Fragment key={r.place}>
+              {/* "⋯" when the player's own row is far below the top 20 */}
+              {i > 0 && r.place > rows[i - 1].place + 1 && <li className="lb-gap" aria-hidden="true">⋯</li>}
+              <li className={r.me ? "me" : undefined} aria-current={r.me ? "true" : undefined}>
+                <span className="lb-rank">{r.place}</span>
+                <span className="lb-name">{r.name}{r.me && <small className="lb-you"> (you)</small>}</span>
                 <span className="lb-score" aria-label={`${r.stars} stars, ${r.levels} levels`}>
                   ★ {r.stars} <small>· {r.levels} lvl</small>
                 </span>
               </li>
-            ))}
-          </ol>
-        )}
+            </Fragment>
+          ))}
+        </ol>
+      )}
 
-        <form className="lb-form" onSubmit={join}>
-          <label htmlFor="lb-name">{player ? "Your nickname" : "Pick a nickname to join"}</label>
-          <div className="lb-row">
-            <input
-              id="lb-name"
-              value={name}
-              maxLength={20}
-              autoComplete="nickname"
-              placeholder="e.g. CodeCarrot"
-              onChange={(e) => setName(e.target.value)}
-              aria-describedby="lb-note"
-            />
-            <button className="btn btn-play" disabled={!nameOk || busy}>
-              {player ? "Save" : "Join"}
-            </button>
-          </div>
-          <p id="lb-note" className="lb-note">
-            Only your nickname, stars and levels are shared. Don't use your real name.
-          </p>
-        </form>
-
-        <div className="modal-actions">
-          {player && (
-            <button className="btn btn-ghost dark" disabled={busy} onClick={leave}>Leave the board</button>
-          )}
-          <button className="btn btn-play" autoFocus onClick={onClose}>Close</button>
+      <form className="lb-form" onSubmit={join}>
+        <label htmlFor="lb-name">{player ? "Your nickname" : "Pick a nickname to join"}</label>
+        <div className="lb-row">
+          <input
+            id="lb-name"
+            value={name}
+            maxLength={20}
+            autoComplete="nickname"
+            placeholder="e.g. CodeCarrot"
+            onChange={(e) => setName(e.target.value)}
+            aria-describedby="lb-note"
+          />
+          <button className="btn btn-play" disabled={!nameOk || busy}>
+            {player ? "Save" : "Join"}
+          </button>
         </div>
+        <p id="lb-note" className="lb-note">
+          Only your nickname, stars and levels are shared. Don't use your real name.
+        </p>
+      </form>
+
+      <div className="modal-actions">
+        {player && (
+          <button className="btn btn-ghost dark" disabled={busy} onClick={leave}>Leave the board</button>
+        )}
+        <button className="btn btn-play" autoFocus onClick={onClose}>Close</button>
       </div>
-    </div>
+    </Modal>
   );
 }

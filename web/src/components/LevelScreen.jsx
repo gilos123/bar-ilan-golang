@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Gopher from "./Gopher.jsx";
 import CodeEditor from "./CodeEditor.jsx";
 import Confetti from "./Confetti.jsx";
+import Modal from "./Modal.jsx";
 import { LevelScene } from "./Scenery.jsx";
 import { StarRow } from "./WorldMap.jsx";
 import { themeFor } from "../themes.js";
@@ -59,14 +60,6 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
   const levelRef = useRef(level.id);
   const runner = useRunnerStatus();
   const goLoading = RUNNER === "wasm" && runner.state === "loading";
-
-  // Escape closes the "level complete" window.
-  useEffect(() => {
-    if (!win) return;
-    const onKey = (e) => e.key === "Escape" && setWin(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [win]);
 
   useEffect(() => {
     levelRef.current = level.id;
@@ -243,32 +236,29 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
       </div>
 
       {win && (
-        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setWin(null)}>
-          <Confetti />
-          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
-            <Gopher mood="happy" size={110} className="bounce" />
-            <h2 id="win-title">{hasNext ? "Level complete!" : "Quest complete!"}</h2>
-            <div className="win-stars">
-              {[1, 2, 3].map((i) => (
-                <span key={i} className={i <= win.stars ? "big-star on" : "big-star"} style={{ animationDelay: `${i * 0.18}s` }}>★</span>
-              ))}
-            </div>
-            <p>
-              {hasNext
-                ? `You learned ${level.concept} and collected ${win.stars} 🥕.`
-                : `Gofi made it all the way to ${theme.place}! You finished every level and now know the basics of Go.`}
-              {win.stars < 3 && " Replay it any time to earn all 3 stars."}
-            </p>
-            <div className="modal-actions">
-              <button className="btn btn-ghost dark" onClick={() => setWin(null)}>Stay here</button>
-              {hasNext ? (
-                <button className="btn btn-play" autoFocus onClick={onNext}>Next level →</button>
-              ) : (
-                <button className="btn btn-play" autoFocus onClick={onBack}>Back to the map</button>
-              )}
-            </div>
+        <Modal labelledBy="win-title" onClose={() => setWin(null)} extra={<Confetti />}>
+          <Gopher mood="happy" size={110} className="bounce" />
+          <h2 id="win-title">{hasNext ? "Level complete!" : "Quest complete!"}</h2>
+          <div className="win-stars">
+            {[1, 2, 3].map((i) => (
+              <span key={i} className={i <= win.stars ? "big-star on" : "big-star"} style={{ animationDelay: `${i * 0.18}s` }}>★</span>
+            ))}
           </div>
-        </div>
+          <p>
+            {hasNext
+              ? `You learned ${level.concept} and collected ${win.stars} 🥕.`
+              : `Gofi made it all the way to ${theme.place}! You finished every level and now know the basics of Go.`}
+            {win.stars < 3 && " Replay it any time to earn all 3 stars."}
+          </p>
+          <div className="modal-actions">
+            <button className="btn btn-ghost dark" onClick={() => setWin(null)}>Stay here</button>
+            {hasNext ? (
+              <button className="btn btn-play" autoFocus onClick={onNext}>Next level →</button>
+            ) : (
+              <button className="btn btn-play" autoFocus onClick={onBack}>Back to the map</button>
+            )}
+          </div>
+        </Modal>
       )}
     </div>
   );

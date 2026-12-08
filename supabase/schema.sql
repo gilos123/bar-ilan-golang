@@ -2,8 +2,10 @@
 -- Paste this whole file into Supabase: SQL Editor -> New query -> Run.
 -- Safe to run again: it replaces the functions and keeps existing players.
 --
--- The game calls three functions with the public (publishable) key:
---   get_leaderboard()                               top 20 {name, stars, levels}
+-- The game calls these functions with the public (publishable) key:
+--   get_board(player)                               top 20 {place, name, stars, levels, me},
+--                                                   plus the player's own row if lower down
+--   get_leaderboard()                               top 20 {name, stars, levels} (older game versions)
 --   submit_score(player, player_name, stars, levels) add or update, returns rank
 --   leave_leaderboard(player)                       remove a player
 -- The players table itself is closed to the public (row level security on,
@@ -34,6 +36,27 @@ as $$
   from public.players p
   order by p.stars desc, p.levels desc, p.updated_at asc
   limit 20;
+$$;
+
+-- The top 20, plus the asking player's own row when they are lower down.
+-- `me` marks the player's own row, so two players with the same nickname
+-- can't be mixed up. Player ids are never returned.
+create or replace function public.get_board(player text default null)
+returns table (place integer, name text, stars integer, levels integer, me boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with ranked as (
+    select (row_number() over (order by p.stars desc, p.levels desc, p.updated_at asc))::integer as place,
+           p.name, p.stars, p.levels, coalesce(p.id = player, false) as me
+    from public.players p
+  )
+  select r.place, r.name, r.stars, r.levels, r.me
+  from ranked r
+  where r.place <= 20 or r.me
+  order by r.place;
 $$;
 
 create or replace function public.submit_score(player text, player_name text, stars integer, levels integer)
@@ -93,8 +116,10 @@ as $$
 $$;
 
 revoke all on function public.get_leaderboard() from public;
+revoke all on function public.get_board(text) from public;
 revoke all on function public.submit_score(text, text, integer, integer) from public;
 revoke all on function public.leave_leaderboard(text) from public;
 grant execute on function public.get_leaderboard() to anon, authenticated;
+grant execute on function public.get_board(text) to anon, authenticated;
 grant execute on function public.submit_score(text, text, integer, integer) to anon, authenticated;
 grant execute on function public.leave_leaderboard(text) to anon, authenticated;
