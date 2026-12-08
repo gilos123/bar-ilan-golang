@@ -18,6 +18,19 @@ begin
   assert (select string_agg(name || ':' || stars || ':' || levels, ',') from public.get_leaderboard())
          = 'Gil:9:3,Dana:6:2', 'leaderboard order and values';
 
+  -- get_board marks only the asking player's row, even when names repeat.
+  perform public.submit_score('gggggggg-7', 'Dana', 1, 1);
+  assert (select string_agg(place || ':' || name || ':' || me, ',') from public.get_board('aaaaaaaa-1'))
+         = '1:Gil:false,2:Dana:true,3:Dana:false', 'get_board places and me flag';
+  assert (select count(*) from public.get_board(null) where me) = 0, 'no me row without a player';
+  -- A player below the top 20 still sees their own row and place.
+  for i in 1..20 loop
+    perform public.submit_score('hhhhhhhh-' || i, 'Pro' || i, 60, 20);
+  end loop;
+  assert (select count(*) from public.get_board('gggggggg-7')) = 21, 'top 20 plus my row';
+  assert (select place from public.get_board('gggggggg-7') where me) = 23, 'my place below the top 20';
+  assert (select count(*) from public.get_board(null)) = 20, 'top 20 only';
+
   perform public.submit_score('cccccccc-3', 'Temp', 0, 0);
   perform public.leave_leaderboard('cccccccc-3');
   assert not exists (select 1 from public.get_leaderboard() where name = 'Temp'), 'Temp left';
