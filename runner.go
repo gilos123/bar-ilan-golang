@@ -3,44 +3,26 @@ package main
 import (
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
-	"go/parser"
-	"go/token"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/gilos123/bar-ilan-golang/internal/sandbox"
 )
 
 // Limits that keep a player's program from hurting the server.
 const (
-	maxSourceBytes = 64 << 10
+	maxSourceBytes = sandbox.MaxSourceBytes
 	maxOutputBytes = 64 << 10
 	buildTimeout   = 30 * time.Second
 	runTimeout     = 5 * time.Second
 	maxConcurrent  = 4
 )
-
-// allowedImports is the set of standard library packages a player may use.
-// Anything that touches the file system, network or other processes is left out.
-var allowedImports = map[string]bool{
-	"errors":       true,
-	"fmt":          true,
-	"math":         true,
-	"sort":         true,
-	"slices":       true,
-	"maps":         true,
-	"strconv":      true,
-	"strings":      true,
-	"unicode":      true,
-	"unicode/utf8": true,
-}
 
 // RunResult is the outcome of compiling and running a player's program.
 type RunResult struct {
@@ -74,40 +56,8 @@ func defaultRunner() *Runner {
 	return defaultRun
 }
 
-// CheckSource parses the program and rejects anything outside the beginner sandbox.
-func CheckSource(src string) error {
-	if len(src) > maxSourceBytes {
-		return fmt.Errorf("your program is too long (limit %d KB)", maxSourceBytes>>10)
-	}
-	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "main.go", src, parser.ImportsOnly)
-	if err != nil {
-		// Let the compiler report syntax errors with its usual messages.
-		return nil
-	}
-	if f.Name.Name != "main" {
-		return errors.New("the first line must be: package main")
-	}
-	for _, imp := range f.Imports {
-		path, _ := strconv.Unquote(imp.Path.Value)
-		if path == "C" {
-			return errors.New("cgo is not available in Gopher Quest")
-		}
-		if !allowedImports[path] {
-			return fmt.Errorf("the package %q is not available in Gopher Quest. You can use: %s", path, allowedList())
-		}
-	}
-	return nil
-}
-
-func allowedList() string {
-	names := make([]string, 0, len(allowedImports))
-	for k := range allowedImports {
-		names = append(names, k)
-	}
-	sort.Strings(names)
-	return strings.Join(names, ", ")
-}
+// CheckSource rejects programs outside the beginner sandbox.
+func CheckSource(src string) error { return sandbox.CheckSource(src) }
 
 // Run checks, compiles and runs src, returning its output.
 func (r *Runner) Run(ctx context.Context, src string) RunResult {

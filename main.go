@@ -7,6 +7,7 @@ import (
 	"embed"
 	"encoding/json"
 	"flag"
+	"github.com/gilos123/bar-ilan-golang/internal/game"
 	"io/fs"
 	"log"
 	"net/http"
@@ -43,7 +44,7 @@ func newServer(r codeRunner) http.Handler {
 	mux.Handle("GET /", http.FileServer(http.FS(sub)))
 
 	mux.HandleFunc("GET /api/levels", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, http.StatusOK, publicLevels())
+		writeJSON(w, http.StatusOK, game.Public())
 	})
 
 	mux.HandleFunc("POST /api/run", func(w http.ResponseWriter, req *http.Request) {
@@ -53,7 +54,7 @@ func newServer(r codeRunner) http.Handler {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad request: " + err.Error()})
 			return
 		}
-		lvl, ok := levelByID(body.Level)
+		lvl, ok := game.ByID(body.Level)
 		if !ok {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "unknown level"})
 			return
@@ -63,8 +64,8 @@ func newServer(r codeRunner) http.Handler {
 		res := r.Run(ctx, body.Code)
 		writeJSON(w, http.StatusOK, runResponse{
 			RunResult: res,
-			Passed:    res.Stage == "ok" && checkOutput(lvl, res.Output),
-			Expected:  normalizeOutput(lvl.Expected),
+			Passed:    res.Stage == "ok" && game.CheckOutput(lvl, res.Output),
+			Expected:  game.NormalizeOutput(lvl.Expected),
 		})
 	})
 

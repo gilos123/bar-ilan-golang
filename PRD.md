@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
+_Last updated: 2026-12-08 (GitHub Pages version). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
 
 ## 1. Summary
 
@@ -15,7 +15,7 @@ concept and is cleared by writing a real Go program whose output matches the goa
 - A beginner can finish all 10 levels in about an hour and come away able to read and write small Go programs.
 - Learning feels like a game: a map to travel, a character who reacts, stars and carrots to collect.
 - Players write and run real Go, not multiple choice or drag and drop.
-- Zero setup for players beyond opening a web page. Zero setup for hosts beyond `go run .`.
+- Zero setup for players: open https://gilos123.github.io/bar-ilan-golang/ and play. Zero setup for hosts beyond `go run .`.
 
 **Non-goals (for now)**
 - User accounts, server-side progress, leaderboards.
@@ -100,6 +100,23 @@ Every level has: story, lesson, task, starter code, hint, expected output, and a
 
 ## 8. System design
 
+There are two builds of the same React app. `VITE_RUNNER` picks the runner at build time.
+
+| | Online (GitHub Pages) | Local server |
+| --- | --- | --- |
+| URL | https://gilos123.github.io/bar-ilan-golang/ | http://localhost:8080 |
+| Levels from | `levels.json` (from `cmd/genlevels`) | `GET /api/levels` |
+| Code runs | yaegi interpreter in WebAssembly, in a Web Worker | `go build` + run on the server |
+| Output check | in the browser | on the server |
+| Time limit | worker terminated and restarted after 5 s | process killed after 5 s |
+| Deploy | `.github/workflows/pages.yml` on push to `main` | `go run .` |
+
+The interpreter differs slightly from the compiler, so the browser runner also
+type-checks with `go/types` to report unused imports and variables like `go build`
+does. Tests run every level's solution and starter through both runners.
+
+Local server flow:
+
 ```
 Browser (React app, static files)
    │  GET /api/levels          ← level list without solutions
@@ -113,20 +130,23 @@ Go server (main.go, net/http, embed)
 RunResult {stage, output, error, timedOut} + passed + expected
 ```
 
-- **Front end:** React 19, Vite 8, plain CSS, no UI library, no router (screens are state in `App.jsx`). Built into `static/` and embedded with `//go:embed`.
-- **Back end:** Go standard library only. No database.
+- **Front end:** React 19, Vite 8, plain CSS, no UI library, no router (screens are state in `App.jsx`). Built into `static/` and embedded with `//go:embed` for the server, and into `dist-pages/` for GitHub Pages.
+- **Browser runner:** `cmd/gqwasm`, yaegi v0.16 compiled with `GOOS=js GOARCH=wasm` (about 13 MB, about 3 MB compressed). It links only the allowed packages (`cmd/gqwasm/symbols`), and loads in the background when the game opens.
+- **Back end:** Go standard library only. No database. (yaegi is used only by the browser runner.)
 - **Persistence:** `localStorage` key `gopherquest.v2` with `{stars, code, lastSeen}`.
 - **Concurrency:** at most 4 programs compile or run at once.
 - **Errors for beginners:** compile output is rewritten to `Line N: message`, with extra tips for unused imports and variables. Panics are cut to the message and the line in `main.go`.
 
 ### Security limits
-- Import allowlist: `fmt`, `strings`, `strconv`, `math`, `sort`, `slices`, `maps`, `errors`, `unicode`, `unicode/utf8`. `cgo` is blocked.
+- Import allowlist: `fmt`, `strings`, `strconv`, `math`, `sort`, `errors`, `unicode`, `unicode/utf8`. `cgo` is blocked. (`slices` and `maps` were removed because the interpreter only supports part of them.)
+- Online, code runs in the player's own browser, so it cannot reach the host.
 - These limits are not a sandbox. Public hosting needs a container or VM with no network, a CPU and memory limit, and a read-only file system.
 
 ## 9. Quality bar
 
 - `go test ./...` passes (structure of every level, every solution passes, starters do not, sandbox rejects unsafe imports, compile, panic and timeout handling, API, embedded assets).
 - `npm run build` in `web/` succeeds and the result is committed to `static/`.
+- `scripts/build-pages.sh` succeeds, and the GitHub Actions workflow is green.
 - No console errors in a playthrough. Layout works at 390 px wide and up.
 - Keyboard: all buttons and open map nodes reachable. Motion reduced with `prefers-reduced-motion`.
 
@@ -136,5 +156,6 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - More worlds: loops and strings practice, pointers, interfaces, goroutines.
 - Hebrew interface and lessons (right-to-left layout).
 - Teacher mode: export progress, class code.
-- Hardened runner: run player programs in a container, or compile to WebAssembly in the browser.
+- Hardened server runner: run player programs in a container.
+- Show the Go runner's download progress on the first visit to the online version.
 - Accessibility pass with a screen reader on the editor.

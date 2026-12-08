@@ -1,4 +1,4 @@
-package main
+package game
 
 import "strings"
 
@@ -23,8 +23,8 @@ type PublicLevel struct {
 	ExpectedOutput string `json:"expectedOutput"`
 }
 
-func levelByID(id int) (Level, bool) {
-	for _, l := range levels {
+func ByID(id int) (Level, bool) {
+	for _, l := range Levels {
 		if l.ID == id {
 			return l, true
 		}
@@ -32,17 +32,17 @@ func levelByID(id int) (Level, bool) {
 	return Level{}, false
 }
 
-func publicLevels() []PublicLevel {
-	out := make([]PublicLevel, 0, len(levels))
-	for _, l := range levels {
-		out = append(out, PublicLevel{Level: l, ExpectedOutput: normalizeOutput(l.Expected)})
+func Public() []PublicLevel {
+	out := make([]PublicLevel, 0, len(Levels))
+	for _, l := range Levels {
+		out = append(out, PublicLevel{Level: l, ExpectedOutput: NormalizeOutput(l.Expected)})
 	}
 	return out
 }
 
-// normalizeOutput trims trailing spaces on each line and trailing blank lines,
+// NormalizeOutput trims trailing spaces on each line and trailing blank lines,
 // and turns Windows line endings into plain newlines.
-func normalizeOutput(s string) string {
+func NormalizeOutput(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	lines := strings.Split(s, "\n")
 	for i, ln := range lines {
@@ -51,6 +51,6 @@ func normalizeOutput(s string) string {
 	return strings.TrimRight(strings.Join(lines, "\n"), "\n")
 }
 
-func checkOutput(l Level, got string) bool {
-	return normalizeOutput(got) == normalizeOutput(l.Expected)
+func CheckOutput(l Level, got string) bool {
+	return NormalizeOutput(got) == NormalizeOutput(l.Expected)
 }

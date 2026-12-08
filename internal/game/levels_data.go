@@ -1,6 +1,6 @@
-package main
+package game
 
-var levels = []Level{
+var Levels = []Level{
 	{
 		ID:      1,
 		Title:   "Wake Up, Gopher",
