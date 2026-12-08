@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08 (Cloudflare leaderboard). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
+_Last updated: 2026-12-08 (Supabase leaderboard). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
 
 ## 1. Summary
 
@@ -76,7 +76,7 @@ concept and is cleared by writing a real Go program whose output matches the goa
 - After joining, the score is sent whenever stars or levels change. The server keeps the best numbers seen.
 - The player can rename (Save) or remove themselves (Leave the board). Escape or a click outside closes it.
 - If the API can't be reached, Gofi says so kindly and the game carries on.
-- Only in builds with `VITE_API_URL` (the GitHub Pages build when Cloudflare is set up). The local server build has no leaderboard.
+- Shown only when `web/.env` has the Supabase URL and publishable key. Then both the GitHub Pages build and the local server build have it.
 
 ## 6. Game rules
 
@@ -143,7 +143,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - **Browser runner:** `cmd/gqwasm`, yaegi v0.16 compiled with `GOOS=js GOARCH=wasm` (about 13 MB, about 3 MB compressed). It links only the allowed packages (`cmd/gqwasm/symbols`), and loads in the background when the game opens.
 - **Back end:** Go standard library only. No database. (yaegi is used only by the browser runner.)
 - **Persistence:** `localStorage` key `gopherquest.v2` with `{stars, code, lastSeen}`, and `gopherquest.player` with `{id, name}` once the player joins the leaderboard.
-- **Leaderboard API:** a Cloudflare Worker (`cloudflare/src/index.js`, plain JavaScript, no runtime dependencies) with a D1 database `gopher-quest`, table `players(id, name, stars, levels, created_at, updated_at)`. Endpoints: `GET /leaderboard`, `POST /scores`, `DELETE /scores/:id`, `GET /health`. CORS allows `https://gilos123.github.io` and `localhost` only. Deployed by `.github/workflows/cloudflare.yml` (uses the `database_id` in `wrangler.jsonc`, or creates a database if it is all zeros; applies migrations; deploys) with the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. The Pages build finds the Worker address with the same secrets, or uses the `GQ_API_URL` variable.
+- **Leaderboard database:** Supabase Postgres, called from the browser over its REST API with the public publishable key (no server, no deploy). `supabase/schema.sql` makes table `players(id, name, stars, levels, created_at, updated_at)` with row level security on and no policies, so the public can only call `get_leaderboard()`, `submit_score(...)` and `leave_leaderboard(player)` (security definer functions that validate input). The URL and key live in `web/.env`.
 - **Concurrency:** at most 4 programs compile or run at once.
 - **Errors for beginners:** compile output is rewritten to `Line N: message`, with extra tips for unused imports and variables. Panics are cut to the message and the line in `main.go`.
 
@@ -157,7 +157,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - `go test ./...` passes (structure of every level, every solution passes, starters do not, sandbox rejects unsafe imports, compile, panic and timeout handling, API, embedded assets).
 - `npm run build` in `web/` succeeds and the result is committed to `static/`.
 - `scripts/build-pages.sh` succeeds, and the GitHub Actions workflows are green.
-- `npm test` in `cloudflare/` passes (API against a local D1).
+- `supabase/test.sql` passes on Postgres 16 (CI job `database`).
 - No console errors in a playthrough. Layout works at 390 px wide and up.
 - Keyboard: all buttons and open map nodes reachable. Motion reduced with `prefers-reduced-motion`.
 

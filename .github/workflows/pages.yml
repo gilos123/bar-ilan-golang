@@ -37,31 +37,7 @@ jobs:
       - name: Go vet and tests
         run: go vet ./... && go test ./...
 
-      # The leaderboard API (cloudflare/) lives at
-      # https://gopher-quest-api.<your-subdomain>.workers.dev. Set the GQ_API_URL
-      # repository variable to override it. Without Cloudflare secrets the game
-      # builds without a leaderboard.
-      - name: Find the leaderboard API
-        id: api
-        env:
-          GQ_API_URL: ${{ vars.GQ_API_URL }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          url="$GQ_API_URL"
-          if [ -z "$url" ] && [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            resp="$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")" || resp=""
-            sub="$(echo "$resp" | jq -r '.result.subdomain // empty' 2>/dev/null)" || sub=""
-            [ -n "$sub" ] || echo "::warning::Could not read the workers.dev subdomain: $(echo "$resp" | jq -c '.errors' 2>/dev/null)"
-            [ -n "$sub" ] && url="https://gopher-quest-api.$sub.workers.dev"
-          fi
-          echo "Leaderboard API: ${url:-none}"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-
       - name: Build the static site
-        env:
-          VITE_API_URL: ${{ steps.api.outputs.url }}
         run: scripts/build-pages.sh "/${{ github.event.repository.name }}/"
 
       - uses: actions/upload-pages-artifact@v3
@@ -69,9 +45,32 @@ jobs:
         with:
           path: dist-pages
 
+  # Checks the leaderboard database script (supabase/) on a throwaway Postgres.
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test supabase/schema.sql
+        run: |
+          psql -qc "create role anon nologin; create role authenticated nologin;"
+          psql -q -v ON_ERROR_STOP=1 -f supabase/schema.sql
+          psql -q -v ON_ERROR_STOP=1 -f supabase/schema.sql
+          psql -q -f supabase/test.sql
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, database]
     runs-on: ubuntu-latest
     permissions:
       pages: write

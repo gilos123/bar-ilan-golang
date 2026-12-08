@@ -1,7 +1,10 @@
-// Talks to the optional leaderboard API (a Cloudflare Worker with a D1
-// database, see cloudflare/). The build sets VITE_API_URL; without it the
-// leaderboard is hidden and the game works exactly as before.
-export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+// Talks to the optional leaderboard database on Supabase (see supabase/).
+// web/.env sets VITE_SUPABASE_URL and VITE_SUPABASE_KEY (the public
+// "publishable" key). Without them the leaderboard is hidden and the game
+// works exactly as before.
+const URL_ = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
+const KEY = import.meta.env.VITE_SUPABASE_KEY || "";
+export const LEADERBOARD_ON = Boolean(URL_ && KEY);
 
 const PLAYER_KEY = "gopherquest.player";
 
@@ -26,20 +29,21 @@ export function newPlayerId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function call(path, init) {
-  const res = await fetch(`${API_URL}${path}`, init);
+// Calls a database function through Supabase's REST API.
+async function rpc(fn, args = {}) {
+  const res = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `the leaderboard answered ${res.status}`);
+  if (!res.ok) throw new Error(data.message || `the leaderboard answered ${res.status}`);
   return data;
 }
 
-export const fetchLeaderboard = () => call("/leaderboard").then((d) => d.players);
+export const fetchLeaderboard = () => rpc("get_leaderboard");
 
 export const sendScore = (player, stars, levels) =>
-  call("/scores", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ player: player.id, name: player.name, stars, levels }),
-  });
+  rpc("submit_score", { player: player.id, player_name: player.name, stars, levels });
 
-export const leaveLeaderboard = (player) => call(`/scores/${player.id}`, { method: "DELETE" });
+export const leaveLeaderboard = (player) => rpc("leave_leaderboard", { player: player.id });
