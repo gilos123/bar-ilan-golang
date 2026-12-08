@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code._
+_Last updated: 2026-12-08. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -278,3 +278,4 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - Teacher mode: a class code and exported progress.
 - A hardened server runner that runs player programs in a container.
 - A screen reader pass on the code editor.
+- After the game: `docs/SECURITY-ROADMAP.md` lists five stages of Go exercises for security tools, practised only in a legal lab or CTF. It is a reading list, not levels: network code cannot run in the browser sandbox.
