@@ -37,7 +37,30 @@ jobs:
       - name: Go vet and tests
         run: go vet ./... && go test ./...
 
+      # The leaderboard API (cloudflare/) lives at
+      # https://gopher-quest-api.<your-subdomain>.workers.dev. Set the GQ_API_URL
+      # repository variable to override it. Without Cloudflare secrets the game
+      # builds without a leaderboard.
+      - name: Find the leaderboard API
+        id: api
+        env:
+          GQ_API_URL: ${{ vars.GQ_API_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          url="$GQ_API_URL"
+          if [ -z "$url" ] && [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            sub="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+              | jq -r '.result.subdomain // empty')" || sub=""
+            [ -n "$sub" ] && url="https://gopher-quest-api.$sub.workers.dev"
+          fi
+          echo "Leaderboard API: ${url:-none}"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
       - name: Build the static site
+        env:
+          VITE_API_URL: ${{ steps.api.outputs.url }}
         run: scripts/build-pages.sh "/${{ github.event.repository.name }}/"
 
       - uses: actions/upload-pages-artifact@v3

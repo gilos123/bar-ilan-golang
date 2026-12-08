@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import WorldMap from "./components/WorldMap.jsx";
 import LevelScreen from "./components/LevelScreen.jsx";
 import Gopher from "./components/Gopher.jsx";
+import Leaderboard from "./components/Leaderboard.jsx";
 import { fetchLevels, RUNNER } from "./api.js";
+import { API_URL, loadPlayer, savePlayer, sendScore } from "./leaderboard.js";
 
 const STORE_KEY = "gopherquest.v2";
 
@@ -21,6 +23,8 @@ export default function App() {
   const [error, setError] = useState(null);
   const [progress, setProgress] = useState(loadProgress);
   const [screen, setScreen] = useState({ name: "title" });
+  const [player, setPlayer] = useState(loadPlayer);
+  const [showBoard, setShowBoard] = useState(false);
 
   useEffect(() => {
     fetchLevels().then(setLevels).catch((e) => setError(e.message));
@@ -29,6 +33,19 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch { /* private mode */ }
   }, [progress]);
+
+  const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0);
+  const levelsDone = Object.keys(progress.stars).length;
+
+  useEffect(() => { savePlayer(player); }, [player]);
+
+  // Keep the leaderboard up to date once the player has joined it.
+  useEffect(() => {
+    if (!API_URL || !player) return;
+    sendScore(player, totalStars, levelsDone).catch(() => { /* offline: try next time */ });
+  }, [player, totalStars, levelsDone]);
+
+  const closeBoard = useCallback(() => setShowBoard(false), []);
 
   const isUnlocked = useCallback(
     (id) => {
@@ -132,8 +149,22 @@ export default function App() {
           </div>
           <span>{done}/{levels.length} levels</span>
           <span className="hud-pill carrots">🥕 <b>{carrots}</b></span>
+          {API_URL && (
+            <button className="hud-pill board-btn" onClick={() => setShowBoard(true)} aria-haspopup="dialog" aria-label="Leaderboard">
+              🏆 <span>Leaderboard</span>
+            </button>
+          )}
         </div>
       </header>
+      {showBoard && (
+        <Leaderboard
+          player={player}
+          onPlayer={setPlayer}
+          stars={totalStars}
+          levels={levelsDone}
+          onClose={closeBoard}
+        />
+      )}
       <WorldMap
         levels={levels}
         progress={progress}

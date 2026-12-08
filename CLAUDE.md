@@ -18,6 +18,8 @@ gofmt -l .               # must print nothing
 cd web && npm install && npm run build   # rebuild the front end into ../static
 cd web && npm run dev    # front-end dev server on :5173 (needs `go run .` on :8080)
 scripts/build-pages.sh   # build the GitHub Pages site into dist-pages/ (browser runner)
+cd cloudflare && npm install && npm test   # leaderboard API (Cloudflare Worker + D1) tests
+cd cloudflare && npm run dev               # API on :8787 with a local D1 database
 go generate ./cmd/gqwasm/symbols   # regenerate interpreter symbols after changing the allowlist
 ```
 
@@ -29,15 +31,17 @@ go generate ./cmd/gqwasm/symbols   # regenerate interpreter symbols after changi
 4. **Never send solutions to the browser.** `Solution` and `Expected` have `json:"-"`; the client only gets `expectedOutput` through `PublicLevel`.
 5. **Do not widen the sandbox casually.** Adding a package to `AllowedImports` in `internal/sandbox` needs a reason in the PR and must not allow file system, network, process or `unsafe` access. It must also work in the yaegi interpreter: update the `go:generate` line in `cmd/gqwasm/symbols/symbols.go`, regenerate, and keep `go test ./...` green.
 6. **Two runners, one behaviour.** The server (`runner.go`, real compiler) and the browser (`cmd/gqwasm`, yaegi) must accept and reject the same programs and print the same output. Every level is tested through both.
-7. **Go back end uses the standard library only** (yaegi is allowed only in `cmd/gqwasm`). Front end uses React and plain CSS, no UI or CSS framework, no router, no state library, unless the person asks for one.
+7. **Go back end uses the standard library only** (yaegi is allowed only in `cmd/gqwasm`). The leaderboard Worker in `cloudflare/` is plain JavaScript with no runtime dependencies (`wrangler` is its only dev dependency). Front end uses React and plain CSS, no UI or CSS framework, no router, no state library, unless the person asks for one.
 8. **Beginner-friendly text.** Lessons, hints, errors and Gofi's lines are short, kind and plain English. No jargon without a one-line explanation.
 9. **Accessibility and mobile:** keep keyboard access, `aria-*` labels, `prefers-reduced-motion`, and a working layout at 390 px wide.
 10. **Original art only.** Gofi and all scenery are drawn in SVG in this repo. Do not copy the official Go gopher artwork or other game assets.
+11. **Leaderboard database:** schema changes go in a new numbered file in `cloudflare/migrations/`; never edit a deployed migration. Keep joining opt-in, send only nickname, stars and levels, and never put Cloudflare tokens in code or chat (they are GitHub secrets).
 
 ## Before you finish
 
 - `gofmt -l .` prints nothing, `go vet ./...` and `go test ./...` pass.
 - If `web/` changed: `npm run build` succeeded and `static/` is committed.
+- If `cloudflare/` changed: `cd cloudflare && npm test` passes. It deploys when the PR merges into `main`.
 - If `web/`, `cmd/` or levels changed: `scripts/build-pages.sh` succeeds. The live site at https://gilos123.github.io/bar-ilan-golang/ redeploys when the PR merges into `main`.
 - Play through at least one level in a browser (or headless) with no console errors.
 - README.md, PRD.md and this file still describe the code.
