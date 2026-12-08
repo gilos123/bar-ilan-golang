@@ -6,13 +6,20 @@ importScripts("wasm_exec.js");
 let ready = null;
 let exited = false;
 
-// Keep the last lines the Go runtime writes to stderr, so a fatal error such as
-// "all goroutines are asleep - deadlock!" can be shown to the player.
+// Keep the first and last lines the Go runtime writes to stderr, so a fatal
+// error such as "all goroutines are asleep - deadlock!" or "out of memory" can
+// be shown to the player. The cause is usually at the start, before a long
+// list of goroutines, and the tail catches anything printed last.
+let stderrHead = "";
 let stderrTail = "";
 const decoder = new TextDecoder();
 const writeSync = globalThis.fs.writeSync;
 globalThis.fs.writeSync = function (fd, buf) {
-  if (fd === 2) stderrTail = (stderrTail + decoder.decode(buf)).slice(-2000);
+  if (fd === 2) {
+    const text = decoder.decode(buf);
+    if (stderrHead.length < 1000) stderrHead = (stderrHead + text).slice(0, 1000);
+    stderrTail = (stderrTail + text).slice(-2000);
+  }
   return writeSync.call(this, fd, buf);
 };
 
@@ -68,6 +75,12 @@ function load() {
   return ready;
 }
 
+// What the Go runtime said when it stopped: the start of stderr, then its end.
+function crashDetail() {
+  if (!stderrHead || stderrTail.startsWith(stderrHead)) return stderrTail;
+  return `${stderrHead}\n${stderrTail}`;
+}
+
 self.onmessage = async (e) => {
   const { id, code } = e.data || {};
   try {
@@ -76,10 +89,11 @@ self.onmessage = async (e) => {
       self.postMessage({ id, ready: true });
       return;
     }
+    stderrHead = "";
     stderrTail = "";
     const json = exited ? undefined : self.gopherQuestRun(code);
     if (exited || typeof json !== "string") {
-      self.postMessage({ id, crashed: true, detail: stderrTail });
+      self.postMessage({ id, crashed: true, detail: crashDetail() });
       return;
     }
     self.postMessage({ id, result: JSON.parse(json) });
@@ -87,7 +101,7 @@ self.onmessage = async (e) => {
     // Deep recursion can overflow the browser's own stack before Go's.
     if (exited || /call stack/i.test(String(err && err.message))) {
       if (!exited) stderrTail = "stack overflow";
-      self.postMessage({ id, crashed: true, detail: stderrTail });
+      self.postMessage({ id, crashed: true, detail: crashDetail() });
       return;
     }
     self.postMessage({ id, error: String((err && err.message) || err) });

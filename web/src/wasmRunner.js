@@ -106,6 +106,9 @@ function crashMessage(detail) {
     return "fatal error: all goroutines are asleep - deadlock!\n\nTip: every goroutine is waiting and none can go on (a deadlock). " +
       "Check that each receive (<-ch) has a matching send (ch <- v), and close a channel before you range over it to the end.";
   }
+  if (/out of memory/.test(detail)) {
+    return "runtime: out of memory\n\nTip: your program asked for more memory than Gopher Quest allows. Is a slice, map or string growing in a loop that never ends?";
+  }
   if (/stack overflow|stack exceeds/.test(detail)) {
     return "stack overflow\n\nTip: a function called itself too many times. A recursive function needs a base case that stops it.";
   }

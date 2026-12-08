@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -86,5 +87,19 @@ func TestRunnerMatchesBrowserRunner(t *testing.T) {
 	res = r.Run(context.Background(), "package main\n\nimport \"fmt\"\n\ntype W struct{ N int }\n\nfunc main() {\n\tvar w *W\n\tfmt.Println(w.N)\n}\n")
 	if res.Stage != "run" || !strings.Contains(res.Error, "nil pointer dereference") || !strings.Contains(res.Error, "Tip:") {
 		t.Fatalf("nil pointer: got %+v", res)
+	}
+}
+
+func TestRunnerLimitsMemory(t *testing.T) {
+	if testing.Short() {
+		t.Skip("compiles Go programs")
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("memory limits use ulimit, which Windows lacks")
+	}
+	src := "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar s [][]byte\n\tfor {\n\t\ts = append(s, make([]byte, 1<<24))\n\t\tfmt.Print(\"\")\n\t}\n}\n"
+	res := NewRunner().Run(context.Background(), src)
+	if res.Stage != "run" || !strings.Contains(res.Error, "out of memory") || !strings.Contains(res.Error, "Tip:") {
+		t.Fatalf("got stage %q error %q timedOut %v", res.Stage, res.Error, res.TimedOut)
 	}
 }

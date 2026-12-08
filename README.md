@@ -270,6 +270,7 @@ To keep that reasonable:
 - Source code is limited to 64 KB.
 - Each program gets 30 seconds to build, 5 seconds to run, and 64 KB of output.
 - Programs run in a temporary folder with no environment variables except `HOME`, and at most 4 build or run at once.
+- Each program may use 2 CPU cores, and on Linux and macOS at most 1 GB of memory and 10 seconds of CPU time.
 
 That is fine for a classroom or your own laptop, but it is not a real sandbox.
 Before putting the server on the public internet, run it in a container or VM

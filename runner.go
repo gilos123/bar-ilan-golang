@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -22,7 +24,28 @@ const (
 	buildTimeout   = 30 * time.Second
 	runTimeout     = 5 * time.Second
 	maxConcurrent  = 4
+	maxMemoryKB    = 1 << 20 // 1 GB of address space per program (Unix only)
+	maxCPUSeconds  = 10      // CPU time per program, across all its threads (Unix only)
+	maxProcs       = 2       // CPU cores one program may use at once
 )
+
+// limitedCommand runs bin with a memory and CPU time limit, so a program that
+// grows a slice forever can't eat the server's memory. On Unix the limits are
+// set by the shell's ulimit just before it starts bin (Go's standard library
+// can't set them for a child process on its own). Windows has no ulimit, so
+// there only the time limit and GOMAXPROCS apply.
+func limitedCommand(ctx context.Context, bin string) *exec.Cmd {
+	if runtime.GOOS == "windows" {
+		return exec.CommandContext(ctx, bin)
+	}
+	sh, err := exec.LookPath("sh")
+	if err != nil {
+		return exec.CommandContext(ctx, bin)
+	}
+	script := fmt.Sprintf(`ulimit -v %d && ulimit -t %d && exec "$0"`, maxMemoryKB, maxCPUSeconds)
+	cmd := exec.CommandContext(ctx, sh, "-c", script, bin)
+	return cmd
+}
 
 // RunResult is the outcome of compiling and running a player's program.
 type RunResult struct {
@@ -117,9 +140,10 @@ func (r *Runner) Run(ctx context.Context, src string) RunResult {
 	// the first maxOutputBytes of what it prints.
 	rctx, rcancel := context.WithTimeout(ctx, runTimeout)
 	defer rcancel()
-	run := exec.CommandContext(rctx, bin)
+	run := limitedCommand(rctx, bin)
 	run.Dir = dir
-	run.Env = []string{"HOME=" + dir}
+	// GOMAXPROCS keeps one program from using every CPU core.
+	run.Env = []string{"HOME=" + dir, "GOMAXPROCS=" + strconv.Itoa(maxProcs)}
 	stdout := &limitedBuffer{max: maxOutputBytes}
 	stderr := &limitedBuffer{max: maxOutputBytes}
 	run.Stdout = stdout

@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
+_Last updated: 2026-12-08. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -228,7 +228,8 @@ Browser (React app, static files)
 Go server (main.go: net/http, embed)
    │  CheckSource + HasMain: package main, import allowlist, 64 KB limit, func main
    │  go build in a temp dir    (30 s limit, CGO off, GOTOOLCHAIN=local)
-   │  run the binary            (5 s limit, 64 KB output cap, only HOME set)
+   │  run the binary            (5 s limit, 64 KB output cap, only HOME and GOMAXPROCS=2 set,
+   │                             on Unix: ulimit 1 GB memory and 10 s CPU)
    ▼
 RunResult {stage, output, error, timedOut} + passed + expected
 ```
@@ -261,7 +262,8 @@ RunResult {stage, output, error, timedOut} + passed + expected
 
 - Import allowlist: `fmt`, `strings`, `strconv`, `math`, `sort`, `errors`, `unicode`, `unicode/utf8`. `cgo` is blocked. (`slices` and `maps` were removed because yaegi supports only part of them.)
 - Online, code runs in the player's own browser, so it cannot reach any server.
-- On the local server these limits are not a sandbox. Public hosting needs a container or VM with no network, CPU and memory limits, and a read-only file system.
+- On the local server, each program may use 2 CPU cores (`GOMAXPROCS`), and on Linux and macOS 1 GB of address space and 10 s of CPU time (set with `ulimit` by `sh` just before the program starts, because Go's standard library can't limit a child process on its own). A program that runs out of memory gets a beginner tip, in both runners.
+- These limits are still not a sandbox. Public hosting needs a container or VM with no network, CPU and memory limits, and a read-only file system.
 
 ## 9. Quality bar
 

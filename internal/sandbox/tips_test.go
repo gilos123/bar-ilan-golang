@@ -27,3 +27,9 @@ func TestHasMain(t *testing.T) {
 		}
 	}
 }
+
+func TestOutOfMemoryTip(t *testing.T) {
+	if got := WithTip("runtime: out of memory: cannot allocate 16777216-byte block"); !strings.Contains(got, "more memory") {
+		t.Errorf("no tip for out of memory: %q", got)
+	}
+}
