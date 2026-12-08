@@ -6,6 +6,8 @@ import "strings"
 // when there is none. Both runners add it after the error message.
 func RuntimeTip(msg string) string {
 	switch {
+	case strings.Contains(msg, "out of memory"), strings.Contains(msg, "cannot allocate memory"):
+		return "Tip: your program asked for more memory than Gopher Quest allows. Is a slice, map or string growing in a loop that never ends?"
 	case strings.Contains(msg, "deadlock"):
 		return "Tip: every goroutine is waiting and none can go on (a deadlock). " +
 			"Check that each receive (<-ch) has a matching send (ch <- v), and close a channel before you range over it to the end."
