@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -17,16 +18,31 @@ func (f fakeRunner) Run(context.Context, string) RunResult {
 
 func TestStaticFilesAreEmbedded(t *testing.T) {
 	srv := newServer(fakeRunner{})
-	for path, want := range map[string]string{
-		"/":           "Gopher Quest",
-		"/style.css":  "--go:",
-		"/app.js":     "/api/run",
-		"/gopher.svg": "<svg",
-	} {
+	get := func(path string) string {
+		t.Helper()
 		rec := httptest.NewRecorder()
 		srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
-		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), want) {
-			t.Errorf("GET %s: status %d, body missing %q", path, rec.Code, want)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET %s: status %d", path, rec.Code)
+		}
+		return rec.Body.String()
+	}
+
+	index := get("/")
+	if !strings.Contains(index, `id="root"`) {
+		t.Fatal("index.html is not the React build (run: cd web && npm run build)")
+	}
+	if !strings.Contains(get("/gopher.svg"), "<svg") {
+		t.Error("gopher.svg missing")
+	}
+	// Every script and stylesheet the page links to must be embedded too.
+	assets := regexp.MustCompile(`(?:src|href)="(/assets/[^"]+)"`).FindAllStringSubmatch(index, -1)
+	if len(assets) < 2 {
+		t.Fatalf("expected JS and CSS assets in index.html, found %d", len(assets))
+	}
+	for _, a := range assets {
+		if get(a[1]) == "" {
+			t.Errorf("%s is empty", a[1])
 		}
 	}
 }

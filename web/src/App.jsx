@@ -1,0 +1,143 @@
+import { useCallback, useEffect, useState } from "react";
+import WorldMap from "./components/WorldMap.jsx";
+import LevelScreen from "./components/LevelScreen.jsx";
+import Gopher from "./components/Gopher.jsx";
+import { fetchLevels } from "./api.js";
+
+const STORE_KEY = "gopherquest.v2";
+
+function loadProgress() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && typeof s === "object") {
+      return { stars: s.stars || {}, code: s.code || {}, lastSeen: s.lastSeen || 1 };
+    }
+  } catch { /* ignore broken storage */ }
+  return { stars: {}, code: {}, lastSeen: 1 };
+}
+
+export default function App() {
+  const [levels, setLevels] = useState(null);
+  const [error, setError] = useState(null);
+  const [progress, setProgress] = useState(loadProgress);
+  const [screen, setScreen] = useState({ name: "title" });
+
+  useEffect(() => {
+    fetchLevels().then(setLevels).catch((e) => setError(e.message));
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch { /* private mode */ }
+  }, [progress]);
+
+  const isUnlocked = useCallback(
+    (id) => {
+      if (!levels) return false;
+      const i = levels.findIndex((l) => l.id === id);
+      return i <= 0 || !!progress.stars[levels[i - 1].id];
+    },
+    [levels, progress.stars],
+  );
+
+  if (error) {
+    return (
+      <div className="center-screen">
+        <Gopher mood="sad" size={120} />
+        <h1>Gofi can't find the server</h1>
+        <p>Start it with <code>go run .</code> and reload this page. ({error})</p>
+      </div>
+    );
+  }
+  if (!levels) {
+    return (
+      <div className="center-screen">
+        <Gopher mood="thinking" size={120} />
+        <p>Loading the world…</p>
+      </div>
+    );
+  }
+
+  const frontier = levels.find((l) => !progress.stars[l.id])?.id ?? levels[levels.length - 1].id;
+  const carrots = Object.values(progress.stars).reduce((a, b) => a + b, 0);
+  const done = levels.filter((l) => progress.stars[l.id]).length;
+
+  const play = (id) => setScreen({ name: "level", id });
+  const toMap = () => setScreen({ name: "map" });
+  // Once Gofi has walked to the newest level, remember where it stands.
+  const arrived = (id) => setProgress((p) => (p.lastSeen === id ? p : { ...p, lastSeen: id }));
+
+  if (screen.name === "title") {
+    return (
+      <div className="title-screen">
+        <div className="title-card">
+          <Gopher size={150} mood="happy" className="bounce" />
+          <h1>Gopher <span>Quest</span></h1>
+          <p>Help Gofi the gopher cross the land by writing real Go code. Ten levels, from your very first line to handling errors like a pro.</p>
+          <button className="btn btn-play big" autoFocus onClick={() => setScreen({ name: "map" })}>
+            {done ? `Continue (${done}/${levels.length})` : "Start the quest"}
+          </button>
+          {done > 0 && (
+            <button
+              className="link-btn"
+              onClick={() => {
+                if (window.confirm("Start over? This clears your stars and saved code.")) {
+                  setProgress({ stars: {}, code: {}, lastSeen: 1 });
+                }
+              }}
+            >
+              Start over
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (screen.name === "level") {
+    const level = levels.find((l) => l.id === screen.id);
+    const idx = levels.indexOf(level);
+    const next = levels[idx + 1];
+    return (
+      <LevelScreen
+        key={level.id}
+        level={level}
+        total={levels.length}
+        savedCode={progress.code[level.id]}
+        bestStars={progress.stars[level.id] || 0}
+        carrots={carrots}
+        hasNext={!!next}
+        onCode={(id, code) => setProgress((p) => ({ ...p, code: { ...p.code, [id]: code } }))}
+        onWin={(id, stars) =>
+          setProgress((p) => ({ ...p, stars: { ...p.stars, [id]: Math.max(stars, p.stars[id] || 0) } }))
+        }
+        onBack={toMap}
+        onNext={() => next && play(next.id)}
+      />
+    );
+  }
+
+  return (
+    <div className="map-page">
+      <header className="map-header">
+        <button className="brand" onClick={() => setScreen({ name: "title" })}>
+          <img src="/gopher.svg" alt="" /> Gopher <span>Quest</span>
+        </button>
+        <div className="map-stats">
+          <div className="progress-track" aria-label={`${done} of ${levels.length} levels done`}>
+            <div className="progress-fill" style={{ width: `${(done / levels.length) * 100}%` }} />
+          </div>
+          <span>{done}/{levels.length} levels</span>
+          <span className="hud-pill carrots">🥕 <b>{carrots}</b></span>
+        </div>
+      </header>
+      <WorldMap
+        levels={levels}
+        progress={progress}
+        isUnlocked={isUnlocked}
+        gopherAt={{ from: Math.min(progress.lastSeen, frontier), to: frontier }}
+        onPlay={play}
+        onArrived={arrived}
+      />
+    </div>
+  );
+}

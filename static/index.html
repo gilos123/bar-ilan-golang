@@ -1,102 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gopher Quest: learn Go one level at a time</title>
-  <link rel="icon" href="gopher.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <img src="gopher.svg" alt="" class="brand-logo">
-      <div>
-        <h1>Gopher Quest</h1>
-        <p class="tagline">Help Gofi travel the land by writing real Go code</p>
-      </div>
-    </div>
-    <div class="progress" aria-live="polite">
-      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-      <span id="progress-text">0 / 0 levels</span>
-    </div>
-  </header>
-
-  <div class="layout">
-    <nav class="trail" aria-label="Levels">
-      <h2>The trail</h2>
-      <ol id="level-list"></ol>
-      <button class="link-btn" id="reset-progress" type="button">Start over</button>
-    </nav>
-
-    <main class="stage" id="stage">
-      <section class="card story">
-        <div class="story-head">
-          <span class="chip" id="level-concept">Concept</span>
-          <span class="level-num" id="level-num">Level 1</span>
-        </div>
-        <h2 id="level-title">Loading…</h2>
-        <p class="story-text" id="level-story"></p>
-        <div class="lesson">
-          <h3>Learn</h3>
-          <p id="level-lesson"></p>
-        </div>
-        <div class="task">
-          <h3>Your task</h3>
-          <p id="level-task"></p>
-        </div>
-        <details class="hint" id="hint-box">
-          <summary>Need a hint?</summary>
-          <pre id="level-hint"></pre>
-        </details>
-      </section>
-
-      <section class="card editor-card">
-        <div class="editor-head">
-          <span class="file-tab">main.go</span>
-          <div class="editor-actions">
-            <button type="button" class="btn ghost" id="reset-code" title="Put the starter code back">Reset code</button>
-            <button type="button" class="btn primary" id="run-btn" title="Run (Ctrl+Enter)">
-              <span class="run-icon" aria-hidden="true">▶</span> Run
-            </button>
-          </div>
-        </div>
-        <div class="editor">
-          <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
-          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-                    aria-label="Go code editor"></textarea>
-        </div>
-        <p class="editor-tip">Tab indents, Ctrl+Enter (or Cmd+Enter) runs your code.</p>
-      </section>
-
-      <section class="card output-card">
-        <div class="output-grid">
-          <div>
-            <h3>Your output</h3>
-            <pre class="output" id="output" aria-live="polite">Press Run to see what your program prints.</pre>
-          </div>
-          <div>
-            <h3>Expected output</h3>
-            <pre class="output expected" id="expected"></pre>
-          </div>
-        </div>
-        <div class="verdict" id="verdict" hidden></div>
-      </section>
-    </main>
-  </div>
-
-  <div class="modal-backdrop" id="win-modal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
-      <img src="gopher.svg" alt="" class="modal-gopher bounce">
-      <h2 id="win-title">Level complete!</h2>
-      <p id="win-text">Gofi moves on down the trail.</p>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" id="stay-btn">Stay here</button>
-        <button type="button" class="btn primary" id="next-btn">Next level →</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gopher Quest: learn Go one level at a time</title>
+    <link rel="icon" href="/gopher.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="/assets/index-LjPT8SCK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Ce50g6f6.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>
