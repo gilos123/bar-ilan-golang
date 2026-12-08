@@ -1,0 +1,82 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+type fakeRunner struct{ out string }
+
+func (f fakeRunner) Run(context.Context, string) RunResult {
+	return RunResult{Stage: "ok", Output: f.out}
+}
+
+func TestStaticFilesAreEmbedded(t *testing.T) {
+	srv := newServer(fakeRunner{})
+	for path, want := range map[string]string{
+		"/":           "Gopher Quest",
+		"/style.css":  "--go:",
+		"/app.js":     "/api/run",
+		"/gopher.svg": "<svg",
+	} {
+		rec := httptest.NewRecorder()
+		srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), want) {
+			t.Errorf("GET %s: status %d, body missing %q", path, rec.Code, want)
+		}
+	}
+}
+
+func TestLevelsEndpointHidesSolutions(t *testing.T) {
+	rec := httptest.NewRecorder()
+	newServer(fakeRunner{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/levels", nil))
+	var got []map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != len(levels) {
+		t.Fatalf("got %d levels, want %d", len(got), len(levels))
+	}
+	for _, l := range got {
+		if _, ok := l["Solution"]; ok {
+			t.Fatal("solution leaked")
+		}
+		if _, ok := l["solution"]; ok {
+			t.Fatal("solution leaked")
+		}
+		if l["expectedOutput"] == "" {
+			t.Fatal("missing expected output")
+		}
+	}
+}
+
+func TestRunEndpoint(t *testing.T) {
+	post := func(srv http.Handler, body string) (*httptest.ResponseRecorder, runResponse) {
+		rec := httptest.NewRecorder()
+		srv.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/run", strings.NewReader(body)))
+		var r runResponse
+		_ = json.Unmarshal(rec.Body.Bytes(), &r)
+		return rec, r
+	}
+
+	_, r := post(newServer(fakeRunner{out: "Hello, Gopher!\n"}), `{"level":1,"code":"x"}`)
+	if !r.Passed {
+		t.Error("correct output did not pass")
+	}
+	_, r = post(newServer(fakeRunner{out: "hello gopher\n"}), `{"level":1,"code":"x"}`)
+	if r.Passed {
+		t.Error("wrong output passed")
+	}
+	rec, _ := post(newServer(fakeRunner{}), `{"level":999,"code":"x"}`)
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("unknown level: status %d", rec.Code)
+	}
+	rec, _ = post(newServer(fakeRunner{}), `not json`)
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("bad json: status %d", rec.Code)
+	}
+}
