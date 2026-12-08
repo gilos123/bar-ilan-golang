@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"github.com/gilos123/bar-ilan-golang/internal/game"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -54,8 +55,8 @@ func TestLevelsEndpointHidesSolutions(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != len(levels) {
-		t.Fatalf("got %d levels, want %d", len(got), len(levels))
+	if len(got) != len(game.Levels) {
+		t.Fatalf("got %d levels, want %d", len(got), len(game.Levels))
 	}
 	for _, l := range got {
 		if _, ok := l["Solution"]; ok {

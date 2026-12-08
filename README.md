@@ -2,6 +2,8 @@
 
 A visual browser game that teaches Go to complete beginners.
 
+**Play online: https://gilos123.github.io/bar-ilan-golang/**
+
 Gofi the gopher travels across a world map, from a burrow to a castle. Each of
 the 10 stops is a level that teaches one idea, and the player clears it by
 writing real Go code that prints the right output. The server compiles and runs
@@ -30,9 +32,34 @@ that code, then Gofi cheers, sulks or points at the broken line.
 - **Progress** is saved in the browser (`localStorage`). No account needed.
 - Works on phones and laptops, and respects "reduce motion".
 
-## Run it
+## Two ways to run it
 
-You need **Go 1.22+**. Node is only needed if you change the front end.
+| | Online (GitHub Pages) | Local server (`go run .`) |
+| --- | --- | --- |
+| Player code runs | in the browser, with the [yaegi](https://github.com/traefik/yaegi) Go interpreter compiled to WebAssembly | on the server, with the real Go compiler |
+| Needs | a browser (first visit downloads about 3 MB) | Go installed on the host |
+| Good for | sharing a link, playing anywhere | classrooms, exact compiler messages |
+
+Both use the same levels, the same import allowlist and the same React front end.
+
+## Play online
+
+The site is built and deployed by `.github/workflows/pages.yml` on every push
+to `main`. Pull requests run the tests and build, without deploying.
+
+One-time setup in the repository: **Settings → Pages → Build and deployment →
+Source: GitHub Actions**.
+
+To build the static site yourself:
+
+```sh
+scripts/build-pages.sh            # writes dist-pages/ for the /bar-ilan-golang/ path
+scripts/build-pages.sh /          # for a site served at the domain root
+```
+
+## Run it locally
+
+You need **Go 1.24+**. Node is only needed if you change the front end.
 
 ```sh
 go run .
@@ -61,8 +88,13 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 | --- | --- |
 | `main.go` | HTTP server: `GET /api/levels`, `POST /api/run`, and the embedded `static/` files |
 | `runner.go` | Checks imports, then builds and runs a player's program with time and output limits |
-| `levels.go` | `Level` type, output comparison, and the public level view (no solutions) |
-| `levels_data.go` | The 10 levels: story, lesson, task, starter code, hint, expected output, solution |
+| `internal/game/` | `Level` type, the 10 levels (`levels_data.go`), output comparison, public view without solutions |
+| `internal/sandbox/` | Import allowlist and source checks, shared by the server and the browser runner |
+| `cmd/gqwasm/` | Browser runner: yaegi interpreter compiled to WebAssembly (`symbols/` holds only the allowed packages) |
+| `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
+| `scripts/build-pages.sh` | Builds the GitHub Pages site into `dist-pages/` |
+| `.github/workflows/pages.yml` | Tests on pull requests, deploys to GitHub Pages from `main` |
+| `web/pages/gq-worker.js` | Web Worker that loads the WebAssembly runner (static site only) |
 | `*_test.go` | Go tests, including compiling every reference solution |
 | `web/` | React 19 + Vite source for the front end |
 | `web/src/components/` | `WorldMap`, `LevelScreen`, `CodeEditor`, `Gopher`, `Scenery`, `Confetti` |
@@ -80,9 +112,12 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 
 ## Safety
 
-Player code runs as a normal process on the machine that hosts the server. To
+Online, player code runs inside the player's own browser tab, in a Web Worker
+that is stopped after 5 seconds, so it cannot touch the host at all.
+
+On the local server, player code runs as a normal process on the host. To
 keep that reasonable, only `fmt`, `strings`, `strconv`, `math`, `sort`,
-`slices`, `maps`, `errors`, `unicode` and `unicode/utf8` can be imported, each
+`errors`, `unicode` and `unicode/utf8` can be imported (in both versions), each
 program gets 5 seconds and 64 KB of output, and at most 4 run at once. That is
 fine for a classroom or local use. Put it in a container before exposing it on
 the public internet.
@@ -90,7 +125,8 @@ the public internet.
 ## Tests
 
 ```sh
-go test ./...          # full suite, compiles every level's solution (about 10 s)
+go test ./...          # full suite: every solution through the compiler and the interpreter
 go test -short ./...   # skips tests that compile Go programs
 cd web && npm run build  # checks the front end compiles
+scripts/build-pages.sh   # checks the static site builds
 ```

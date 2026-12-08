@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import WorldMap from "./components/WorldMap.jsx";
 import LevelScreen from "./components/LevelScreen.jsx";
 import Gopher from "./components/Gopher.jsx";
-import { fetchLevels } from "./api.js";
+import { fetchLevels, RUNNER } from "./api.js";
 
 const STORE_KEY = "gopherquest.v2";
 
@@ -43,8 +43,12 @@ export default function App() {
     return (
       <div className="center-screen">
         <Gopher mood="sad" size={120} />
-        <h1>Gofi can't find the server</h1>
-        <p>Start it with <code>go run .</code> and reload this page. ({error})</p>
+        <h1>Gofi can't load the levels</h1>
+        {RUNNER === "server" ? (
+          <p>Start the server with <code>go run .</code> and reload this page. ({error})</p>
+        ) : (
+          <p>Check your internet connection and reload this page. ({error})</p>
+        )}
       </div>
     );
   }
@@ -120,7 +124,7 @@ export default function App() {
     <div className="map-page">
       <header className="map-header">
         <button className="brand" onClick={() => setScreen({ name: "title" })}>
-          <img src="/gopher.svg" alt="" /> Gopher <span>Quest</span>
+          <img src={`${import.meta.env.BASE_URL}gopher.svg`} alt="" /> Gopher <span>Quest</span>
         </button>
         <div className="map-stats">
           <div className="progress-track" aria-label={`${done} of ${levels.length} levels done`}>
