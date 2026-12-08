@@ -4,16 +4,17 @@ A visual browser game that teaches Go to complete beginners.
 
 **▶ Play now: https://gilos123.github.io/bar-ilan-golang/** (no sign-up, nothing to install)
 
-Gofi the gopher travels across a world map. Each of the 33 stops is a level that
+Gofi the gopher travels across a world map. Each of the 46 stops is a level that
 teaches one Go idea. You clear it by writing a real Go program that prints the
 right output. Your code is compiled and run, and Gofi cheers, sulks or points at
 the broken line.
 
-The journey has three regions:
+The journey has four regions:
 
 - **The Green Valley** (levels 1-10): from the burrow to the castle. The basics.
 - **The Autumn Lands** (levels 11-22): south to Gopher Peak. Everyday Go.
 - **The Starlight Coast** (levels 23-33): along the beach and out to the islands. The fun extras.
+- **The Signal Citadel** (levels 34-46): across the sea to a fortress of the Gopher Guard. Security tools in Go: port lists, lab scope, a port sweep, banners, SQL injection, XSS, hash cracking, file magic bytes, and detectors for each. Every target is sample data inside the level, so nothing touches a real network.
 
 ## Contents
 
@@ -51,6 +52,18 @@ The journey has three regions:
 | 16 | Pebble Pond | Pointers | 33 | Starlight Port | Ranging over a channel |
 | 17 | Wagon Workshop | Pointer receivers | | | |
 
+**The Signal Citadel** (security, levels 34-46)
+
+| # | Place | Concept | # | Place | Concept |
+| --- | --- | --- | --- | --- | --- |
+| 34 | Gate Ledger | parsing a port list | 41 | Login Hall | SQL injection |
+| 35 | Scope Gate | `net/netip` | 42 | Citadel Gate | detector: request filter |
+| 36 | Practice Range | port scan with goroutines and a channel | 43 | Hash Vault | `crypto/sha256` |
+| 37 | Bell Tower | banner matching | 44 | Key Forge | password policy |
+| 38 | The Watchtower | detector: map of maps | 45 | Byte Archive | `bytes.HasPrefix` |
+| 39 | Shield Hall | security headers | 46 | Night Watch Keep | detector: brute-force logins |
+| 40 | Echo Square | XSS | | | |
+
 The full curriculum, with what each level asks the player to do, is in
 [PRD.md section 7](PRD.md#7-curriculum).
 
@@ -70,7 +83,7 @@ The full curriculum, with what each level asks the player to do, is in
 
 ## What's next
 
-Finished all 33 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
+Finished all 46 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
 roadmap of 76 Go exercises for security tools in seven areas (Go tooling, network
 basics, DNS and HTTP recon, web testing, passwords and crypto, packets and
 forensics, secure code review and detection), each with a defender exercise,
@@ -111,7 +124,7 @@ so `go run .` and `go build` work without Node.
 | --- | --- |
 | `main.go` | HTTP server: `GET /api/levels`, `POST /api/run`, and the embedded `static/` files |
 | `runner.go` | Checks a player's program, then builds and runs it with time and output limits |
-| `internal/game/` | The `Level` type, all 33 levels (`levels_data.go`), output comparison, and the public view without solutions |
+| `internal/game/` | The `Level` type, all 46 levels (`levels_data.go`), output comparison, and the public view without solutions |
 | `internal/sandbox/` | Import allowlist, the `func main` check, and beginner tips for crashes. Shared by both runners |
 | `cmd/gqwasm/` | Browser runner: yaegi compiled to WebAssembly. `symbols/` holds only the allowed packages |
 | `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
@@ -186,7 +199,8 @@ The live site redeploys from `.github/workflows/pages.yml` on every push to
 ### Changing the import allowlist
 
 Players may import only `fmt`, `strings`, `strconv`, `math`, `sort`, `errors`,
-`unicode` and `unicode/utf8`. To add a package, change `AllowedImports` in
+`unicode`, `unicode/utf8`, and for the security levels `bytes`, `crypto/sha256`
+and `net/netip` (all three work on values in memory only). To add a package, change `AllowedImports` in
 `internal/sandbox/sandbox.go`, update the `go:generate` line in
 `cmd/gqwasm/symbols/symbols.go`, and run:
 

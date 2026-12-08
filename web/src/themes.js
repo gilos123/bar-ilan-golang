@@ -1,8 +1,9 @@
-// Where each level sits on the world map (in a 1000 x 1720 viewBox) and how its scene looks.
+// Where each level sits on the world map (in a 1000 x 2420 viewBox) and how its scene looks.
 // Levels 1-10 are in the green valley at the top (y < 640). Levels 11-22 continue
-// south into the Autumn Lands, and levels 23-33 along the Starlight Coast and its islands. `dark: true` gives a level scene a night sky.
+// south into the Autumn Lands, levels 23-33 along the Starlight Coast and its islands, and the security
+// levels 34-46 in the Signal Citadel across the sea (y > 1740). `dark: true` gives a level scene a night sky.
 export const MAP_W = 1000;
-export const MAP_H = 1720;
+export const MAP_H = 2420;
 
 export const themes = {
   1: { place: "The Burrow", x: 95, y: 548, sky: ["#ffd9a8", "#ffeccf"], ground: "#a8744a", props: "burrow" },
@@ -38,6 +39,19 @@ export const themes = {
   31: { place: "Treasure Island", x: 600, y: 1565, sky: ["#ffe3b0", "#fff6e2"], ground: "#f0dca6", props: "island" },
   32: { place: "Fishing Fleet", x: 780, y: 1475, sky: ["#bfe7ff", "#eef9ff"], ground: "#3e95c4", props: "fleet" },
   33: { place: "Starlight Port", x: 925, y: 1610, sky: ["#141a3a", "#3d3f7a"], ground: "#2c4a6a", props: "port", dark: true },
+  34: { place: "Gate Ledger", x: 820, y: 1820, sky: ["#1b2340", "#3b4a78"], ground: "#4a5670", props: "ledger", dark: true },
+  35: { place: "Scope Gate", x: 620, y: 1790, sky: ["#1b2340", "#3b4a78"], ground: "#4a5670", props: "scope", dark: true },
+  36: { place: "Practice Range", x: 420, y: 1830, sky: ["#14203a", "#2f4f6f"], ground: "#3d4b63", props: "sweep", dark: true },
+  37: { place: "Bell Tower", x: 210, y: 1880, sky: ["#1b2340", "#3b4a78"], ground: "#4a5670", props: "bells", dark: true },
+  38: { place: "The Watchtower", x: 110, y: 2030, sky: ["#101830", "#2c3a66"], ground: "#3d4b63", props: "watchtower", dark: true },
+  39: { place: "Shield Hall", x: 300, y: 2080, sky: ["#1b2340", "#3b4a78"], ground: "#4a5670", props: "shield", dark: true },
+  40: { place: "Echo Square", x: 500, y: 2030, sky: ["#1f1b40", "#4a3b78"], ground: "#4a5670", props: "echo", dark: true },
+  41: { place: "Login Hall", x: 700, y: 2070, sky: ["#14203a", "#2f4f6f"], ground: "#3d4b63", props: "login", dark: true },
+  42: { place: "Citadel Gate", x: 890, y: 2040, sky: ["#1b2340", "#3b4a78"], ground: "#4a5670", props: "gatefilter", dark: true },
+  43: { place: "Hash Vault", x: 880, y: 2230, sky: ["#101830", "#2c3a66"], ground: "#3d4b63", props: "hashes", dark: true },
+  44: { place: "Key Forge", x: 680, y: 2280, sky: ["#2a1b30", "#6a3b5a"], ground: "#4a4050", props: "forge", dark: true },
+  45: { place: "Byte Archive", x: 470, y: 2240, sky: ["#1b2340", "#3b4a78"], ground: "#4a5670", props: "magic", dark: true },
+  46: { place: "Night Watch Keep", x: 250, y: 2300, sky: ["#0c1226", "#28305c"], ground: "#2f3a52", props: "nightwatch", dark: true },
 };
 
 export function themeFor(id) {

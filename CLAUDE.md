@@ -12,6 +12,7 @@ https://gilos123.github.io/bar-ilan-golang/.
 - A Go server (standard library only) serves an embedded React front end and compiles and runs player code with the real Go compiler.
 - The GitHub Pages build runs player code in the browser instead, with the yaegi interpreter compiled to WebAssembly (`cmd/gqwasm`).
 - An opt-in leaderboard lives in Supabase and is called from the browser.
+- Levels 34-46 (the Signal Citadel) teach security tools from `docs/SECURITY-ROADMAP.md`. Their targets (lab server, database table, logs, files) are sample data inside each program, because neither runner allows network or file access. Keep it that way, and pair each attack level with a detector or a fix.
 
 ## Commands
 

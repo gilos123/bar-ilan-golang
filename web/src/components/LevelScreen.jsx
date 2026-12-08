@@ -247,7 +247,7 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
           <p>
             {hasNext
               ? `You learned ${level.concept} and collected ${win.stars} 🥕.`
-              : `Gofi made it all the way to ${theme.place}! You finished every level and now know the basics of Go.`}
+              : `Gofi made it all the way to ${theme.place}! You finished every level: you know the basics of Go and how security tools work.`}
             {win.stars < 3 && " Replay it any time to earn all 3 stars."}
           </p>
           <div className="modal-actions">
