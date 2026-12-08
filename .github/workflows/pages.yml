@@ -37,6 +37,9 @@ jobs:
       - name: Go vet and tests
         run: go vet ./... && go test ./...
 
+      - name: Front-end tests
+        run: cd web && npm ci --no-audit --no-fund && npm test
+
       - name: Build the static site
         run: scripts/build-pages.sh "/${{ github.event.repository.name }}/"
 
