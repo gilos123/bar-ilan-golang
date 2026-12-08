@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
+_Last updated: 2026-12-08. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. The Pages site caches itself with a service worker (fast return visits, offline play), and a scheduled GitHub Action keeps the Render server awake. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -268,6 +268,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - React 19, Vite 8, plain CSS. No UI library, no router (screens are state in `App.jsx`), no state library.
 - Built into `static/` and embedded with `//go:embed` for the server, and into `dist-pages/` for GitHub Pages.
 - The browser runner (`cmd/gqwasm`) is built with `GOOS=js GOARCH=wasm` (about 13 MB, about 3 MB compressed). It links only the allowed packages (`cmd/gqwasm/symbols`) and starts downloading in the background when the game opens.
+- On GitHub Pages a service worker (`web/pages/sw.js`) stores every file of the site, the Go runner included, in the browser's cache. Return visits start without downloading the runner again, and the whole game works offline. The page and `levels.json` are fetched fresh when online (cache only as a fallback), the rest comes from the cache. Each deploy has its own cache version (a hash of the files), so a new deploy replaces the old cache. The local Go server build doesn't use it.
 
 ### 8.5 Data kept in the browser
 
@@ -291,6 +292,7 @@ Browser (github.io) ──fetch /api/leaderboard, /api/score, /api/leave──�
 - `supabase/schema.sql` creates `players(id, name, stars, levels, created_at, updated_at)` with row level security on, no policies, no rights for `anon` and `authenticated`, and a `players_sane` check as a last line of defence. It drops the old browser functions (`get_board`, `get_leaderboard`, `submit_score`, `leave_leaderboard`). It is safe to run again on a live database.
 - CORS allows only `ALLOWED_ORIGINS` (the github.io site). Score and leave requests are limited to 30 a minute per address.
 - The hosted server runs with `GQ_RUN=off` from a distroless image with no Go toolchain, so it never runs players' code. Render redeploys it from `main` (`render.yaml`).
+- `.github/workflows/keep-awake.yml` pings `/api/health` every 10 minutes, so the free plan (sleeps after 15 idle minutes) stays awake. One always-on server fits in Render's 750 free hours a month. A failed ping is only a warning.
 - CI tests the schema on Postgres 16 and runs the Go leaderboard against a real PostgREST.
 
 ### 8.7 Security limits

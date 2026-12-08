@@ -142,6 +142,8 @@ so `go run .` and `go build` work without Node.
 | `web/src/api.js` | Loads levels and runs code, on the server or in the browser |
 | `web/src/wasmRunner.js` | Starts the browser runner worker, restarts it after a timeout or crash, reports download progress |
 | `web/pages/gq-worker.js` | Web Worker that loads the WebAssembly runner (static site only) |
+| `web/pages/sw.js` | Service worker for the static site: caches the game, levels and Go runner so return visits start at once and work offline. `build-pages.sh` fills in the file list and version |
+| `.github/workflows/keep-awake.yml` | Pings the Render server every 10 minutes so the free plan never sleeps |
 | `web/src/leaderboard.js` | Talks to the Go server's leaderboard API |
 | `web/src/progressCode.js` | Turns progress into a code to move it to another device, and back |
 | `web/src/editHistory.js` | Undo and redo history for the code editor |
