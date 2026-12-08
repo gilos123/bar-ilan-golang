@@ -23,6 +23,7 @@ type PublicLevel struct {
 	ExpectedOutput string `json:"expectedOutput"`
 }
 
+// ByID finds a level by its number. ok is false for an unknown number.
 func ByID(id int) (Level, bool) {
 	for _, l := range Levels {
 		if l.ID == id {
@@ -32,6 +33,7 @@ func ByID(id int) (Level, bool) {
 	return Level{}, false
 }
 
+// Public returns every level in the safe form that may be sent to the browser.
 func Public() []PublicLevel {
 	out := make([]PublicLevel, 0, len(Levels))
 	for _, l := range Levels {
@@ -51,6 +53,9 @@ func NormalizeOutput(s string) string {
 	return strings.TrimRight(strings.Join(lines, "\n"), "\n")
 }
 
+// CheckOutput reports whether a program's output solves level l. Small
+// differences that a beginner can't see (trailing spaces, a missing final
+// newline, Windows line endings) don't count.
 func CheckOutput(l Level, got string) bool {
 	return NormalizeOutput(got) == NormalizeOutput(l.Expected)
 }

@@ -13,3 +13,17 @@ func TestWithTip(t *testing.T) {
 		t.Errorf("unexpected tip: %q", got)
 	}
 }
+
+func TestHasMain(t *testing.T) {
+	cases := map[string]bool{
+		"package main\n\nfunc main() {}\n":                        true,
+		"package main\n\nfunc helper() {}\n":                      false,
+		"package main\n\ntype T struct{}\n\nfunc (T) main() {}\n": false,
+		"package main\n\nfunc main( {\n":                          true, // syntax error: the compiler explains it
+	}
+	for src, want := range cases {
+		if got := HasMain(src); got != want {
+			t.Errorf("HasMain(%q) = %v, want %v", src, got, want)
+		}
+	}
+}

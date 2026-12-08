@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08 (levels 23-33, the Starlight Coast, runtime tips; website polish: loading progress, sound, title screen, link preview). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
+_Last updated: 2026-12-08 (code review: both runners agree on a missing main, println and panics; leaderboard ties; levels 23-33, the Starlight Coast, runtime tips; website polish: loading progress, sound, title screen, link preview). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
 
 ## 1. Summary
 
@@ -36,7 +36,7 @@ concept and is cleared by writing a real Go program whose output matches the goa
 2. **World map:** the player sees the whole journey. The next open level pulses, finished levels show stars, later levels are locked. Gofi walks along the trail to the newest open level.
 3. **Level:** read the story and lesson, write code, press Run, read Gofi's reaction and the output, fix, and win.
 4. **Win:** confetti, 1 to 3 stars, carrots added, "Next level" or "Stay here".
-5. **Finish:** after the last level (33), a "Quest complete" screen sends the player back to the map to replay for 3 stars.
+5. **Finish:** after the last level (33), a "Quest complete" screen congratulates the player for reaching Starlight Port and sends them back to the map to replay for 3 stars.
 
 ## 5. Screens and components
 
@@ -84,7 +84,8 @@ concept and is cleared by writing a real Go program whose output matches the goa
 ### 5.5 Leaderboard (`Leaderboard.jsx`, `leaderboard.js`)
 - A pop-up from the map header. Shows the top 20 players: rank, nickname, stars, levels cleared. The player's own row is outlined.
 - Opt-in: the player types a nickname (1 to 20 letters, digits, spaces, `.`, `_`, `-`) and presses Join. The note says only the nickname, stars and levels are shared and asks for no real names.
-- After joining, the score is sent whenever stars or levels change. The server keeps the best numbers seen.
+- After joining, the score is sent when the game opens and whenever stars or levels change. The server keeps the best numbers seen.
+- Order: most stars, then most levels, then whoever reached that score first. Sending the same score again does not change a player's place.
 - The player can rename (Save) or remove themselves (Leave the board). Escape or a click outside closes it.
 - If the API can't be reached, Gofi says so kindly and the game carries on.
 - Shown only when `web/.env` has the Supabase URL and publishable key. Then both the GitHub Pages build and the local server build have it.
@@ -93,7 +94,7 @@ concept and is cleared by writing a real Go program whose output matches the goa
 
 - Levels unlock strictly in order: level n opens once level n-1 has at least one star.
 - Stars per clear: start at 3, minus 1 if the hint was shown, minus 1 after 3 or more failed runs, minimum 1. The best result per level is kept.
-- Carrots = the sum of best stars across levels (max 30).
+- Carrots = the sum of best stars across levels (max 99).
 - Output check: exact match after trimming trailing spaces on each line and trailing blank lines, with `\r\n` treated as `\n`.
 - Feedback on wrong output names the first differing line, and says when the only difference is capital letters, a missing line or an extra line.
 
@@ -157,12 +158,17 @@ There are two builds of the same React app. `VITE_RUNNER` picks the runner at bu
 | Output check | in the browser | on the server |
 | Time limit | worker terminated and restarted after 5 s | process killed after 5 s |
 | Runtime crash (deadlock, stack overflow) | the Go runtime exits; the worker reports its last stderr line and is restarted | reported as a runtime error |
-| Beginner tips | `sandbox.RuntimeTip` adds a tip for deadlocks, stack overflow, index out of range, nil maps (the worker mirrors the first two) | same |
+| Beginner tips | `sandbox.RuntimeTip` adds a tip for deadlocks, stack overflow, index out of range, nil maps, nil pointers (the worker mirrors the first two) | same |
 | Deploy | `.github/workflows/pages.yml` on push to `main` | `go run .` |
 
 The interpreter differs slightly from the compiler, so the browser runner also
 type-checks with `go/types` to report unused imports and variables like `go build`
 does. Tests run every level's solution and starter through both runners.
+
+Both runners also agree on these, and tests check each one in both:
+- A program with no `func main()` gets the same friendly compile error (`sandbox.MissingMain`).
+- The built-in `print` and `println` write to stderr, shown as a note under the output, so they never spoil the output check. (yaegi would print them to stdout, so the browser runner rewrites those calls to a small `gqdebug` package.)
+- Panics start with `panic: `, and a nil pointer reads `invalid memory address or nil pointer dereference`. Only the server can name the line, because yaegi reports panic positions unreliably.
 
 Local server flow:
 
@@ -185,7 +191,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - **Persistence:** `localStorage` key `gopherquest.v2` with `{stars, code, lastSeen}`, `gopherquest.muted` (`"1"` when sound is off), and `gopherquest.player` with `{id, name}` once the player joins the leaderboard.
 - **Leaderboard database:** Supabase Postgres, called from the browser over its REST API with the public publishable key (no server, no deploy). `supabase/schema.sql` makes table `players(id, name, stars, levels, created_at, updated_at)` with row level security on and no policies, so the public can only call `get_leaderboard()`, `submit_score(...)` and `leave_leaderboard(player)` (security definer functions that validate input). The URL and key live in `web/.env`.
 - **Concurrency:** at most 4 programs compile or run at once.
-- **Errors for beginners:** compile output is rewritten to `Line N: message`, with extra tips for unused imports and variables. Panics are cut to the message and the line in `main.go`.
+- **Errors for beginners:** compile output is rewritten to `Line N: message`, with extra tips for unused imports and variables. A missing `func main()` gets its own message. Panics are cut to the message and the line in `main.go`.
 
 ### Security limits
 - Import allowlist: `fmt`, `strings`, `strconv`, `math`, `sort`, `errors`, `unicode`, `unicode/utf8`. `cgo` is blocked. (`slices` and `maps` were removed because the interpreter only supports part of them.)

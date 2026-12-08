@@ -5,6 +5,7 @@ package sandbox
 import (
 	"errors"
 	"fmt"
+	"go/ast"
 	"go/parser"
 	"go/token"
 	"sort"
@@ -32,6 +33,9 @@ var AllowedImports = map[string]bool{
 
 // CheckSource parses the program and rejects anything outside the beginner sandbox.
 // Syntax errors are not reported here, so the compiler can explain them.
+//
+// It only reads the import list: without "os", "net", "syscall" or "unsafe"
+// a program has no way to reach files, the network or other processes.
 func CheckSource(src string) error {
 	if len(src) > MaxSourceBytes {
 		return fmt.Errorf("your program is too long (limit %d KB)", MaxSourceBytes>>10)
@@ -39,7 +43,7 @@ func CheckSource(src string) error {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, "main.go", src, parser.ImportsOnly)
 	if err != nil {
-		return nil
+		return nil // a syntax error: let the compiler explain it
 	}
 	if f.Name.Name != "main" {
 		return errors.New("the first line must be: package main")
@@ -64,4 +68,24 @@ func AllowedList() string {
 	}
 	sort.Strings(names)
 	return strings.Join(names, ", ")
+}
+
+// MissingMain is the message both runners give when a program has no main
+// function. The real compiler would say "function main is undeclared in the
+// main package", which is hard to read for a beginner.
+const MissingMain = "Your program has no func main(). Go starts every program by running main, so add one:\n\nfunc main() {\n\t// your code here\n}"
+
+// HasMain reports whether src declares a plain func main(). Programs that do
+// not parse count as having one, so the compiler can report the syntax error.
+func HasMain(src string) bool {
+	f, err := parser.ParseFile(token.NewFileSet(), "main.go", src, parser.SkipObjectResolution)
+	if err != nil {
+		return true
+	}
+	for _, d := range f.Decls {
+		if fn, ok := d.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Name.Name == "main" {
+			return true
+		}
+	}
+	return false
 }

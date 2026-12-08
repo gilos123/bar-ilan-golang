@@ -2,14 +2,18 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/scanner"
 	"go/token"
 	"go/types"
+	"io"
 	"path"
+	"reflect"
 	"regexp"
+	"sort"
 	"strings"
 
 	allowed "github.com/gilos123/bar-ilan-golang/cmd/gqwasm/symbols"
@@ -34,10 +38,16 @@ func run(src string) (res Result) {
 	if err := sandbox.CheckSource(src); err != nil {
 		return Result{Stage: "check", Error: err.Error()}
 	}
+	if !sandbox.HasMain(src) {
+		return Result{Stage: "compile", Error: sandbox.MissingMain}
+	}
 	stdout := &limitedBuffer{max: maxOutputBytes}
 	stderr := &limitedBuffer{max: maxOutputBytes}
 	i := interp.New(interp.Options{Stdout: stdout, Stderr: stderr, GoPath: "/nonexistent"})
 	if err := i.Use(symbols); err != nil {
+		return Result{Stage: "compile", Error: err.Error()}
+	}
+	if err := i.Use(debugPackage); err != nil {
 		return Result{Stage: "compile", Error: err.Error()}
 	}
 
@@ -53,7 +63,10 @@ func run(src string) (res Result) {
 		return Result{Stage: "compile", Error: msg}
 	}
 
-	prog, err := i.Compile(src)
+	// yaegi prints the built-in println to stdout, but real Go prints it to
+	// stderr. Send it to stderr here too, so it can't spoil the level's output.
+	debugOut = stderr
+	prog, err := i.Compile(redirectBuiltinPrint(src))
 	if err != nil {
 		return Result{Stage: "compile", Error: friendlyCompileError(err)}
 	}
@@ -64,7 +77,13 @@ func run(src string) (res Result) {
 	}
 	if err != nil {
 		res.Stage = "run"
-		res.Error = sandbox.WithTip(friendlyRuntimeError(err.Error()))
+		msg := friendlyRuntimeError(err.Error())
+		var p interp.Panic
+		if errors.As(err, &p) {
+			// Match the server, which prints "panic: ..." like real Go does.
+			msg = "panic: " + msg
+		}
+		res.Error = sandbox.WithTip(msg)
 	} else if stderr.Len() > 0 {
 		res.Error = strings.TrimSpace(stderr.String())
 	}
@@ -98,9 +117,19 @@ func friendlyCompileError(err error) string {
 	return msg
 }
 
+// friendlyRuntimeError keeps the first line of a runtime error and words it
+// the way the real Go runtime would, so both runners show the same message.
 func friendlyRuntimeError(msg string) string {
 	first := strings.SplitN(msg, "\n", 2)[0]
 	first = strings.TrimPrefix(first, "reflect: ")
+	switch {
+	case strings.Contains(first, "on zero Value"), strings.Contains(first, "nil pointer"):
+		// yaegi reaches through reflection, so a nil pointer shows up as a
+		// "zero Value" error instead of Go's usual message.
+		first = "runtime error: invalid memory address or nil pointer dereference"
+	case first == "slice index out of range":
+		first = "runtime error: index out of range"
+	}
 	if m := posRe.FindStringSubmatch(first); m != nil {
 		first = posRe.ReplaceAllString(first, "")
 		return first + "\n(happened on line " + m[1] + ")"
@@ -108,6 +137,8 @@ func friendlyRuntimeError(msg string) string {
 	return first
 }
 
+// limitedBuffer stops collecting after max bytes, so a program that prints in
+// an endless loop can't fill up the browser's memory.
 type limitedBuffer struct {
 	buf       bytes.Buffer
 	max       int
@@ -142,6 +173,8 @@ func (fakeImporter) Import(p string) (*types.Package, error) {
 	return pkg, nil
 }
 
+// unusedErrors type-checks src the way the Go compiler does and returns only
+// its "imported and not used" and "declared and not used" errors, made friendly.
 func unusedErrors(src string) string {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, "main.go", src, 0)
@@ -163,4 +196,75 @@ func unusedErrors(src string) string {
 		return ""
 	}
 	return friendlyCompileError(list)
+}
+
+// debugOut is where the built-in print and println write. run points it at the
+// program's stderr buffer before each run (the browser runs one program at a time).
+var debugOut io.Writer = io.Discard
+
+// debugPackage stands in for the built-in print and println, see redirectBuiltinPrint.
+var debugPackage = map[string]map[string]reflect.Value{
+	"gqdebug/gqdebug": {
+		"Print": reflect.ValueOf(func(args ...any) {
+			for _, a := range args {
+				fmt.Fprint(debugOut, a)
+			}
+		}),
+		"Println": reflect.ValueOf(func(args ...any) {
+			for i, a := range args {
+				if i > 0 {
+					fmt.Fprint(debugOut, " ")
+				}
+				fmt.Fprint(debugOut, a)
+			}
+			fmt.Fprintln(debugOut)
+		}),
+	},
+}
+
+// redirectBuiltinPrint rewrites calls to the built-in print and println into
+// calls to the gqdebug package, which writes to stderr like real Go does.
+// The extra import goes on the "package main" line, so line numbers in error
+// messages stay the same. Programs that don't use print or println are
+// returned unchanged.
+func redirectBuiltinPrint(src string) string {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "main.go", src, 0)
+	if err != nil {
+		return src
+	}
+	info := &types.Info{Uses: map[*ast.Ident]types.Object{}}
+	conf := types.Config{Importer: fakeImporter{}, Error: func(error) {}}
+	_, _ = conf.Check("main", fset, []*ast.File{f}, info)
+
+	// Find every use of the built-ins (a variable the player named println
+	// is not a built-in and is left alone).
+	var at []int
+	for id, obj := range info.Uses {
+		if b, ok := obj.(*types.Builtin); ok && (b.Name() == "print" || b.Name() == "println") {
+			at = append(at, fset.Position(id.Pos()).Offset)
+		}
+	}
+	if len(at) == 0 {
+		return src
+	}
+	sort.Ints(at)
+
+	var out strings.Builder
+	pkgEnd := fset.Position(f.Name.End()).Offset
+	last := 0
+	for _, off := range at {
+		out.WriteString(src[last:off])
+		name := "Print"
+		if strings.HasPrefix(src[off:], "println") {
+			name = "Println"
+		}
+		out.WriteString("__gqdebug." + name)
+		last = off + len(strings.ToLower(name))
+	}
+	out.WriteString(src[last:])
+	// Every print call comes after the package clause, so pkgEnd still
+	// points at the end of "package main" in the rewritten text.
+	body := out.String()
+	return body[:pkgEnd] + `; import __gqdebug "gqdebug"` + body[pkgEnd:]
 }

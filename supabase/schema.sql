@@ -60,13 +60,19 @@ begin
   end if;
 
   -- Keep the best numbers seen, so an old browser tab can't lower a score.
-  insert into public.players as p (id, name, stars, levels)
-  values (player, clean, stars, levels)
+  -- updated_at breaks ties (whoever got there first ranks higher), so it only
+  -- moves when the score really goes up. The game sends the score every time
+  -- it opens, and that alone must not push a player down the list.
+  insert into public.players as p (id, name, stars, levels, updated_at)
+  values (player, clean, stars, levels, clock_timestamp())
   on conflict (id) do update set
     name = excluded.name,
     stars = greatest(p.stars, excluded.stars),
     levels = greatest(p.levels, excluded.levels),
-    updated_at = now();
+    updated_at = case
+      when excluded.stars > p.stars or excluded.levels > p.levels then excluded.updated_at
+      else p.updated_at
+    end;
 
   select 1 + count(*) into my_rank
   from public.players o, public.players me

@@ -13,6 +13,8 @@ func RuntimeTip(msg string) string {
 		return "Tip: a function called itself too many times. A recursive function needs a base case that stops it."
 	case strings.Contains(msg, "index out of range"):
 		return "Tip: you asked for a position that the slice doesn't have. Positions go from 0 to len(s)-1."
+	case strings.Contains(msg, "nil pointer"):
+		return "Tip: a pointer is nil, so there is nothing to read or change. Make it point at a value first, for example p := &Wagon{}."
 	case strings.Contains(msg, "nil map"):
 		return "Tip: make the map first, for example m := map[string]int{}, before you add keys."
 	}

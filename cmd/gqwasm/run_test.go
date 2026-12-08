@@ -56,3 +56,35 @@ func TestSymbolsMatchSandbox(t *testing.T) {
 		}
 	}
 }
+
+// The built-in println writes to stderr in real Go, so it must not end up in
+// the output that is compared with the level's goal.
+func TestBuiltinPrintlnGoesToStderr(t *testing.T) {
+	res := run("package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprintln(\"debug\", 1)\n\tprint(\"x\")\n\tfmt.Println(\"hi\")\n}\n")
+	if res.Stage != "ok" || res.Output != "hi\n" || res.Error != "debug 1\nx" {
+		t.Fatalf("got %+v", res)
+	}
+	// A function the player named println is theirs and keeps working.
+	res = run("package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprintln := func(s string) { fmt.Println(s) }\n\tprintln(\"mine\")\n}\n")
+	if res.Stage != "ok" || res.Output != "mine\n" {
+		t.Fatalf("got %+v", res)
+	}
+}
+
+func TestRunMissingMain(t *testing.T) {
+	res := run("package main\n\nfunc helper() {}\n")
+	if res.Stage != "compile" || res.Error != sandbox.MissingMain {
+		t.Fatalf("got %+v", res)
+	}
+}
+
+func TestRunPanicMatchesServer(t *testing.T) {
+	res := run("package main\n\nfunc main() {\n\tpanic(\"boom\")\n}\n")
+	if res.Stage != "run" || !strings.HasPrefix(res.Error, "panic: boom") {
+		t.Fatalf("got %+v", res)
+	}
+	res = run("package main\n\nimport \"fmt\"\n\ntype W struct{ N int }\n\nfunc main() {\n\tvar w *W\n\tfmt.Println(w.N)\n}\n")
+	if res.Stage != "run" || !strings.Contains(res.Error, "nil pointer dereference") || !strings.Contains(res.Error, "Tip:") {
+		t.Fatalf("got %+v", res)
+	}
+}

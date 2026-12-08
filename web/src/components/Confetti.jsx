@@ -2,6 +2,8 @@ import { useMemo } from "react";
 
 const COLORS = ["#00add8", "#f6c445", "#e05a47", "#4caf6e", "#9b6bd6", "#f08a24"];
 
+// Falling paper bits for the "Level complete!" window. Pure CSS animation;
+// it is hidden from screen readers and stops when reduced motion is on.
 export default function Confetti({ pieces = 70 }) {
   const bits = useMemo(
     () =>

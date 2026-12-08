@@ -35,6 +35,9 @@ function highlight(code) {
   return out;
 }
 
+// A small code editor with no library: a transparent <textarea> where the
+// player types, laid exactly on top of a <pre> that shows the same text in
+// colour. Line numbers sit in a gutter on the left, and errorLine is marked red.
 export default function CodeEditor({ value, onChange, onRun, errorLine }) {
   const taRef = useRef(null);
   const preRef = useRef(null);
@@ -42,6 +45,7 @@ export default function CodeEditor({ value, onChange, onRun, errorLine }) {
   const lines = value.split("\n").length;
   const colored = useMemo(() => highlight(value), [value]);
 
+  // Keep the coloured copy and the line numbers lined up with the textarea.
   const syncScroll = () => {
     const ta = taRef.current;
     if (preRef.current) {
@@ -51,6 +55,7 @@ export default function CodeEditor({ value, onChange, onRun, errorLine }) {
     if (gutterRef.current) gutterRef.current.scrollTop = ta.scrollTop;
   };
 
+  // Replaces the selection with text and puts the cursor after it.
   const insert = (text) => {
     const ta = taRef.current;
     const { selectionStart: a, selectionEnd: b } = ta;

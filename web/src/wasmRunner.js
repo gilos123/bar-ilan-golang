@@ -27,6 +27,7 @@ export function onRunnerStatus(fn) {
   return () => listeners.delete(fn);
 }
 
+// Starts a new worker and begins loading the Go runner inside it.
 function spawn() {
   worker = new Worker(`${base}gq-worker.js`);
   worker.addEventListener("message", (e) => {
@@ -41,6 +42,8 @@ function spawn() {
   return worker;
 }
 
+// Sends one program to the worker and waits for its answer, at most timeoutMs.
+// code undefined only waits until the runner is ready.
 function call(code, timeoutMs) {
   const w = worker;
   const id = nextId++;
@@ -68,6 +71,8 @@ export function preloadRunner() {
   return warm;
 }
 
+// Runs a program and returns the same shape of result as the Go server.
+// A program that runs too long or crashes the Go runtime gets a fresh worker.
 export async function runInBrowser(code) {
   if (!worker) spawn();
   try {

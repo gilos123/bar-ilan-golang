@@ -3,6 +3,7 @@ import Gopher from "./Gopher.jsx";
 import { Castle, Cloud, House, Pine, Tree, Carrot } from "./Scenery.jsx";
 import { MAP_W, MAP_H, themeFor, trailPath } from "../themes.js";
 
+// Three stars, n of them filled in.
 function StarRow({ n, size = 14 }) {
   return (
     <span className="star-row" aria-label={`${n} of 3 stars`}>
@@ -13,10 +14,14 @@ function StarRow({ n, size = 14 }) {
   );
 }
 
+// The world map: one SVG with all the scenery, the trail and a button for each
+// level. Gofi walks to the newest open level, and the card below the map shows
+// the level under the mouse (or Gofi's level).
 export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPlay, onArrived }) {
   const ids = levels.map((l) => l.id);
   const path = trailPath(ids);
   const doneIds = ids.filter((id) => progress.stars[id]);
+  // The golden part of the trail runs from level 1 to the next open level.
   const donePath = trailPath(ids.slice(0, Math.min(doneIds.length + 1, ids.length)));
   const [hover, setHover] = useState(null);
 

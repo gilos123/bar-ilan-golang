@@ -9,9 +9,10 @@ import { RUNNER, runCode } from "../api.js";
 import { play } from "../sound.js";
 import { useRunnerStatus } from "../hooks.js";
 import { RunnerBadge, SoundToggle } from "./HudExtras.jsx";
-
-const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 import { RichText } from "../richText.jsx";
+
+// Used to show the right shortcut under the editor: ⌘+Enter on a Mac, Ctrl+Enter elsewhere.
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 // Point the player at the first line that differs from the goal.
 function diffHint(got, want) {
@@ -29,6 +30,8 @@ function diffHint(got, want) {
   return "Not quite. Compare your output with the goal.";
 }
 
+// Stars for a win: 3, minus one for using the hint, minus one after 3 or more
+// failed runs. A finished level always gets at least 1 star.
 export function starsFor({ usedHint, fails }) {
   let s = 3;
   if (usedHint) s -= 1;
@@ -36,6 +39,8 @@ export function starsFor({ usedHint, fails }) {
   return Math.max(1, s);
 }
 
+// One level: Gofi's scene, the lesson and task on the left, the code editor
+// and the output on the right. Winning opens the "Level complete!" window.
 export default function LevelScreen({ level, total, savedCode, bestStars, carrots, onCode, onWin, onBack, onNext, hasNext }) {
   const theme = themeFor(level.id);
   const [code, setCode] = useState(savedCode ?? level.starter);
@@ -49,6 +54,8 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
   const [win, setWin] = useState(null); // { stars, first }
   const [errorLine, setErrorLine] = useState(null);
   const [shake, setShake] = useState(false);
+  // The level on screen right now. A run that finishes after the player moved
+  // on to another level is ignored.
   const levelRef = useRef(level.id);
   const runner = useRunnerStatus();
   const goLoading = RUNNER === "wasm" && runner.state === "loading";
@@ -81,6 +88,7 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
     onCode(level.id, v);
   };
 
+  // Shows a failed run: Gofi looks sad and says `say`, the output box shows `text`.
   const fail = (say, kind, text) => {
     setMood("sad");
     setSpeech(say);
@@ -91,6 +99,8 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
     setTimeout(() => setShake(false), 500);
   };
 
+  // Sends the code to the runner (the Go server, or the browser on GitHub Pages)
+  // and reacts to the result: check or compile error, crash, wrong output, or a win.
   const run = async () => {
     if (running) return;
     const id = level.id;
@@ -246,7 +256,7 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
             <p>
               {hasNext
                 ? `You learned ${level.concept} and collected ${win.stars} 🥕.`
-                : "Gofi made it through the Gate of Errors! You now know the basics of Go."}
+                : `Gofi made it all the way to ${theme.place}! You finished every level and now know the basics of Go.`}
               {win.stars < 3 && " Replay it any time to earn all 3 stars."}
             </p>
             <div className="modal-actions">

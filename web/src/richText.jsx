@@ -2,6 +2,8 @@
 const CODE_RE =
   /(\bfunc\b[^.]*?\{[^}]*\}|\b[\w.]+\([^()]*(?:\([^()]*\))?[^()]*\)|\b\w+ := [^,.]+|\[\]\w+\{[^}]*\}|map\[[^\]]+\]\w+\{[^}]*\}|%[sd]|"[^"]*"|\b(?:package main|if|else|for|range|return|nil|true|false|%)\b|[!=<>]=|(?<= )[<>%](?= ))/g;
 
+// RichText shows lesson text with the Go bits (like fmt.Println("hi") or x := 3)
+// wrapped in <code>, so beginners can tell code from words.
 export function RichText({ text }) {
   const parts = [];
   let last = 0;
