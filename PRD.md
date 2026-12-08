@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
+_Last updated: 2026-12-08. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Added the security roadmap doc for after the game._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -96,7 +96,7 @@ any machine with `go run .`.
 - **Scene:** a themed backdrop per level (`Scenery.jsx`), Gofi, and a speech bubble that tells the story and then reacts to each run.
 - **Learn card:** the concept chip and lesson text. Go snippets in the text are shown in a code font (`richText.jsx`).
 - **Quest card:** the task and a hint button. Showing the hint costs one star.
-- **Editor (`CodeEditor.jsx`):** syntax highlighting, line numbers, auto-indent after `{`, Tab inserts a tab, `}` outdents, Ctrl+Enter (⌘+Enter on Mac) runs, Reset restores the starter code. The line of a compile error is marked in the gutter.
+- **Editor (`CodeEditor.jsx`):** syntax highlighting, line numbers, auto-indent after `{`, Tab inserts a tab, `}` outdents, Ctrl+Enter (⌘+Enter on Mac) runs, Reset restores the starter code. Undo and redo (`editHistory.js`): Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y (⌘ on Mac), and the browser's Edit menu. Typing or deleting in a row is one step, each auto-indent is its own step, and Reset can be undone. Up to 200 steps. The line of a compile error is marked in the gutter.
 - **Console:** "Your output" next to "Goal". The border colour shows pass, wrong output or error. If Run is pressed before the online Go runner has downloaded, it shows the download percentage.
 - **Win window:** happy Gofi, animated stars, confetti, "Next level" or "Stay here". Escape or a click outside closes it.
 

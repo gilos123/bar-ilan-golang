@@ -1,4 +1,5 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { caretAfter, newHistory, record, redo, undo } from "../editHistory.js";
 
 const KEYWORDS = new Set([
   "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "for", "func",
@@ -35,6 +36,14 @@ function highlight(code) {
   return out;
 }
 
+// Sorts a browser edit into "type", "delete" or "other" for the undo history.
+function inputKind(ev) {
+  const t = ev?.inputType || "";
+  if (t === "insertText" && ev.data && !ev.data.includes("\n")) return "type";
+  if (t.startsWith("deleteContent")) return "delete";
+  return "other";
+}
+
 // A small code editor with no library: a transparent <textarea> where the
 // player types, laid exactly on top of a <pre> that shows the same text in
 // colour. Line numbers sit in a gutter on the left, and errorLine is marked red.
@@ -44,6 +53,58 @@ export default function CodeEditor({ value, onChange, onRun, errorLine }) {
   const gutterRef = useRef(null);
   const lines = value.split("\n").length;
   const colored = useMemo(() => highlight(value), [value]);
+
+  // Undo and redo history (see editHistory.js). A ref, because changing it
+  // never needs a re-render: the new code arrives through `value`.
+  const hist = useRef(null);
+  if (hist.current === null) hist.current = newHistory(value);
+
+  // The code also changes from outside, for example the Reset button.
+  // Record that too, so Reset can be undone.
+  useEffect(() => {
+    if (value !== hist.current.current) hist.current = record(hist.current, value, "other");
+  }, [value]);
+
+  // Puts the cursor at `pos` once React has shown the new text.
+  const placeCaret = (pos) => {
+    const ta = taRef.current;
+    requestAnimationFrame(() => {
+      ta.selectionStart = ta.selectionEnd = pos;
+    });
+  };
+
+  // Every change the editor makes goes through here, so it lands in the history.
+  const emit = (next, kind, caret) => {
+    hist.current = record(hist.current, next, kind);
+    onChange(next);
+    if (caret !== undefined) placeCaret(caret);
+  };
+
+  // Ctrl+Z (undo) and Ctrl+Shift+Z or Ctrl+Y (redo).
+  const step = (dir) => {
+    const before = hist.current.current;
+    const h = dir === "undo" ? undo(hist.current) : redo(hist.current);
+    if (!h) return;
+    hist.current = h;
+    onChange(h.current);
+    placeCaret(caretAfter(before, h.current));
+  };
+
+  // Undo from the browser's Edit menu or right-click menu arrives as a
+  // "beforeinput" event instead of a key press. Send it to our history too.
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  useEffect(() => {
+    const ta = taRef.current;
+    const onBeforeInput = (e) => {
+      if (e.inputType === "historyUndo" || e.inputType === "historyRedo") {
+        e.preventDefault();
+        stepRef.current(e.inputType === "historyUndo" ? "undo" : "redo");
+      }
+    };
+    ta.addEventListener("beforeinput", onBeforeInput);
+    return () => ta.removeEventListener("beforeinput", onBeforeInput);
+  }, []);
 
   // Keep the coloured copy and the line numbers lined up with the textarea.
   const syncScroll = () => {
@@ -59,15 +120,16 @@ export default function CodeEditor({ value, onChange, onRun, errorLine }) {
   const insert = (text) => {
     const ta = taRef.current;
     const { selectionStart: a, selectionEnd: b } = ta;
-    const next = value.slice(0, a) + text + value.slice(b);
-    onChange(next);
-    requestAnimationFrame(() => {
-      ta.selectionStart = ta.selectionEnd = a + text.length;
-    });
+    emit(value.slice(0, a) + text + value.slice(b), "other", a + text.length);
   };
 
   const onKeyDown = (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    const mod = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
+    if (mod && !e.altKey && (key === "z" || key === "y")) {
+      e.preventDefault();
+      step(key === "z" && !e.shiftKey ? "undo" : "redo");
+    } else if (mod && e.key === "Enter") {
       e.preventDefault();
       onRun();
     } else if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -90,9 +152,7 @@ export default function CodeEditor({ value, onChange, onRun, errorLine }) {
       const before = value.slice(lineStart, a);
       if (/^\t+$/.test(before) && ta.selectionStart === ta.selectionEnd) {
         e.preventDefault();
-        const next = value.slice(0, a - 1) + "}" + value.slice(a);
-        onChange(next);
-        requestAnimationFrame(() => { ta.selectionStart = ta.selectionEnd = a; });
+        emit(value.slice(0, a - 1) + "}" + value.slice(a), "other", a);
       }
     }
   };
@@ -110,7 +170,7 @@ export default function CodeEditor({ value, onChange, onRun, errorLine }) {
           ref={taRef}
           className="code-input"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => emit(e.target.value, inputKind(e.nativeEvent))}
           onKeyDown={onKeyDown}
           onScroll={syncScroll}
           spellCheck={false}
