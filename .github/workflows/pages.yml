@@ -50,9 +50,10 @@ jobs:
         run: |
           url="$GQ_API_URL"
           if [ -z "$url" ] && [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            sub="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
-              | jq -r '.result.subdomain // empty')" || sub=""
+            resp="$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")" || resp=""
+            sub="$(echo "$resp" | jq -r '.result.subdomain // empty' 2>/dev/null)" || sub=""
+            [ -n "$sub" ] || echo "::warning::Could not read the workers.dev subdomain: $(echo "$resp" | jq -c '.errors' 2>/dev/null)"
             [ -n "$sub" ] && url="https://gopher-quest-api.$sub.workers.dev"
           fi
           echo "Leaderboard API: ${url:-none}"
