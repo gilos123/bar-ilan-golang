@@ -60,6 +60,12 @@ that code, then Gofi cheers, sulks or points at the broken line.
 - **Link preview:** sharing the URL shows a title, description and picture (`web/public/og-image.png`).
 - Works on phones and laptops, and respects "reduce motion".
 
+## What's next
+
+Finished all 33 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
+five-stage roadmap of Go exercises for security tools (port scanner, DNS and HTTP
+recon, hash cracking, packet reading), all practised in a legal home lab or CTF.
+
 ## Two ways to run it
 
 | | Online (GitHub Pages) | Local server (`go run .`) |
@@ -176,6 +182,7 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 | `static/` | Built front end (generated, committed, embedded) |
 | `PRD.md` | Product plan: goals, scope, every screen and part of the system |
 | `CLAUDE.md` | Standing instructions for AI coding agents working in this repo |
+| `docs/SECURITY-ROADMAP.md` | What's next after the game: Go exercises for security tools, lab-only |
 
 ## API
 

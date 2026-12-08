@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08 (code review: both runners agree on a missing main, println and panics; leaderboard ties; levels 23-33, the Starlight Coast, runtime tips; website polish: loading progress, sound, title screen, link preview). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
+_Last updated: 2026-12-08 (security roadmap doc for after the game; code review: both runners agree on a missing main, println and panics; leaderboard ties; levels 23-33, the Starlight Coast, runtime tips; website polish: loading progress, sound, title screen, link preview). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
 
 ## 1. Summary
 
@@ -214,3 +214,4 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - Teacher mode: export progress, class code.
 - Hardened server runner: run player programs in a container.
 - Accessibility pass with a screen reader on the editor.
+- After the game: `docs/SECURITY-ROADMAP.md` lists five stages of Go exercises for security tools, practised only in a legal lab or CTF. It is a reading list, not levels: network code cannot run in the browser sandbox.
