@@ -1,10 +1,13 @@
-// Talks to the optional leaderboard database on Supabase (see supabase/).
-// web/.env sets VITE_SUPABASE_URL and VITE_SUPABASE_KEY (the public
-// "publishable" key). Without them the leaderboard is hidden and the game
-// works exactly as before.
-const URL_ = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
-const KEY = import.meta.env.VITE_SUPABASE_KEY || "";
-export const LEADERBOARD_ON = Boolean(URL_ && KEY);
+// Talks to the leaderboard API of the Go server (main.go, internal/leaderboard).
+// The Go server keeps the scores in Supabase; the browser never talks to the
+// database itself.
+//
+// Local server (`go run .`): the API is on the same site, at /api/.
+// GitHub Pages: web/.env sets VITE_API_URL to the hosted Go server on Render.
+// Without it the leaderboard is hidden and the game works exactly as before.
+const SAME_SITE = import.meta.env.VITE_RUNNER !== "wasm";
+export const API_URL = SAME_SITE ? "" : (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+export const LEADERBOARD_ON = SAME_SITE || Boolean(API_URL);
 
 const PLAYER_KEY = "gopherquest.player";
 
@@ -29,32 +32,31 @@ export function newPlayerId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// Calls a database function through Supabase's REST API.
-async function rpc(fn, args = {}) {
-  const res = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {
+// Calls the Go server's API and returns its JSON answer.
+async function api(path, body) {
+  const res = await fetch(`${API_URL}/api/${path}`, body === undefined ? undefined : {
     method: "POST",
-    headers: { apikey: KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(args),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || `the leaderboard answered ${res.status}`);
+  if (!res.ok) throw new Error(data.error || `the leaderboard answered ${res.status}`);
   return data;
+}
+
+// The free server sleeps when nobody plays and takes up to a minute to wake.
+// The game pings it when it opens, so it is usually awake by the time the
+// player looks at the leaderboard.
+export function wakeServer() {
+  if (API_URL) fetch(`${API_URL}/api/health`).catch(() => {});
 }
 
 // The top 20 as [{ place, name, stars, levels, me }], plus the player's own row
 // when they are lower down. `me` marks the player's row.
-export async function fetchLeaderboard(player) {
-  try {
-    return await rpc("get_board", { player: player?.id ?? null });
-  } catch {
-    // The database may not have get_board yet (schema.sql not re-run).
-    // Fall back to the older function and match the row by nickname.
-    const rows = await rpc("get_leaderboard");
-    return rows.map((r, i) => ({ ...r, place: i + 1, me: !!player && r.name === player.name }));
-  }
-}
+export const fetchLeaderboard = (player) =>
+  api(`leaderboard${player ? `?player=${encodeURIComponent(player.id)}` : ""}`);
 
 export const sendScore = (player, stars, levels) =>
-  rpc("submit_score", { player: player.id, player_name: player.name, stars, levels });
+  api("score", { player: player.id, name: player.name, stars, levels });
 
-export const leaveLeaderboard = (player) => rpc("leave_leaderboard", { player: player.id });
+export const leaveLeaderboard = (player) => api("leave", { player: player.id });

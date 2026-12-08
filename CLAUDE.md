@@ -11,13 +11,13 @@ https://gilos123.github.io/bar-ilan-golang/.
 
 - A Go server (standard library only) serves an embedded React front end and compiles and runs player code with the real Go compiler.
 - The GitHub Pages build runs player code in the browser instead, with the yaegi interpreter compiled to WebAssembly (`cmd/gqwasm`).
-- An opt-in leaderboard lives in Supabase and is called from the browser.
+- An opt-in leaderboard is served by the same Go server, hosted on Render (`render.yaml`), which stores players in Supabase Postgres. The browser never talks to the database.
 - Levels 34-46 (the Signal Citadel) teach security tools from `docs/SECURITY-ROADMAP.md`. Their targets (lab server, database table, logs, files) are sample data inside each program, because neither runner allows network or file access. Keep it that way, and pair each attack level with a detector or a fix.
 
 ## Commands
 
 ```sh
-go run .                               # start the game on :8080
+go run .                               # start the game on :8080 (leaderboard in memory unless SUPABASE_URL and SUPABASE_SECRET_KEY are set)
 go vet ./... && go test ./...          # all Go checks (about 10 s, compiles every level)
 go test -short ./...                   # fast checks, skips tests that compile Go programs
 gofmt -l .                             # must print nothing
@@ -26,7 +26,7 @@ cd web && npm run dev                  # front-end dev server on :5173 (needs `g
 cd web && npm test                     # front-end tests (Vitest + jsdom, in web/src/test/)
 scripts/build-pages.sh                 # build the GitHub Pages site into dist-pages/
 go generate ./cmd/gqwasm/symbols       # regenerate interpreter symbols after changing the allowlist
-psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (needs anon/authenticated roles, see README)
+psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (needs anon/authenticated/service_role roles, see README)
 ```
 
 ## Rules
@@ -47,7 +47,7 @@ psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (ne
 
 7. **Go back end: standard library only.** yaegi is allowed only in `cmd/gqwasm`.
 8. **Front end: React and plain CSS.** No UI or CSS framework, no router, no state library, unless the person asks for one.
-9. **Leaderboard: plain `fetch`** to Supabase, no Supabase client library.
+9. **Leaderboard: Go only.** The rules live in `internal/leaderboard`; the browser calls the Go server with plain `fetch`, and the server calls Supabase's REST API with `net/http`. No Supabase client library, and no logic in SQL functions.
 
 ### Players
 
@@ -58,9 +58,9 @@ psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (ne
 ### Leaderboard database
 
 13. `supabase/schema.sql` must stay safe to run again on a live database (`create or replace`, `if not exists`).
-14. Keep the `players` table closed (row level security on, no policies) and expose only the functions.
+14. Keep the `players` table closed: row level security on, no policies, no rights for `anon` or `authenticated`. Only the Go server reaches it, with the secret key.
 15. Joining stays opt-in, and the game sends only nickname, stars and levels.
-16. `web/.env` holds only the public URL and publishable key. Never a secret or `service_role` key.
+16. `web/.env` holds only the Go server's public address (`VITE_API_URL`). The Supabase secret key lives only in Render's environment (`SUPABASE_SECRET_KEY`), never in git or chat.
 
 ## Before you finish
 

@@ -1,0 +1,31 @@
+# Render Blueprint for the Gopher Quest API (the Go server).
+# Render reads this file when you create a Blueprint from the repo.
+# The game itself stays on GitHub Pages; this service only runs the leaderboard API.
+services:
+  - type: web
+    name: gopher-quest-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - "**/*.go"
+        - go.mod
+        - go.sum
+        - static/**
+        - Dockerfile
+        - render.yaml
+    envVars:
+      - key: GQ_RUN
+        value: "off"
+      - key: ALLOWED_ORIGINS
+        value: https://gilos123.github.io
+      - key: SUPABASE_URL
+        value: https://gvqqvyquezxckwjagrqy.supabase.co
+      # The Supabase secret key. Render asks for it when the Blueprint is
+      # created; it is never stored in git.
+      - key: SUPABASE_SECRET_KEY
+        sync: false

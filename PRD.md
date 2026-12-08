@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
+_Last updated: 2026-12-08. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -117,11 +117,11 @@ Gofi is original SVG art made for this project.
 
 - A pop-up from the map header showing the top 20 players: place, nickname, stars, levels cleared. The player's own row is outlined and says "(you)". It is matched by player id, so someone else with the same nickname is not marked. A player below the top 20 sees "⋯" and then their own row and place.
 - Opt-in: the player types a nickname (1 to 20 letters, digits, spaces, `.`, `_`, `-`) and presses Join. A note says only the nickname, stars and levels are shared, and asks for no real names.
-- After joining, the score is sent when the game opens and whenever stars or levels change. The database keeps the best numbers seen.
+- After joining, the score is sent when the game opens and whenever stars or levels change. The Go server keeps the best numbers seen.
 - Order: most stars, then most levels, then whoever reached that score first. Sending the same score again does not change a player's place.
 - The player can rename (Save) or remove themselves (Leave the board). Escape or a click outside closes it.
-- If the database can't be reached, Gofi says so kindly and the game carries on.
-- Shown only when `web/.env` has the Supabase URL and publishable key. Then both the online and the local server builds have it.
+- If the server can't be reached, Gofi says so kindly and the game carries on. After 3 seconds of loading, Gofi says the server is waking up (the free host sleeps when idle), and the game pings the server when it opens so it is usually awake already.
+- Online it is shown only when `web/.env` sets `VITE_API_URL` (the hosted Go server). The local server always has it.
 
 ### 5.6 Sound and loading (`sound.js`, `HudExtras.jsx`, `wasmRunner.js`)
 
@@ -267,12 +267,21 @@ RunResult {stage, output, error, timedOut} + passed + expected
 | `gopherquest.muted` | `"1"` when sound is off |
 | `gopherquest.player` | `{id, name}`, only after the player joins the leaderboard |
 
-### 8.6 Leaderboard database
+### 8.6 Leaderboard: Go server and database
 
-- Supabase Postgres, called from the browser with plain `fetch` and the public publishable key. No server, no deploy, no Supabase client library.
-- `supabase/schema.sql` creates `players(id, name, stars, levels, created_at, updated_at)` with row level security on and no policies, so the public can only call security definer functions that check their input: `get_board(player)`, `get_leaderboard()` (kept for older open tabs), `submit_score(player, player_name, stars, levels)` and `leave_leaderboard(player)`. If `get_board` is missing (schema not re-run yet), the game falls back to `get_leaderboard()` and marks the row by nickname.
-- The script is safe to run again on a live database (`create or replace`, `if not exists`).
-- The URL and key live in `web/.env`. Never a secret or `service_role` key.
+```
+Browser (github.io) ──fetch /api/leaderboard, /api/score, /api/leave──▶ Go server on Render (free plan)
+                                                                          │  internal/leaderboard: rules
+                                                                          ▼  REST with the secret key
+                                                                        Supabase Postgres: players table
+```
+
+- The backend is Go only: `api.go` and `internal/leaderboard` hold every rule (input checks, best numbers kept, ranking, the asking player's own row). The database only stores rows. Supabase can't run Go itself (its Edge Functions run TypeScript), so the Go server runs on Render and uses Supabase as its database.
+- `internal/leaderboard.SupabaseStore` talks to Supabase's REST API (PostgREST) with plain `net/http` and the project's secret key, read from `SUPABASE_SECRET_KEY` on Render. The key is never in git, the browser or chat.
+- `supabase/schema.sql` creates `players(id, name, stars, levels, created_at, updated_at)` with row level security on, no policies, no rights for `anon` and `authenticated`, and a `players_sane` check as a last line of defence. It drops the old browser functions (`get_board`, `get_leaderboard`, `submit_score`, `leave_leaderboard`). It is safe to run again on a live database.
+- CORS allows only `ALLOWED_ORIGINS` (the github.io site). Score and leave requests are limited to 30 a minute per address.
+- The hosted server runs with `GQ_RUN=off` from a distroless image with no Go toolchain, so it never runs players' code. Render redeploys it from `main` (`render.yaml`).
+- CI tests the schema on Postgres 16 and runs the Go leaderboard against a real PostgREST.
 
 ### 8.7 Security limits
 
@@ -286,7 +295,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - `gofmt -l .` prints nothing, and `go vet ./...` and `go test ./...` pass (level structure, every solution passes and every starter fails in both runners, unsafe imports rejected, compile, panic and timeout handling, API, embedded files).
 - `npm test` in `web/` passes (CI step "Front-end tests"), and `npm run build` succeeds with the result committed to `static/`.
 - `scripts/build-pages.sh` succeeds and the GitHub Actions workflow is green.
-- `supabase/test.sql` passes on Postgres 16 (CI job `database`).
+- `supabase/test.sql` passes on Postgres 16, and the Go leaderboard passes against PostgREST (CI job `database`).
 - No console errors in a playthrough. The layout works from 390 px wide.
 - Keyboard: every button and open map node can be reached. Motion is reduced with `prefers-reduced-motion`.
 - Pop-ups (`Modal.jsx`: win window, leaderboard, move progress): Tab and Shift+Tab stay inside the pop-up, Escape or a click outside closes it, and the focus goes back to where it was before it opened.

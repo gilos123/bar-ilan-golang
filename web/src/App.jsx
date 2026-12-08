@@ -6,7 +6,7 @@ import Leaderboard from "./components/Leaderboard.jsx";
 import ProgressTransfer from "./components/ProgressTransfer.jsx";
 import { RunnerBadge, SoundToggle } from "./components/HudExtras.jsx";
 import { fetchLevels, RUNNER } from "./api.js";
-import { LEADERBOARD_ON, loadPlayer, savePlayer, sendScore } from "./leaderboard.js";
+import { LEADERBOARD_ON, loadPlayer, savePlayer, sendScore, wakeServer } from "./leaderboard.js";
 
 // The player's progress lives in the browser's localStorage under this key:
 // { stars: { levelId: 1-3 }, code: { levelId: "their code" }, lastSeen: levelId }.
@@ -47,6 +47,9 @@ export default function App() {
   const levelsDone = Object.keys(progress.stars).length;
 
   useEffect(() => { savePlayer(player); }, [player]);
+
+  // Wake the hosted leaderboard server early (it sleeps when nobody plays).
+  useEffect(() => { if (LEADERBOARD_ON) wakeServer(); }, []);
 
   // Keep the leaderboard up to date once the player has joined it.
   useEffect(() => {
