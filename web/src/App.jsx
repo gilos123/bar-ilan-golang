@@ -3,6 +3,7 @@ import WorldMap from "./components/WorldMap.jsx";
 import LevelScreen from "./components/LevelScreen.jsx";
 import Gopher from "./components/Gopher.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
+import { RunnerBadge, SoundToggle } from "./components/HudExtras.jsx";
 import { fetchLevels, RUNNER } from "./api.js";
 import { LEADERBOARD_ON, loadPlayer, savePlayer, sendScore } from "./leaderboard.js";
 
@@ -90,13 +91,42 @@ export default function App() {
   if (screen.name === "title") {
     return (
       <div className="title-screen">
-        <div className="title-card">
-          <Gopher size={150} mood="happy" className="bounce" />
+        <div className="title-corner"><SoundToggle /></div>
+        <main className="title-card">
+          <Gopher size={150} mood="happy" className="bounce title-gopher" />
           <h1>Gopher <span>Quest</span></h1>
-          <p>Help Gofi the gopher cross the land by writing real Go code. Ten levels, from your very first line to handling errors like a pro.</p>
+          <p className="title-lead">
+            Help Gofi the gopher cross the land by writing real Go code. {levels.length} short levels,
+            from your very first line to handling errors like a pro.
+          </p>
+          <ol className="title-steps" aria-label="How it works">
+            <li><span aria-hidden="true">📖</span> Read a tiny lesson</li>
+            <li><span aria-hidden="true">⌨️</span> Write a few lines of Go</li>
+            <li><span aria-hidden="true">⭐</span> Press Run and earn stars</li>
+          </ol>
           <button className="btn btn-play big" autoFocus onClick={() => setScreen({ name: "map" })}>
             {done ? `Continue (${done}/${levels.length})` : "Start the quest"}
           </button>
+          {done > 0 && (
+            <p className="title-progress">
+              You have {carrots} 🥕 and {done} of {levels.length} levels done.
+            </p>
+          )}
+          <details className="title-learn">
+            <summary>What will I learn?</summary>
+            <ul>
+              {levels.map((l) => (
+                <li key={l.id}>
+                  <span className="chip">{l.concept}</span> {l.title}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <p className="title-note">
+            {RUNNER === "wasm"
+              ? "Free, no sign-up, nothing to install. Your code runs right here in your browser."
+              : "Free, no sign-up. Your code runs on this computer."}
+          </p>
           {done > 0 && (
             <button
               className="link-btn"
@@ -109,7 +139,7 @@ export default function App() {
               Start over
             </button>
           )}
-        </div>
+        </main>
       </div>
     );
   }
@@ -138,7 +168,7 @@ export default function App() {
   }
 
   return (
-    <div className="map-page">
+    <main className="map-page">
       <header className="map-header">
         <button className="brand" onClick={() => setScreen({ name: "title" })}>
           <img src={`${import.meta.env.BASE_URL}gopher.svg`} alt="" /> Gopher <span>Quest</span>
@@ -148,12 +178,14 @@ export default function App() {
             <div className="progress-fill" style={{ width: `${(done / levels.length) * 100}%` }} />
           </div>
           <span>{done}/{levels.length} levels</span>
-          <span className="hud-pill carrots">🥕 <b>{carrots}</b></span>
+          <RunnerBadge />
+          <span className="hud-pill carrots" aria-label={`${carrots} carrots`}>🥕 <b>{carrots}</b></span>
           {LEADERBOARD_ON && (
             <button className="hud-pill board-btn" onClick={() => setShowBoard(true)} aria-haspopup="dialog" aria-label="Leaderboard">
               🏆 <span>Leaderboard</span>
             </button>
           )}
+          <SoundToggle />
         </div>
       </header>
       {showBoard && (
@@ -173,6 +205,6 @@ export default function App() {
         onPlay={play}
         onArrived={arrived}
       />
-    </div>
+    </main>
   );
 }

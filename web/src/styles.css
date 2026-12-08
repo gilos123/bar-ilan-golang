@@ -138,6 +138,38 @@ code {
 .title-card h1 span, .brand span { color: var(--go); }
 .title-card p { color: var(--muted); font-size: 1.05rem; margin: 0 0 1.5rem; }
 
+.title-screen { position: relative; }
+.title-corner { position: absolute; top: 1rem; right: 1rem; }
+.title-card .title-gopher { margin: 0 auto; }
+.title-card p.title-lead { margin-bottom: 1.1rem; }
+.title-steps {
+  list-style: none; padding: 0; margin: 0 0 1.4rem;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem;
+  counter-reset: step;
+}
+.title-steps li {
+  background: #eef8fc; border: 2px solid #d3eef8; border-radius: 16px;
+  padding: .6rem .5rem; font-weight: 700; font-size: .88rem; line-height: 1.3;
+  display: flex; flex-direction: column; align-items: center; gap: .2rem;
+}
+.title-steps li span { font-size: 1.4rem; }
+.title-card p.title-progress { margin: .8rem 0 0; font-weight: 700; color: var(--ink); font-size: .95rem; }
+.title-learn { margin: 1rem auto 0; text-align: left; max-width: 380px; }
+.title-learn summary { cursor: pointer; font-weight: 800; color: var(--go-dark); text-align: center; padding: .3rem; border-radius: 8px; }
+.title-learn summary:focus-visible { outline: 3px solid var(--sun); }
+.title-learn ul { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .3rem; font-size: .92rem; }
+.title-learn li { display: flex; gap: .5rem; align-items: center; }
+.title-card p.title-note { font-size: .85rem; margin: 1rem 0 0; }
+
+/* sound toggle and Go loading badge */
+.icon-btn { border: 0; cursor: pointer; font: inherit; padding: .3rem .65rem; color: var(--ink); }
+.icon-btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.runner-badge { gap: .5rem; font-size: .82rem; color: var(--muted); }
+.runner-badge b { color: var(--ink); min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.runner-track { width: 70px; height: 8px; border-radius: 99px; background: #e3edf2; overflow: hidden; }
+.runner-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--go), var(--grass)); transition: width .2s linear; }
+.runner-badge.error { color: var(--berry); }
+
 /* ---------- map page ---------- */
 .map-page { min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(#e8f5fb, #d7efe0); }
 .map-header {
@@ -466,7 +498,7 @@ code {
 
 /* ---------- responsive ---------- */
 @media (max-width: 1050px) {
-  .map-screen { grid-template-columns: 1fr; }
+  .map-screen { grid-template-columns: 1fr; align-content: start; }
   .map-card { position: static; }
   .level-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -484,6 +516,10 @@ code {
   .code-editor { height: 320px; font-size: 13.5px; }
   .title-card { padding: 1.5rem; }
   .title-card h1 { font-size: 2.4rem; }
+  .title-screen { padding: 4rem 1rem 2rem; }
+  .title-steps li { font-size: .8rem; }
+  .runner-label { display: none; }
+  .map-stats { flex-wrap: wrap; gap: .5rem; }
   .map-frame { border-width: 3px; border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -44,6 +44,9 @@ that code, then Gofi cheers, sulks or points at the broken line.
 - **Rewards:** up to 3 stars per level (a hint costs one, three or more failed runs cost one), carrots as the running total, confetti and a win screen.
 - **Progress** is saved in the browser (`localStorage`). No account needed.
 - **Leaderboard (online version):** an opt-in top 20 by stars, stored in a Supabase (Postgres) database. Players pick a nickname to join and can leave at any time; only the nickname, stars and levels cleared are sent.
+- **Sound effects** made in code (Web Audio, no audio files) with a 🔊/🔇 toggle that is remembered.
+- **First-visit loading bar:** the online version shows how far the Go runner download has got, so the first Run never looks frozen.
+- **Link preview:** sharing the URL shows a title, description and picture (`web/public/og-image.png`).
 - Works on phones and laptops, and respects "reduce motion".
 
 ## Two ways to run it
@@ -153,7 +156,9 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 | `web/pages/gq-worker.js` | Web Worker that loads the WebAssembly runner (static site only) |
 | `*_test.go` | Go tests, including compiling every reference solution |
 | `web/` | React 19 + Vite source for the front end |
-| `web/src/components/` | `WorldMap`, `LevelScreen`, `CodeEditor`, `Gopher`, `Scenery`, `Confetti`, `Leaderboard` |
+| `web/src/components/` | `WorldMap`, `LevelScreen`, `CodeEditor`, `Gopher`, `Scenery`, `Confetti`, `Leaderboard`, `HudExtras` (sound toggle, Go loading badge) |
+| `web/src/sound.js` | Sound effects (Web Audio) and the saved mute setting |
+| `web/src/wasmRunner.js` | Starts the browser runner worker and reports its download progress |
 | `web/src/leaderboard.js` | Calls the leaderboard database (only when `web/.env` has the Supabase URL and key) |
 | `web/.env` | Public Supabase URL and publishable key for the leaderboard |
 | `web/src/themes.js` | Map position and scene look for each level |
