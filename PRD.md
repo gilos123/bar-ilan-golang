@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
+_Last updated: 2026-12-08. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. The Pages site caches itself with a service worker (fast return visits, offline play), and a scheduled GitHub Action keeps the Render server awake. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -96,9 +96,9 @@ any machine with `go run .`.
 
 - **HUD:** back to map, place and level number, title, stars still available, Go loading badge, carrots, sound toggle.
 - **Scene:** a themed backdrop per level (`Scenery.jsx`), Gofi, and a speech bubble that tells the story and then reacts to each run.
-- **Learn card:** the concept chip and lesson text. Go snippets in the text are shown in a code font (`richText.jsx`).
-- **Quest card:** the task and a hint button. Showing the hint costs one star.
-- **Editor (`CodeEditor.jsx`):** syntax highlighting, line numbers, auto-indent after `{`, Tab inserts a tab, `}` outdents, Ctrl+Enter (⌘+Enter on Mac) runs, Reset restores the starter code. Undo and redo (`editHistory.js`): Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y (⌘ on Mac), and the browser's Edit menu. Typing or deleting in a row is one step, each auto-indent is its own step, and Reset can be undone. Up to 200 steps. The line of a compile error is marked in the gutter.
+- **Learn card:** the concept chip and the lesson, shown by `markdown.jsx`: one idea per row, bullet lists, `inline code`, and an example in a coloured code block. Text rows are kept under about 68 characters wide, the range that reads best.
+- **Quest card:** the task as numbered steps (yellow step circles) and a hint button. Showing the hint costs one star. The hint is shown the same way, usually as a code block.
+- **Editor (`CodeEditor.jsx`):** grows with the code, at least 18 rows tall, so the whole program shows without scrolling inside the box. A− and A+ change the code text size (12 to 22 px), remembered in the browser. Syntax highlighting (`highlight.jsx`, shared with lesson examples), line numbers, auto-indent after `{`, Tab inserts a tab, `}` outdents, Ctrl+Enter (⌘+Enter on Mac) runs, Reset restores the starter code. Undo and redo (`editHistory.js`): Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y (⌘ on Mac), and the browser's Edit menu. Typing or deleting in a row is one step, each auto-indent is its own step, and Reset can be undone. Up to 200 steps. The line of a compile error is marked in the gutter.
 - **Console:** "Your output" next to "Goal". The border colour shows pass, wrong output or error. If Run is pressed before the online Go runner has downloaded, it shows the download percentage.
 - **Win window:** happy Gofi, animated stars, confetti, "Next level" or "Stay here". Escape or a click outside closes it.
 
@@ -189,9 +189,14 @@ Gofi is original SVG art made for this project.
 
 Levels 34-46 (Signal Citadel) turn exercises from `docs/SECURITY-ROADMAP.md` into levels. The browser runner has no network or files, so every target is sample data inside the program: a map stands in for a lab server, a slice of structs for a database table, and string slices for logs. Each attack level is paired with a detector or fix (38 after 36, 40 and 42 after the XSS and SQL injection tricks, 46 for brute force).
 
-Every level has a story, lesson, task, starter code, hint, expected output and
-a reference solution. The solution and expected output never leave the server
-code (`json:"-"`); the browser only gets `expectedOutput` to show as the goal.
+Every level is one Markdown file in `internal/game/levels/`, named `NN-title.md`
+(for example `07-the-berry-basket.md`). A header between `---` lines holds
+`id`, `title` and `concept`, then come the sections `# Story`, `# Lesson`,
+`# Task`, `# Hint`, `# Starter`, `# Solution` and `# Expected`. The last three
+hold one fenced code block each. `internal/game/load.go` reads the files when
+the program starts (`go:embed`), so a broken file fails the tests at once.
+The solution and expected output never leave the server (`json:"-"`); the
+browser only gets `expectedOutput` to show as the goal.
 
 **Rules for new levels**
 
@@ -204,6 +209,11 @@ code (`json:"-"`); the browser only gets `expectedOutput` to show as the goal.
 - Starters must not deadlock or recurse forever on purpose. Both runners cope (8.2), but the player should start from a program that finishes.
 - Add a map position and theme in `web/src/themes.js` (`dark: true` gives the scene a night sky), and new props in `Scenery.jsx` if the scene needs them.
 - Lessons, hints and Gofi's lines are short, kind, plain English. Explain any jargon in one line.
+- **Readable layout** (checked by `go test`):
+  - Lesson: one idea per line or bullet, no line over 160 characters, and at least one example in a ``` code block.
+  - Task: numbered steps (`1.`, `2.`, …), each one a thing to write in code. Extra notes go on their own lines.
+  - Starter: a `// Step N` comment where each step goes, one for every task step.
+  - Hint: the answer as a multi-line code block, not squeezed onto one line.
 
 ## 8. System design
 
@@ -258,6 +268,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 - React 19, Vite 8, plain CSS. No UI library, no router (screens are state in `App.jsx`), no state library.
 - Built into `static/` and embedded with `//go:embed` for the server, and into `dist-pages/` for GitHub Pages.
 - The browser runner (`cmd/gqwasm`) is built with `GOOS=js GOARCH=wasm` (about 13 MB, about 3 MB compressed). It links only the allowed packages (`cmd/gqwasm/symbols`) and starts downloading in the background when the game opens.
+- On GitHub Pages a service worker (`web/pages/sw.js`) stores every file of the site, the Go runner included, in the browser's cache. Return visits start without downloading the runner again, and the whole game works offline. The page and `levels.json` are fetched fresh when online (cache only as a fallback), the rest comes from the cache. Each deploy has its own cache version (a hash of the files), so a new deploy replaces the old cache. The local Go server build doesn't use it.
 
 ### 8.5 Data kept in the browser
 
@@ -281,6 +292,7 @@ Browser (github.io) ──fetch /api/leaderboard, /api/score, /api/leave──�
 - `supabase/schema.sql` creates `players(id, name, stars, levels, created_at, updated_at)` with row level security on, no policies, no rights for `anon` and `authenticated`, and a `players_sane` check as a last line of defence. It drops the old browser functions (`get_board`, `get_leaderboard`, `submit_score`, `leave_leaderboard`). It is safe to run again on a live database.
 - CORS allows only `ALLOWED_ORIGINS` (the github.io site). Score and leave requests are limited to 30 a minute per address.
 - The hosted server runs with `GQ_RUN=off` from a distroless image with no Go toolchain, so it never runs players' code. Render redeploys it from `main` (`render.yaml`).
+- `.github/workflows/keep-awake.yml` pings `/api/health` every 10 minutes, so the free plan (sleeps after 15 idle minutes) stays awake. One always-on server fits in Render's 750 free hours a month. A failed ping is only a warning.
 - CI tests the schema on Postgres 16 and runs the Go leaderboard against a real PostgREST.
 
 ### 8.7 Security limits

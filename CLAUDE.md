@@ -38,7 +38,7 @@ psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (ne
 
 ### Levels and runners
 
-3. **Levels** live in `internal/game/levels_data.go`. Every level needs a story, lesson, task, starter, hint, expected output and reference solution. The starter must not pass and the solution must pass (`go test` checks both). Add the map position and scene in `web/src/themes.js`. Follow the level rules in PRD section 7.
+3. **Levels** live in `internal/game/levels/`, one Markdown file per level (`NN-title.md`). Every level needs a story, lesson, task, starter, hint, expected output and reference solution. Keep them readable: lessons in short rows with a code example, tasks as numbered steps with matching `// Step N` comments in the starter (`go test` checks this). The starter must not pass and the solution must pass (`go test` checks both). Add the map position and scene in `web/src/themes.js`. Follow the level rules in PRD section 7.
 4. **Never send solutions to the browser.** `Solution` and `Expected` have `json:"-"`. The client only gets `expectedOutput` through `PublicLevel`.
 5. **Two runners, one behaviour.** The server (`runner.go`, real compiler) and the browser (`cmd/gqwasm`, yaegi) must accept and reject the same programs and print the same output. Every level is tested through both. See PRD section 8.2 for the known differences and how they are smoothed over.
 6. **Do not widen the sandbox casually.** Adding a package to `AllowedImports` in `internal/sandbox` needs a reason in the PR and must not allow file system, network, process or `unsafe` access. It must also work in yaegi: update the `go:generate` line in `cmd/gqwasm/symbols/symbols.go`, regenerate, and keep `go test ./...` green.
