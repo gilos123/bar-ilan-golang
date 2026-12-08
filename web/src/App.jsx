@@ -97,7 +97,7 @@ export default function App() {
           <h1>Gopher <span>Quest</span></h1>
           <p className="title-lead">
             Help Gofi the gopher cross the land by writing real Go code. {levels.length} short levels,
-            from your very first line to handling errors like a pro.
+            from your very first line to goroutines and channels.
           </p>
           <ol className="title-steps" aria-label="How it works">
             <li><span aria-hidden="true">📖</span> Read a tiny lesson</li>

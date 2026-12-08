@@ -5,8 +5,8 @@ A visual browser game that teaches Go to complete beginners.
 **Play online: https://gilos123.github.io/bar-ilan-golang/**
 
 Gofi the gopher travels across a world map, from a burrow through the green
-valley to the castle, then south through the Autumn Lands up to Gopher Peak.
-Each of the 22 stops is a level that teaches one idea, and the player clears it by
+valley to the castle, south through the Autumn Lands up to Gopher Peak, and on
+along the Starlight Coast and its islands. Each of the 33 stops is a level that teaches one idea, and the player clears it by
 writing real Go code that prints the right output. The server compiles and runs
 that code, then Gofi cheers, sulks or points at the broken line.
 
@@ -34,6 +34,17 @@ that code, then Gofi cheers, sulks or points at the broken line.
 | 20 | Echo Cave | Recursion |
 | 21 | Race Track | `sort.Slice` |
 | 22 | Gopher Peak | Variadic functions |
+| 23 | Harbor Gate | `defer` |
+| 24 | Fish Market | `fmt.Printf` |
+| 25 | Shell Beach | Runes |
+| 26 | Tide Pools | 2D slices |
+| 27 | Lighthouse | `const` and `iota` |
+| 28 | Bottle Bay | Type switch |
+| 29 | Shipyard | Struct embedding |
+| 30 | Coral Reef | Wrapping errors (`%w`, `errors.Is`) |
+| 31 | Treasure Island | Generics |
+| 32 | Fishing Fleet | Goroutines and channels |
+| 33 | Starlight Port | Ranging over a channel |
 
 ## Features
 
@@ -146,7 +157,7 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 | --- | --- |
 | `main.go` | HTTP server: `GET /api/levels`, `POST /api/run`, and the embedded `static/` files |
 | `runner.go` | Checks imports, then builds and runs a player's program with time and output limits |
-| `internal/game/` | `Level` type, the 22 levels (`levels_data.go`), output comparison, public view without solutions |
+| `internal/game/` | `Level` type, the 33 levels (`levels_data.go`), output comparison, public view without solutions |
 | `internal/sandbox/` | Import allowlist and source checks, shared by the server and the browser runner |
 | `cmd/gqwasm/` | Browser runner: yaegi interpreter compiled to WebAssembly (`symbols/` holds only the allowed packages) |
 | `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
@@ -176,7 +187,9 @@ in `web/`, run `npm run build` and commit the updated `static/` folder.
 ## Safety
 
 Online, player code runs inside the player's own browser tab, in a Web Worker
-that is stopped after 5 seconds, so it cannot touch the host at all.
+that is stopped after 5 seconds, so it cannot touch the host at all. If a program
+stops the Go runtime itself (a channel deadlock or endless recursion), the worker
+is restarted and the player gets the same message and tip as on the server.
 
 On the local server, player code runs as a normal process on the host. To
 keep that reasonable, only `fmt`, `strings`, `strconv`, `math`, `sort`,

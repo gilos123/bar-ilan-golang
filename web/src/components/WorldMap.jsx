@@ -58,6 +58,10 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
               <stop offset="0" stopColor="#a9dc7f" />
               <stop offset="1" stopColor="#7cc576" />
             </linearGradient>
+            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#5fb0d8" />
+              <stop offset="1" stopColor="#2f7fae" />
+            </linearGradient>
             <linearGradient id="far-land" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#b9d77a" />
               <stop offset="1" stopColor="#e8b968" />
@@ -107,8 +111,8 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
           <Carrot x={140} y={600} s={0.8} rot={30} />
 
           {/* the Autumn Lands, south of the valley (levels 11-22) */}
-          <path d="M0 655 Q180 615 380 650 T760 645 T1000 630 L1000 1180 L0 1180 Z" fill="url(#far-land)" />
-          <path d="M0 930 Q260 890 520 930 T1000 910 L1000 1180 L0 1180 Z" fill="#e0a85a" opacity=".45" />
+          <path d="M0 655 Q180 615 380 650 T760 645 T1000 630 L1000 1720 L0 1720 Z" fill="url(#far-land)" />
+          <path d="M0 930 Q260 890 520 930 T1000 910 L1000 1720 L0 1720 Z" fill="#e0a85a" opacity=".45" />
           {/* the river ends in a lake */}
           <path d="M470 640 L520 640 Q530 660 515 675 L470 680 Q462 660 470 640 Z" fill="#5fb0d8" />
           <ellipse cx="480" cy="690" rx="62" ry="22" fill="#5fb0d8" />
@@ -162,14 +166,57 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
             <path d="M-26 0 Q-24 -38 0 -40 Q24 -38 26 0 Z" fill="#1d1f3a" />
           </g>
           {/* podium */}
-          <g transform="translate(895 1050)" stroke="#2b3a4a" strokeWidth="2.5">
+          <g transform="translate(860 1060)" stroke="#2b3a4a" strokeWidth="2.5">
             <rect x="-14" y="-34" width="28" height="34" fill="#f6c445" />
             <rect x="-40" y="-22" width="26" height="22" fill="#cfd6dc" />
             <rect x="14" y="-14" width="26" height="14" fill="#e0a06a" />
           </g>
-          {[[50, 720], [600, 690], [570, 880], [255, 930], [700, 880], [60, 1150], [390, 1150], [980, 1150]].map(([x, y], i) => (
+          {[[50, 720], [600, 690], [570, 880], [255, 930], [700, 880], [60, 1150], [390, 1150]].map(([x, y], i) => (
             <Tree key={`a${i}`} x={x} y={y} s={0.7} color={["#e07a2f", "#d9a12b", "#c4532d"][i % 3]} />
           ))}
+
+          {/* the Starlight Coast and its islands (levels 23-33) */}
+          <path d="M0 1195 Q250 1170 500 1195 T1000 1185 L1000 1720 L0 1720 Z" fill="#f0dca6" />
+          <path d="M0 1370 Q120 1340 260 1375 T560 1365 T1000 1360 L1000 1720 L0 1720 Z" fill="url(#sea)" />
+          <path d="M0 1370 Q120 1340 260 1375 T560 1365 T1000 1360" fill="none" stroke="#fff" strokeWidth="5" opacity=".7" />
+          {[[140, 1460], [360, 1600], [700, 1420], [880, 1700], [520, 1680], [60, 1650]].map(([x, y], i) => (
+            <path key={`w${i}`} d={`M${x} ${y} q12 -8 24 0 q12 8 24 0`} stroke="#bfe7ff" strokeWidth="3" fill="none" strokeLinecap="round" />
+          ))}
+          {/* islands under the sea levels */}
+          {[[240, 1528, 62], [420, 1462, 40], [600, 1580, 80], [780, 1488, 44], [925, 1625, 60]].map(([x, y, r]) => (
+            <ellipse key={`i${x}`} cx={x} cy={y} rx={r} ry={r * 0.36} fill="#f0dca6" stroke="#d8bd7e" strokeWidth="3" />
+          ))}
+          <path d="M600 1572 m-34 -6 l4 -40 q14 -10 22 4 M570 1526 q-16 -6 -26 6 M574 1526 q12 -16 26 -10" stroke="#5b8f3a" strokeWidth="5" fill="none" strokeLinecap="round" />
+          <path d="M632 1568 l8 -8 m-8 0 l8 8" stroke="#d9534f" strokeWidth="4" strokeLinecap="round" />
+          {/* lighthouse */}
+          <g transform="translate(150 1250)">
+            <path d="M-12 0 L-8 -70 L8 -70 L12 0 Z" fill="#fff" stroke="#2b3a4a" strokeWidth="2.5" />
+            <path d="M-11 -20 L11 -20 L10 -36 L-10 -36 Z M-9 -50 L9 -50 L8 -62 L-8 -62 Z" fill="#d9534f" />
+            <rect x="-9" y="-82" width="18" height="12" fill="#ffd34d" stroke="#2b3a4a" strokeWidth="2.5" />
+            <path d="M-12 -82 L0 -94 L12 -82 Z" fill="#d9534f" stroke="#2b3a4a" strokeWidth="2.5" />
+          </g>
+          {/* harbour pier and stalls */}
+          <path d="M985 1290 L985 1380 M965 1290 L965 1380" stroke="#8a5a3b" strokeWidth="6" />
+          <rect x="955" y="1284" width="40" height="8" fill="#a8744a" />
+          <g transform="translate(690 1250)">
+            <rect x="-24" y="-18" width="48" height="18" fill="#e9c58f" stroke="#2b3a4a" strokeWidth="2" />
+            <path d="M-28 -18 L28 -18 L24 -30 L-24 -30 Z" fill="#00add8" stroke="#2b3a4a" strokeWidth="2" />
+          </g>
+          {[[520, 1225], [545, 1235], [660, 1310]].map(([x, y]) => (
+            <path key={`s${x}`} d={`M${x} ${y} l-8 -10 a10 10 0 0 1 16 0 Z`} fill="#ffb3a7" stroke="#2b3a4a" strokeWidth="1.5" />
+          ))}
+          {/* boats */}
+          {[[700, 1530], [860, 1430]].map(([x, y]) => (
+            <g key={`b${x}`} transform={`translate(${x} ${y})`}>
+              <path d="M-22 0 L22 0 L14 12 L-14 12 Z" fill="#a8744a" stroke="#2b3a4a" strokeWidth="2" />
+              <line x1="0" y1="0" x2="0" y2="-30" stroke="#2b3a4a" strokeWidth="2" />
+              <path d="M2 -28 L18 -4 L2 -4 Z" fill="#fff" stroke="#2b3a4a" strokeWidth="1.5" />
+            </g>
+          ))}
+          <g transform="translate(40 1440) rotate(-25)">
+            <rect x="-6" y="-16" width="12" height="22" rx="4" fill="#8fd1b0" stroke="#2b3a4a" strokeWidth="2" />
+            <rect x="-3" y="-22" width="6" height="7" fill="#a8744a" />
+          </g>
 
           {/* the trail */}
           <path d={path} fill="none" stroke="#f3e2bd" strokeWidth="18" strokeLinecap="round" />

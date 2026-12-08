@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08 (levels 11-22 and the Autumn Lands; website polish: loading progress, sound, title screen, link preview). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
+_Last updated: 2026-12-08 (levels 23-33, the Starlight Coast, runtime tips; website polish: loading progress, sound, title screen, link preview). Keep this file in sync with the code: when a screen, level, rule or API changes, update the matching section here in the same change._
 
 ## 1. Summary
 
@@ -12,7 +12,7 @@ concept and is cleared by writing a real Go program whose output matches the goa
 ## 2. Goals and non-goals
 
 **Goals**
-- A beginner can finish all 22 levels in about two hours and come away able to read and write small Go programs.
+- A beginner can finish all 33 levels in about three hours and come away able to read and write small Go programs.
 - Learning feels like a game: a map to travel, a character who reacts, stars and carrots to collect.
 - Players write and run real Go, not multiple choice or drag and drop.
 - Zero setup for players: open https://gilos123.github.io/bar-ilan-golang/ and play. Zero setup for hosts beyond `go run .`.
@@ -32,11 +32,11 @@ concept and is cleared by writing a real Go program whose output matches the goa
 
 ## 4. Player journey
 
-1. **Title screen:** Gofi bounces, a one-line pitch, a "Start the quest" button. Returning players see "Continue (n/22)" and a "Start over" link.
+1. **Title screen:** Gofi bounces, a one-line pitch, a "Start the quest" button. Returning players see "Continue (n/33)" and a "Start over" link.
 2. **World map:** the player sees the whole journey. The next open level pulses, finished levels show stars, later levels are locked. Gofi walks along the trail to the newest open level.
 3. **Level:** read the story and lesson, write code, press Run, read Gofi's reaction and the output, fix, and win.
 4. **Win:** confetti, 1 to 3 stars, carrots added, "Next level" or "Stay here".
-5. **Finish:** after the last level (22), a "Quest complete" screen sends the player back to the map to replay for 3 stars.
+5. **Finish:** after the last level (33), a "Quest complete" screen sends the player back to the map to replay for 3 stars.
 
 ## 5. Screens and components
 
@@ -50,9 +50,9 @@ concept and is cleared by writing a real Go program whose output matches the goa
 - `index.html` has a description and Open Graph / Twitter tags with `og-image.png` (1200 x 630, `web/public/`), so a shared link shows a preview card.
 
 ### 5.2 World map (`WorldMap.jsx`, `themes.js`)
-- Illustrated SVG (1000 x 1180 viewBox). Top half, the green valley (levels 1-10): sky, clouds, mountains, a river, forest, village, owl tower, castle. Bottom half, the Autumn Lands (levels 11-22): weather vane, mine, signpost, lake, barn, pebble pond, wagon, lanterns, echo cave, podium and Gopher Peak.
+- Illustrated SVG (1000 x 1720 viewBox), three regions from top to bottom. The green valley (levels 1-10): sky, clouds, mountains, a river, forest, village, owl tower, castle. The Autumn Lands (levels 11-22): weather vane, mine, signpost, lake, barn, pebble pond, wagon, lanterns, echo cave, podium and Gopher Peak. The Starlight Coast (levels 23-33): a beach with a lighthouse, pier, stalls and shells, then the sea with boats and sand islands under the sea levels.
 - The map is taller than most screens, so it scrolls Gofi's spot into view when it is off screen (instantly with reduced motion).
-- A smooth trail through the 22 level nodes. Finished stretches are painted gold.
+- A smooth trail through the 33 level nodes. Finished stretches are painted gold.
 - Node states: **locked** (grey with a padlock, not clickable), **open** (white with a pulsing ring), **done** (gold with 1 to 3 stars).
 - Gofi stands on the newest open level and animates a walk there after the player clears a level.
 - Side card for the hovered or current level: place name, title, concept, story, stars, Play button.
@@ -123,6 +123,17 @@ concept and is cleared by writing a real Go program whose output matches the goa
 | 20 | The Echo Cave | Echo Cave | recursion, base case | write factorial |
 | 21 | The Great Race | Race Track | `sort.Slice` | sort structs by a field |
 | 22 | The Summit Feast | Gopher Peak | variadic `...int` | sum any number of values, pass a slice with `s...` |
+| 23 | Closing Time | Harbor Gate | `defer`, reverse order | defer two clean-up lines |
+| 24 | The Price Board | Fish Market | `fmt.Printf`, `%-8s`, `%6.2f` | line up a price table |
+| 25 | Backwards Shells | Shell Beach | runes, `[]rune`, `len` in bytes | reverse a word with an accent |
+| 26 | The Tide Pools | Tide Pools | 2D slices, nested loops | count squares and change the middle one |
+| 27 | The Lighthouse Modes | Lighthouse | `const`, `iota`, named int type | add a constant and its name |
+| 28 | Messages in Bottles | Bottle Bay | `any`, type switch | describe values of different types |
+| 29 | The Shipyard | Shipyard | struct embedding, promoted fields and methods | embed one struct in another |
+| 30 | The Coral Dive | Coral Reef | `fmt.Errorf` with `%w`, `errors.Is` | wrap a sentinel error |
+| 31 | Treasure Island | Treasure Island | generics, type parameter with a union constraint | find the biggest item of any listed type |
+| 32 | The Fishing Fleet | Fishing Fleet | `go`, `make(chan int)`, send and receive | add up values sent by three goroutines |
+| 33 | The Starlight Port | Starlight Port | `close`, `range` over a channel | send 1 to n, then the receiver ranges |
 
 Every level has: story, lesson, task, starter code, hint, expected output, and a reference solution (server only). Rules for new levels:
 - Teach exactly one new idea, and reuse earlier ones.
@@ -131,6 +142,8 @@ Every level has: story, lesson, task, starter code, hint, expected output, and a
 - Add a map position and theme in `web/src/themes.js` (`dark: true` gives the scene a night sky), and a scene in `Scenery.jsx` if it needs new props.
 - Starter code must compile-check against the allowlist. If a starter imports a package the player has not used yet, keep the import alive with `_ = pkg.Func` and a comment saying it can be deleted.
 - Map iteration order is random: a level that prints a map must sort first, and a starter must never pass by luck.
+- Output must not depend on goroutine timing: add results up, or use one sender, so the expected output is always the same.
+- Starters must not deadlock or recurse forever on purpose; both runners cope (see section 8) but the player should start from a program that finishes.
 
 ## 8. System design
 
@@ -143,6 +156,8 @@ There are two builds of the same React app. `VITE_RUNNER` picks the runner at bu
 | Code runs | yaegi interpreter in WebAssembly, in a Web Worker | `go build` + run on the server |
 | Output check | in the browser | on the server |
 | Time limit | worker terminated and restarted after 5 s | process killed after 5 s |
+| Runtime crash (deadlock, stack overflow) | the Go runtime exits; the worker reports its last stderr line and is restarted | reported as a runtime error |
+| Beginner tips | `sandbox.RuntimeTip` adds a tip for deadlocks, stack overflow, index out of range, nil maps (the worker mirrors the first two) | same |
 | Deploy | `.github/workflows/pages.yml` on push to `main` | `go run .` |
 
 The interpreter differs slightly from the compiler, so the browser runner also
@@ -188,7 +203,7 @@ RunResult {stage, output, error, timedOut} + passed + expected
 
 ## 10. Roadmap ideas
 
-- More worlds: generics, goroutines and channels (needs a check that yaegi runs them the same), `strings.Builder`, `defer`.
+- More worlds: `select`, `sync.WaitGroup` (needs `sync` on the allowlist), `strings.Builder`, methods on generic types, testing.
 - Hebrew interface and lessons (right-to-left layout).
 - Teacher mode: export progress, class code.
 - Hardened server runner: run player programs in a container.

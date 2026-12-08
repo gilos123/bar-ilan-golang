@@ -43,7 +43,7 @@ func run(src string) (res Result) {
 
 	defer func() {
 		if r := recover(); r != nil {
-			res = Result{Stage: "run", Output: stdout.String(), Error: fmt.Sprintf("panic: %v", r)}
+			res = Result{Stage: "run", Output: stdout.String(), Error: sandbox.WithTip(fmt.Sprintf("panic: %v", r))}
 		}
 	}()
 
@@ -64,7 +64,7 @@ func run(src string) (res Result) {
 	}
 	if err != nil {
 		res.Stage = "run"
-		res.Error = friendlyRuntimeError(err.Error())
+		res.Error = sandbox.WithTip(friendlyRuntimeError(err.Error()))
 	} else if stderr.Len() > 0 {
 		res.Error = strings.TrimSpace(stderr.String())
 	}

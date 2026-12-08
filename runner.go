@@ -130,7 +130,7 @@ func (r *Runner) Run(ctx context.Context, src string) RunResult {
 		if msg == "" {
 			msg = err.Error()
 		}
-		res.Error = friendlyRuntimeError(msg)
+		res.Error = sandbox.WithTip(friendlyRuntimeError(msg))
 	case stderr.Len() > 0:
 		res.Error = strings.TrimSpace(stderr.String())
 	}
