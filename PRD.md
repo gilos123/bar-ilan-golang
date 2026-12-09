@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-08. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. The Pages site caches itself with a service worker (fast return visits, offline play), and a scheduled GitHub Action keeps the Render server awake. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
+_Last updated: 2026-12-09. All levels open: players can start any level without finishing the ones before it; the first level without stars is marked as the suggested next one. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. The Pages site caches itself with a service worker (fast return visits, offline play), and a scheduled GitHub Action keeps the Render server awake. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -58,10 +58,10 @@ any machine with `go run .`.
 ## 4. Player journey
 
 1. **Title screen.** Gofi bounces next to a one-line pitch and a "Start the quest" button. Returning players see "Continue (n/46)" and a "Start over" link.
-2. **World map.** The whole journey is visible. The next open level pulses, finished levels show stars, later levels are locked. Gofi walks along the trail to the newest open level.
+2. **World map.** The whole journey is visible. Every level is open and can be played in any order. The suggested next level (the first one without stars) pulses, and finished levels show stars. Gofi walks along the trail to the suggested next level.
 3. **Level.** Read the story and lesson, write code, press Run, read Gofi's reaction and the output, fix, and win.
 4. **Win.** Confetti, 1 to 3 stars, carrots added, then "Next level" or "Stay here".
-5. **Finish.** After level 46 the window says "Quest complete!" for reaching Night Watch Keep, and the player can go back to the map to replay levels for 3 stars.
+5. **Finish.** When the player wins the last level and every other level has stars, the window says "Quest complete!" for reaching Night Watch Keep, and the player can go back to the map to replay levels for 3 stars. If they win level 46 with levels still unfinished, the window says "Level complete!" and how many levels still wait on the map.
 
 ## 5. Screens and components
 
@@ -86,11 +86,11 @@ any machine with `go run .`.
   - **Signal Citadel** (levels 34-46): a dark stone island across the sea with walls, towers, a radar dish and glowing circuit lines. Its scenes share a citadel wall and add a prop per level (ledger, gate, doors, bells, watchtower, shields, screens, vault, forge, files).
 - The map is taller than most screens, so it scrolls Gofi's spot into view (instantly when motion is reduced).
 - A smooth trail joins the 46 level nodes. Finished stretches are painted gold.
-- Node states: **locked** (grey with a padlock, not clickable), **open** (white with a pulsing ring), **done** (gold with 1 to 3 stars).
-- Gofi stands on the newest open level, and walks there after the player clears a level.
+- Node states: **open** (white, clickable), **next** (white with a pulsing ring: the first level without stars), **done** (gold with 1 to 3 stars). There are no locked levels.
+- Gofi stands on the suggested next level, and walks there after the player clears it.
 - A side card for the hovered or current level: place, title, concept, story, stars and a Play button.
 - Header: logo (back to title), progress bar, Go loading badge (online, first visit only), carrot count, 🏆 Leaderboard button (only when the build has a leaderboard; its text hides under 640 px but stays labelled), and the sound toggle.
-- Keyboard: open nodes are focusable and start with Enter or Space.
+- Keyboard: every node is focusable and starts with Enter or Space.
 
 ### 5.3 Level screen (`LevelScreen.jsx`)
 
@@ -130,7 +130,7 @@ Gofi is original SVG art made for this project.
 
 ## 6. Game rules
 
-- **Unlocking:** levels open strictly in order. Level n opens once level n-1 has at least one star.
+- **Unlocking:** every level is open from the start (since 2026-12-09), so players can skip to any topic. Stars, carrots and the leaderboard count work the same whatever the order.
 - **Stars per clear:** start at 3, minus 1 if the hint was shown, minus 1 after 3 or more failed runs, never below 1. The best result per level is kept.
 - **Carrots:** one carrot per star, so carrots are the sum of the best stars across levels (at most 99).
 - **Output check:** an exact match after trimming trailing spaces on each line and trailing blank lines, with `\r\n` treated as `\n`.

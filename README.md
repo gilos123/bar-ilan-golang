@@ -69,7 +69,7 @@ The full curriculum, with what each level asks the player to do, is in
 
 ## Features
 
-- **World map.** An illustrated SVG map with a winding trail. Levels unlock in order, finished levels show their stars, and Gofi walks to the next open level.
+- **World map.** An illustrated SVG map with a winding trail. Every level is open from the start, so players can jump to any topic. Finished levels show their stars, and Gofi walks to the suggested next level (the first one without stars).
 - **Level screen.** A themed scene for every level, an animated Gofi with a speech bubble, a short lesson, the task, and an optional hint.
 - **Code editor.** Go syntax highlighting, line numbers, auto-indent, Tab support, Ctrl/⌘+Enter to run, and the broken line marked on compile errors.
 - **Friendly feedback.** Your output next to the goal, a plain-English note on the first line that differs, and compiler and runtime errors reworded for beginners, with tips for common crashes.

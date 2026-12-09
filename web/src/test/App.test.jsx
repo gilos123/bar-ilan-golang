@@ -31,9 +31,9 @@ describe("App", () => {
     render(<App />);
     fireEvent.click(await screen.findByText("Start the quest"));
 
-    // Level 1 is open, level 2 is locked until level 1 has a star.
-    expect(screen.getByRole("button", { name: /Level 1: Level title 1, open/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Level 2: Level title 2, locked/ })).toBeTruthy();
+    // Every level is open; level 1 is marked as the next one to play.
+    expect(screen.getByRole("button", { name: /Level 1: Level title 1, next/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Level 2: Level title 2, open/ })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /Level 1:/ }));
     expect(screen.getByRole("heading", { name: "Level title 1" })).toBeTruthy();
@@ -43,6 +43,20 @@ describe("App", () => {
     expect(dialog.textContent).toContain("Next level");
     // The stars are saved in the browser.
     expect(JSON.parse(localStorage.getItem("gopherquest.v2")).stars).toEqual({ 1: 3 });
+  });
+
+  it("lets the player start any level without finishing the ones before it", async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByText("Start the quest"));
+    fireEvent.click(screen.getByRole("button", { name: /Level 2:/ }));
+    expect(screen.getByRole("heading", { name: "Level title 2" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "▶ Run" }));
+    // Level 2 is the last one, but level 1 is not done, so the quest is not complete yet.
+    const dialog = await screen.findByRole("dialog", { name: "Level complete!" }, { timeout: 3000 });
+    expect(dialog.textContent).toContain("1 level still waits for you");
+    // Stars for a level played out of order are saved like any other.
+    expect(JSON.parse(localStorage.getItem("gopherquest.v2")).stars).toEqual({ 2: 3 });
   });
 
   it("shows a kind hint when the output is wrong", async () => {
