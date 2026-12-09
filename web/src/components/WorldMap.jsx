@@ -17,7 +17,9 @@ function StarRow({ n, size = 14 }) {
 // The world map: one SVG with all the scenery, the trail and a button for each
 // level. Gofi walks to the newest open level, and the card below the map shows
 // the level under the mouse (or Gofi's level).
-export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPlay, onArrived }) {
+// Every level can be played in any order. nextId is the suggested next level
+// (the first one without stars): it pulses and Gofi walks to it.
+export default function WorldMap({ levels, progress, nextId, gopherAt, onPlay, onArrived }) {
   const ids = levels.map((l) => l.id);
   const path = trailPath(ids);
   const doneIds = ids.filter((id) => progress.stars[id]);
@@ -261,36 +263,27 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
           {/* level nodes */}
           {levels.map((l) => {
             const t = themeFor(l.id);
-            const open = isUnlocked(l.id);
             const stars = progress.stars[l.id] || 0;
-            const cls = stars ? "done" : open ? "open" : "locked";
+            const cls = stars ? "done" : l.id === nextId ? "open next" : "open";
             return (
               <g
                 key={l.id}
                 className={`map-node ${cls}`}
                 transform={`translate(${t.x} ${t.y})`}
-                onClick={() => open && onPlay(l.id)}
+                onClick={() => onPlay(l.id)}
                 onMouseEnter={() => setHover(l.id)}
                 onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(l.id)}
                 onBlur={() => setHover(null)}
-                onKeyDown={(e) => { if (open && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onPlay(l.id); } }}
-                tabIndex={open ? 0 : -1}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPlay(l.id); } }}
+                tabIndex={0}
                 role="button"
-                aria-disabled={!open}
-                aria-label={`Level ${l.id}: ${l.title}${stars ? `, ${stars} stars` : open ? ", open" : ", locked"}`}
+                aria-label={`Level ${l.id}: ${l.title}${stars ? `, ${stars} stars` : l.id === nextId ? ", next" : ", open"}`}
                 filter="url(#soft)"
               >
-                {cls === "open" && <circle className="pulse" r="30" fill="none" stroke="#00add8" strokeWidth="4" />}
+                {l.id === nextId && !stars && <circle className="pulse" r="30" fill="none" stroke="#00add8" strokeWidth="4" />}
                 <circle r="24" />
-                {cls === "locked" ? (
-                  <g className="lock">
-                    <path d="M-6 -2 V-7 a6 6 0 0 1 12 0 V-2" fill="none" strokeWidth="3" />
-                    <rect x="-9" y="-2" width="18" height="13" rx="3" />
-                  </g>
-                ) : (
-                  <text y="7" textAnchor="middle">{l.id}</text>
-                )}
+                <text y="7" textAnchor="middle">{l.id}</text>
                 {stars > 0 && (
                   <g transform="translate(0 -36)">
                     {[1, 2, 3].map((i) => (
@@ -321,12 +314,8 @@ export default function WorldMap({ levels, progress, isUnlocked, gopherAt, onPla
           <p className="map-card-concept"><span className="chip">{focus.concept}</span></p>
           <p>{focus.story}</p>
           {progress.stars[focus.id] ? <StarRow n={progress.stars[focus.id]} size={22} /> : null}
-          <button
-            className="btn btn-play"
-            disabled={!isUnlocked(focus.id)}
-            onClick={() => onPlay(focus.id)}
-          >
-            {!isUnlocked(focus.id) ? "Locked" : progress.stars[focus.id] ? "Play again" : "Play ▶"}
+          <button className="btn btn-play" onClick={() => onPlay(focus.id)}>
+            {progress.stars[focus.id] ? "Play again" : "Play ▶"}
           </button>
         </aside>
       )}

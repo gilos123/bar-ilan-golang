@@ -59,16 +59,6 @@ export default function App() {
 
   const closeBoard = useCallback(() => setShowBoard(false), []);
 
-  // A level opens once the level before it has at least one star.
-  const isUnlocked = useCallback(
-    (id) => {
-      if (!levels) return false;
-      const i = levels.findIndex((l) => l.id === id);
-      return i <= 0 || !!progress.stars[levels[i - 1].id];
-    },
-    [levels, progress.stars],
-  );
-
   if (error) {
     return (
       <div className="center-screen">
@@ -91,7 +81,8 @@ export default function App() {
     );
   }
 
-  // The first level without stars is where Gofi heads next (the last level once all are done).
+  // Every level is open from the start. The first level without stars is the
+  // suggested next one, and where Gofi heads (the last level once all are done).
   const frontier = levels.find((l) => !progress.stars[l.id])?.id ?? levels[levels.length - 1].id;
   // Every star earned is also a carrot 🥕 in Gofi's basket.
   const carrots = totalStars;
@@ -182,6 +173,7 @@ export default function App() {
         bestStars={progress.stars[level.id] || 0}
         carrots={carrots}
         hasNext={!!next}
+        othersLeft={levels.filter((l) => l.id !== level.id && !progress.stars[l.id]).length}
         onCode={(id, code) => setProgress((p) => ({ ...p, code: { ...p.code, [id]: code } }))}
         onWin={(id, stars) =>
           setProgress((p) => ({ ...p, stars: { ...p.stars, [id]: Math.max(stars, p.stars[id] || 0) } }))
@@ -225,7 +217,7 @@ export default function App() {
       <WorldMap
         levels={levels}
         progress={progress}
-        isUnlocked={isUnlocked}
+        nextId={frontier}
         gopherAt={{ from: Math.min(progress.lastSeen, frontier), to: frontier }}
         onPlay={play}
         onArrived={arrived}

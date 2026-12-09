@@ -211,10 +211,7 @@ code {
 .map-node text { font-family: var(--round); font-weight: 900; font-size: 22px; fill: #2b3a4a; pointer-events: none; }
 .map-node.open circle:not(.pulse) { fill: #fff; stroke: var(--go); stroke-width: 5; }
 .map-node.done circle:not(.pulse) { fill: var(--sun); }
-.map-node.locked { cursor: not-allowed; }
-.map-node.locked circle { fill: #c8ced3; stroke: #7d8a95; }
-.map-node .lock path { stroke: #5d6a75; }
-.map-node .lock rect { fill: #5d6a75; }
+.map-node.open:not(.next) circle:not(.pulse) { stroke-width: 4; }
 .map-node:hover circle:not(.pulse), .map-node:focus-visible circle:not(.pulse) { transform: scale(1.15); }
 .map-node:focus-visible circle:not(.pulse) { stroke: var(--berry); }
 .map-node .pulse { animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }

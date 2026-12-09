@@ -42,7 +42,7 @@ export function starsFor({ usedHint, fails }) {
 
 // One level: Gofi's scene, the lesson and task on the left, the code editor
 // and the output on the right. Winning opens the "Level complete!" window.
-export default function LevelScreen({ level, total, savedCode, bestStars, carrots, onCode, onWin, onBack, onNext, hasNext }) {
+export default function LevelScreen({ level, total, savedCode, bestStars, carrots, onCode, onWin, onBack, onNext, hasNext, othersLeft = 0 }) {
   const theme = themeFor(level.id);
   const [code, setCode] = useState(savedCode ?? level.starter);
   const [mood, setMood] = useState("idle");
@@ -53,6 +53,8 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
   const [showHint, setShowHint] = useState(false);
   const [fails, setFails] = useState(0);
   const [win, setWin] = useState(null); // { stars, first }
+  // The quest is complete when the last level is won and every other level has stars too.
+  const questDone = !hasNext && othersLeft === 0;
   const [errorLine, setErrorLine] = useState(null);
   const [shake, setShake] = useState(false);
   // The level on screen right now. A run that finishes after the player moved
@@ -243,17 +245,18 @@ export default function LevelScreen({ level, total, savedCode, bestStars, carrot
       {win && (
         <Modal labelledBy="win-title" onClose={() => setWin(null)} extra={<Confetti />}>
           <Gopher mood="happy" size={110} className="bounce" />
-          <h2 id="win-title">{hasNext ? "Level complete!" : "Quest complete!"}</h2>
+          <h2 id="win-title">{questDone ? "Quest complete!" : "Level complete!"}</h2>
           <div className="win-stars">
             {[1, 2, 3].map((i) => (
               <span key={i} className={i <= win.stars ? "big-star on" : "big-star"} style={{ animationDelay: `${i * 0.18}s` }}>★</span>
             ))}
           </div>
           <p>
-            {hasNext
+            {!questDone
               ? `You learned ${level.concept} and collected ${win.stars} 🥕.`
               : `Gofi made it all the way to ${theme.place}! You finished every level: you know the basics of Go and how security tools work.`}
             {win.stars < 3 && " Replay it any time to earn all 3 stars."}
+            {!hasNext && !questDone && ` ${othersLeft} ${othersLeft === 1 ? "level still waits" : "levels still wait"} for you on the map.`}
           </p>
           <div className="modal-actions">
             <button className="btn btn-ghost dark" onClick={() => setWin(null)}>Stay here</button>
