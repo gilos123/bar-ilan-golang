@@ -6,7 +6,7 @@ concept: Errors
 
 # Story
 
-The final gate asks for a secret number. Go programs don't panic at bad input: they return an error and check it.
+The final gate asks for a secret number. Go programs don't panic at bad input: they return an error and check it. Gofi tries codes until the gate opens, then stops trying.
 
 # Lesson
 
@@ -15,6 +15,7 @@ Functions that can fail return two values: a result and an error.
 - `errors.New("message")` makes an error.
 - `nil` means "no error".
 - The caller checks with `if err != nil`.
+- `break` leaves a loop early, once you have what you need.
 
 ```go
 func half(n int) (int, error) {
@@ -27,20 +28,32 @@ func half(n int) (int, error) {
 
 # Task
 
-Finish `openGate(code int)`.
+Finish `openGate(code int)`:
 
-1. When `code` is 42, return `"Gate opened!"` and `nil`.
-2. Otherwise, return `""` and an error with the message `wrong code`.
+1. If `code` is less than 0, return `""` and an error with the message `codes are never negative`.
+2. When `code` is 42, return `"Gate opened!"` and `nil`.
+3. Otherwise, return `""` and an error with the message `wrong code`.
 
-`main` tries 7 and then 42.
+Then in `main`:
+
+4. After printing the message of a code that worked, `break` out of the loop, so the codes after it are never tried.
 
 # Hint
 
 ```go
+if code < 0 {
+	return "", errors.New("codes are never negative")
+}
 if code == 42 {
 	return "Gate opened!", nil
 }
 return "", errors.New("wrong code")
+```
+
+And in `main`, after `fmt.Println(msg)`:
+
+```go
+break
 ```
 
 # Starter
@@ -54,21 +67,27 @@ import (
 )
 
 func openGate(code int) (string, error) {
-	// Step 1: if code is 42, return "Gate opened!" and nil
+	// Step 1: if code is negative, return "" and the error "codes are never negative"
 
-	// Step 2: otherwise return "" and the error "wrong code"
+	// Step 2: if code is 42, return "Gate opened!" and nil
+
+	// Step 3: otherwise return "" and the error "wrong code"
 	return "", errors.New("not done yet")
 }
 
 func main() {
-	for _, code := range []int{7, 42} {
+	tries := 0
+	for _, code := range []int{7, -1, 42, 99} {
+		tries++
 		msg, err := openGate(code)
 		if err != nil {
 			fmt.Println("Error:", err)
 			continue
 		}
 		fmt.Println(msg)
+		// Step 4: stop trying once the gate is open
 	}
+	fmt.Println("Tries:", tries)
 }
 ```
 
@@ -83,6 +102,9 @@ import (
 )
 
 func openGate(code int) (string, error) {
+	if code < 0 {
+		return "", errors.New("codes are never negative")
+	}
 	if code == 42 {
 		return "Gate opened!", nil
 	}
@@ -90,14 +112,18 @@ func openGate(code int) (string, error) {
 }
 
 func main() {
-	for _, code := range []int{7, 42} {
+	tries := 0
+	for _, code := range []int{7, -1, 42, 99} {
+		tries++
 		msg, err := openGate(code)
 		if err != nil {
 			fmt.Println("Error:", err)
 			continue
 		}
 		fmt.Println(msg)
+		break
 	}
+	fmt.Println("Tries:", tries)
 }
 ```
 
@@ -105,5 +131,7 @@ func main() {
 
 ```text
 Error: wrong code
+Error: codes are never negative
 Gate opened!
+Tries: 3
 ```

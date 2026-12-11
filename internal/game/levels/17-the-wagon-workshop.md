@@ -6,7 +6,7 @@ concept: Pointer receivers
 
 # Story
 
-Gofi loads carrots onto a wagon, but the wagon stays empty! The workshop gopher thinks the Add method is filling a copy.
+Gofi loads carrots onto a wagon, but the wagon stays empty! The workshop gopher thinks the Add method is filling a copy. Once that is fixed, the wagon also needs a weight limit and a way to unload.
 
 # Lesson
 
@@ -14,6 +14,7 @@ A method like `func (w Wagon) Add(n int)` gets a copy of the wagon, so its chang
 
 - A pointer receiver, `func (w *Wagon) Add(n int)`, changes the real wagon.
 - You still call it the same way, `w.Add(5)`. Go passes the address for you.
+- A method that only reads the wagon can keep a plain receiver.
 
 ```go
 func (c *Counter) Up() {
@@ -24,16 +25,30 @@ func (c *Counter) Up() {
 # Task
 
 1. Fix `Add` so it changes the real wagon.
-
-The wagon should then hold 13 carrots with 7 places free.
+2. In `Add`, if the new load would be more than `Max`, print `Too heavy!` and `return` without loading.
+3. Finish `Unload`: take `n` carrots off, but never let `Load` go below 0.
+4. Finish `IsFull`: return `true` when `Load` equals `Max`.
 
 # Hint
 
-Add one star before `Wagon`:
-
 ```go
 func (w *Wagon) Add(n int) {
+	if w.Load+n > w.Max {
+		fmt.Println("Too heavy!")
+		return
+	}
 	w.Load += n
+}
+
+func (w *Wagon) Unload(n int) {
+	w.Load -= n
+	if w.Load < 0 {
+		w.Load = 0
+	}
+}
+
+func (w Wagon) IsFull() bool {
+	return w.Load == w.Max
 }
 ```
 
@@ -51,7 +66,17 @@ type Wagon struct {
 
 // Step 1: this changes a copy. Fix it!
 func (w Wagon) Add(n int) {
+	// Step 2: refuse a load that is too heavy
 	w.Load += n
+}
+
+func (w *Wagon) Unload(n int) {
+	// Step 3: take n off, but not below 0
+}
+
+func (w Wagon) IsFull() bool {
+	// Step 4: true when the wagon is full
+	return false
 }
 
 func (w Wagon) Free() int {
@@ -64,6 +89,11 @@ func main() {
 	w.Add(8)
 	fmt.Println("Load:", w.Load)
 	fmt.Println("Free:", w.Free())
+	w.Add(10)
+	w.Add(7)
+	fmt.Println("Full:", w.IsFull())
+	w.Unload(25)
+	fmt.Println("Load:", w.Load)
 }
 ```
 
@@ -80,7 +110,22 @@ type Wagon struct {
 }
 
 func (w *Wagon) Add(n int) {
+	if w.Load+n > w.Max {
+		fmt.Println("Too heavy!")
+		return
+	}
 	w.Load += n
+}
+
+func (w *Wagon) Unload(n int) {
+	w.Load -= n
+	if w.Load < 0 {
+		w.Load = 0
+	}
+}
+
+func (w Wagon) IsFull() bool {
+	return w.Load == w.Max
 }
 
 func (w Wagon) Free() int {
@@ -93,6 +138,11 @@ func main() {
 	w.Add(8)
 	fmt.Println("Load:", w.Load)
 	fmt.Println("Free:", w.Free())
+	w.Add(10)
+	w.Add(7)
+	fmt.Println("Full:", w.IsFull())
+	w.Unload(25)
+	fmt.Println("Load:", w.Load)
 }
 ```
 
@@ -101,4 +151,7 @@ func main() {
 ```text
 Load: 13
 Free: 7
+Too heavy!
+Full: true
+Load: 0
 ```

@@ -263,6 +263,7 @@ interpreter that differs slightly from the compiler. To make them match:
 - A program with no `func main()` gets the same friendly error in both (`sandbox.MissingMain`).
 - The built-in `print` and `println` write to stderr, shown as a note under the output, so they never spoil the output check. yaegi would print them to stdout, so the browser runner rewrites those calls to a small `gqdebug` package.
 - Panics start with `panic: `, and a nil pointer reads `invalid memory address or nil pointer dereference`. Only the server names the line, because yaegi reports panic positions unreliably.
+- yaegi does not call a `String()` method that the player's own type defines when `fmt` prints the value. Levels call such methods by name (`l.Label()`) instead of relying on `fmt` to find them. `encoding/json` struct tags on the player's own types do work in both.
 - `sandbox.RuntimeTip` adds a beginner tip for deadlocks, stack overflow, index out of range, nil maps and nil pointers. The worker mirrors the first two, because those stop the WebAssembly runtime.
 
 Tests run every level's solution and starter, and each rule above, through both runners.
