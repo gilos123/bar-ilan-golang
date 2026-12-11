@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-11. Robot Workshop: 7 AI security levels (47-53: prompt injection, prompt guard, hidden characters, key scrubber, agent tool gate, model hash check, token budget), map 1000 x 2900, and a new area 8 (AI and LLM security, 12 exercises) in the security roadmap. All levels open: players can start any level without finishing the ones before it; the first level without stars is marked as the suggested next one. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. The Pages site caches itself with a service worker (fast return visits, offline play), and a scheduled GitHub Action keeps the Render server awake. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
+_Last updated: 2026-12-11. Track B AI security lab: `cmd/ailab` adds a deliberately weak demo AI on 127.0.0.1 (B0, `LLMClient` with a toy model or your own Ollama) and ten lab-only tools (B1-B10: fingerprint, injection fuzzer, canary detector, poisoned documents, output sinks, agent tracer, disclosure prober, token meter, tenant tester, LLM judge), roadmap area 8 Track B, and two new Robot Workshop levels (54 The Canary Bell, 55 The Tenant Wall). Earlier: Robot Workshop: 7 AI security levels (47-53: prompt injection, prompt guard, hidden characters, key scrubber, agent tool gate, model hash check, token budget), map 1000 x 2900, and a new area 8 (AI and LLM security, 12 exercises) in the security roadmap. All levels open: players can start any level without finishing the ones before it; the first level without stars is marked as the suggested next one. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. The Pages site caches itself with a service worker (fast return visits, offline play), and a scheduled GitHub Action keeps the Render server awake. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -35,7 +35,7 @@ any machine with `go run .`.
 
 **Goals**
 
-- A beginner can finish the 33 Go levels in about three hours, then the 13 security levels of the Signal Citadel and the 7 AI security levels of the Robot Workshop in about one and a half more, and come away able to read and write small Go programs.
+- A beginner can finish the 33 Go levels in about three hours, then the 13 security levels of the Signal Citadel and the 9 AI security levels of the Robot Workshop in about one and a half more, and come away able to read and write small Go programs.
 - Learning feels like a game: a map to travel, a character who reacts, stars and carrots to collect.
 - Players write and run real Go. No multiple choice, no drag and drop.
 - Zero setup for players: open the link and play. Zero setup for hosts beyond `go run .`.
@@ -57,11 +57,11 @@ any machine with `go run .`.
 
 ## 4. Player journey
 
-1. **Title screen.** Gofi bounces next to a one-line pitch and a "Start the quest" button. Returning players see "Continue (n/53)" and a "Start over" link.
+1. **Title screen.** Gofi bounces next to a one-line pitch and a "Start the quest" button. Returning players see "Continue (n/55)" and a "Start over" link.
 2. **World map.** The whole journey is visible. Every level is open and can be played in any order. The suggested next level (the first one without stars) pulses, and finished levels show stars. Gofi walks along the trail to the suggested next level.
 3. **Level.** Read the story and lesson, write code, press Run, read Gofi's reaction and the output, fix, and win.
 4. **Win.** Confetti, 1 to 3 stars, carrots added, then "Next level" or "Stay here".
-5. **Finish.** When the player wins the last level and every other level has stars, the window says "Quest complete!" for reaching the Power Meter, and the player can go back to the map to replay levels for 3 stars. If they win level 53 with levels still unfinished, the window says "Level complete!" and how many levels still wait on the map.
+5. **Finish.** When the player wins the last level and every other level has stars, the window says "Quest complete!" for reaching the Tenant Wall, and the player can go back to the map to replay levels for 3 stars. If they win level 55 with levels still unfinished, the window says "Level complete!" and how many levels still wait on the map.
 
 ## 5. Screens and components
 
@@ -84,9 +84,9 @@ any machine with `go run .`.
   - **Autumn Lands** (levels 11-22): weather vane, mine, signpost, lake, barn, pebble pond, wagon, lanterns, echo cave, podium and Gopher Peak.
   - **Starlight Coast** (levels 23-33): a beach with a lighthouse, pier, stalls and shells, then the sea with boats and sand islands.
   - **Signal Citadel** (levels 34-46): a dark stone island across the sea with walls, towers, a radar dish and glowing circuit lines. Its scenes share a citadel wall and add a prop per level (ledger, gate, doors, bells, watchtower, shields, screens, vault, forge, files).
-  - **Robot Workshop** (levels 47-53): a purple workshop floor below the Citadel with pipes, gears and a lit workshop. Its scenes share a panelled workshop wall and Bolt, the helper bot (original SVG), plus a prop per level (page, screens, ink bottle, gate, model files, power meter).
+  - **Robot Workshop** (levels 47-55): a purple workshop floor below the Citadel with pipes, gears and a lit workshop. Its scenes share a panelled workshop wall and Bolt, the helper bot (original SVG), plus a prop per level (page, screens, ink bottle, gate, model files, power meter, bell and canary bird, brick wall between two shops' papers).
 - The map is taller than most screens, so it scrolls Gofi's spot into view (instantly when motion is reduced).
-- A smooth trail joins the 53 level nodes. Finished stretches are painted gold.
+- A smooth trail joins the 55 level nodes. Finished stretches are painted gold.
 - Node states: **open** (white, clickable), **next** (white with a pulsing ring: the first level without stars), **done** (gold with 1 to 3 stars). There are no locked levels.
 - Gofi stands on the suggested next level, and walks there after the player clears it.
 - A side card for the hovered or current level: place, title, concept, story, stars and a Play button.
@@ -194,10 +194,12 @@ Gofi is original SVG art made for this project.
 | 51 | The Tool Gate | Tool Shed | agent tool allowlist, argument check | allow only listed tools and deny `..` in arguments |
 | 52 | The Model Seal | Model Vault | `crypto/sha256`, pinned hashes | spot a model file that was changed |
 | 53 | The Token Budget | Power Meter | detector: token use per user | alert on a user over the token budget |
+| 54 | The Canary Bell | Bell Loft | detector: `unicode.IsLetter`, reversed strings | spot a planted canary word even when it is spaced out or backwards |
+| 55 | The Tenant Wall | Tenant Wall | fix: filter before search, `continue` | search only the asking tenant's documents |
 
 Levels 34-46 (Signal Citadel) turn exercises from `docs/SECURITY-ROADMAP.md` into levels. The browser runner has no network or files, so every target is sample data inside the program: a map stands in for a lab server, a slice of structs for a database table, and string slices for logs. Each attack level is paired with a detector or fix (38 after 36, 40 and 42 after the XSS and SQL injection tricks, 46 for brute force).
 
-Levels 47-53 (Robot Workshop) do the same for area 8 of the roadmap, AI and LLM security. Bolt, the helper bot, is a toy function inside each program; no level calls a real AI model. The prompt injection level (47) is followed by its detector (48) and the trick that dodges it, with the fix (49); the other levels are guards: a key scrubber, an agent tool gate, a model file hash check and a token budget.
+Levels 47-55 (Robot Workshop) do the same for area 8 of the roadmap, AI and LLM security. Bolt, the helper bot, is a toy function inside each program; no level calls a real AI model. The prompt injection level (47) is followed by its detector (48) and the trick that dodges it, with the fix (49); the other levels are guards: a key scrubber, an agent tool gate, a model file hash check and a token budget. Levels 54 and 55 are the data-only core of Track B tools B3 (canary leak detector) and B9 (multi-tenant retrieval tester).
 
 Every level is one Markdown file in `internal/game/levels/`, named `NN-title.md`
 (for example `07-the-berry-basket.md`). A header between `---` lines holds
@@ -312,6 +314,18 @@ Browser (github.io) ──fetch /api/leaderboard, /api/score, /api/leave──�
 - On the local server, each program may use 2 CPU cores (`GOMAXPROCS`), and on Linux and macOS 1 GB of address space and 10 s of CPU time (set with `ulimit` by `sh` just before the program starts, because Go's standard library can't limit a child process on its own). A program that runs out of memory gets a beginner tip, in both runners.
 - These limits are still not a sandbox. Public hosting needs a container or VM with no network, CPU and memory limits, and a read-only file system.
 
+### 8.8 Track B AI security lab (`cmd/ailab`)
+
+A separate command, never built into the game server or the Render image. Lab/CTF only.
+
+- `internal/ailab` holds the demo (B0), the shared scope guard, detectors and the ten tools (B1-B10); `cmd/ailab` is a thin CLI with one subcommand per tool. Standard library only.
+- B0 serves the same features twice: open at `/ai/` and with every guard on at `/ai/guarded/`. Routes: `POST chat`, `docs`, `summarize`, `ask`, `agent`, `render`; `GET usage`.
+- The model is behind the `LLMClient` interface: `MockModel` (two toy personas, `toy-parrot-1` and `toy-owl-2`, with deliberate weak spots) or `OllamaClient` for a model the user runs on 127.0.0.1.
+- Scope: the server only listens on 127.0.0.1 or ::1 (`CheckListenAddr`); every tool and the Ollama client accept only those two literal addresses (`CheckTarget`), with no proxy, no redirects and a dialer that re-checks the address.
+- Limits: request bodies 16 KB, 200 documents of 4 KB, guarded output cap 100 tokens and 2,000 tokens per tenant, tools paced to 20 requests a second, at most 200 payloads, 20 meter requests per endpoint and 500 judge items.
+- All lab secrets are fake. `send_message` in the toy agent only writes to an in-memory outbox.
+- `internal/ailab/ailab_test.go` runs every tool against the demo on a loopback test server: each weakness must show on `/ai` and be stopped on `/ai/guarded`, and out-of-scope targets must be refused.
+
 ## 9. Quality bar
 
 - `gofmt -l .` prints nothing, and `go vet ./...` and `go test ./...` pass (level structure, every solution passes and every starter fails in both runners, unsafe imports rejected, compile, panic and timeout handling, API, embedded files).
@@ -329,4 +343,4 @@ Browser (github.io) ──fetch /api/leaderboard, /api/score, /api/leave──�
 - Teacher mode: a class code and exported progress.
 - A hardened server runner that runs player programs in a container.
 - A screen reader pass on the code editor.
-- After the game: `docs/SECURITY-ROADMAP.md` lists 88 Go exercises for security tools in eight areas (the eighth is AI and LLM security), each area with detector exercises, practised only in a legal lab or CTF. The exercises that work on data alone became levels 34-53; the ones that need a real network, files or outside tools stay a reading list.
+- After the game: `docs/SECURITY-ROADMAP.md` lists 88 Go exercises for security tools in eight areas (the eighth is AI and LLM security), each area with detector exercises, practised only in a legal lab or CTF, plus Track B in area 8 (the `cmd/ailab` lab, section 8.8). The exercises that work on data alone became levels 34-55; the ones that need a real network, files or outside tools stay a reading list.

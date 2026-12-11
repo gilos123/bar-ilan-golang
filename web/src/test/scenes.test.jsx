@@ -19,8 +19,8 @@ describe("level scenes", () => {
     }
   });
 
-  it("puts the AI security levels 47-53 in the Robot Workshop", () => {
-    for (let id = 47; id <= 53; id++) {
+  it("puts the AI security levels 47-55 in the Robot Workshop", () => {
+    for (let id = 47; id <= 55; id++) {
       expect(themes[id]?.props).toBeTruthy();
       expect(themes[id].y).toBeGreaterThan(2440);
       expect(themes[id].dark).toBe(true);
@@ -28,5 +28,19 @@ describe("level scenes", () => {
       expect(container.querySelector(".bolt")).not.toBeNull();
       unmount();
     }
+  });
+
+  it("draws its own scene for the Track B levels 54 and 55", () => {
+    const html = (id) => {
+      const { container, unmount } = render(<LevelScene theme={themes[id]} />);
+      const out = container.innerHTML;
+      unmount();
+      return out;
+    };
+    expect(themes[54].props).toBe("canary");
+    expect(themes[55].props).toBe("tenantwall");
+    expect(html(54)).not.toBe(html(53));
+    expect(html(55)).not.toBe(html(53));
+    expect(html(54)).not.toBe(html(55));
   });
 });

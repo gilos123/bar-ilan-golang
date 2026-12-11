@@ -255,7 +255,7 @@ export default function WorldMap({ levels, progress, nextId, gopherAt, onPlay, o
             <circle key={`st${i}`} className="twinkle" style={{ animationDelay: `${(i % 4) * 0.5}s` }} cx={x} cy={y} r="2" fill="#fff" />
           ))}
 
-          {/* the Robot Workshop below the Citadel: the AI security levels (47-53) */}
+          {/* the Robot Workshop below the Citadel: the AI security levels (47-55) */}
           <path d="M0 2440 Q250 2410 500 2445 T1000 2430 L1000 2900 L0 2900 Z" fill="#3a3358" />
           <path d="M0 2440 Q250 2410 500 2445 T1000 2430" fill="none" stroke="#8a7fd0" strokeWidth="5" opacity=".7" />
           <path d="M0 2700 Q300 2670 600 2705 T1000 2690 L1000 2900 L0 2900 Z" fill="#312b4c" />

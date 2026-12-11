@@ -13,7 +13,8 @@ https://gilos123.github.io/bar-ilan-golang/.
 - The GitHub Pages build runs player code in the browser instead, with the yaegi interpreter compiled to WebAssembly (`cmd/gqwasm`).
 - An opt-in leaderboard is served by the same Go server, hosted on Render (`render.yaml`), which stores players in Supabase Postgres. The browser never talks to the database.
 - Levels 34-46 (the Signal Citadel) teach security tools from `docs/SECURITY-ROADMAP.md`. Their targets (lab server, database table, logs, files) are sample data inside each program, because neither runner allows network or file access. Keep it that way, and pair each attack level with a detector or a fix.
-- Levels 47-53 (the Robot Workshop) teach AI security from area 8 of the roadmap. Bolt, the AI helper, is a toy function in each program; never call a real model from a level.
+- Levels 47-55 (the Robot Workshop) teach AI security from area 8 of the roadmap. Bolt, the AI helper, is a toy function in each program; never call a real model from a level.
+- `cmd/ailab` and `internal/ailab` are the Track B AI lab (roadmap area 8): a deliberately weak demo AI and ten tools. Lab/CTF only: keep the 127.0.0.1/::1 scope guard (`CheckTarget`, `CheckListenAddr`) in every tool, no third-party model or service (toy model or the user's own Ollama on 127.0.0.1), fake secrets only, and an open vs guarded result for every tool. Never wire it into the game server.
 
 ## Commands
 
@@ -26,6 +27,7 @@ cd web && npm install && npm run build # rebuild the front end into ../static
 cd web && npm run dev                  # front-end dev server on :5173 (needs `go run .` on :8080)
 cd web && npm test                     # front-end tests (Vitest + jsdom, in web/src/test/)
 scripts/build-pages.sh                 # build the GitHub Pages site into dist-pages/
+go run ./cmd/ailab serve               # Track B AI lab on 127.0.0.1:8090; tools: go run ./cmd/ailab <tool>
 go generate ./cmd/gqwasm/symbols       # regenerate interpreter symbols after changing the allowlist
 psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (needs anon/authenticated/service_role roles, see README)
 ```
