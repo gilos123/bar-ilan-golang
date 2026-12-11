@@ -1,9 +1,10 @@
-// Where each level sits on the world map (in a 1000 x 2420 viewBox) and how its scene looks.
+// Where each level sits on the world map (in a 1000 x 2900 viewBox) and how its scene looks.
 // Levels 1-10 are in the green valley at the top (y < 640). Levels 11-22 continue
 // south into the Autumn Lands, levels 23-33 along the Starlight Coast and its islands, and the security
-// levels 34-46 in the Signal Citadel across the sea (y > 1740). `dark: true` gives a level scene a night sky.
+// levels 34-46 in the Signal Citadel across the sea (y > 1740), and the AI security levels 47-53 in the
+// Robot Workshop below it (y > 2440). `dark: true` gives a level scene a night sky.
 export const MAP_W = 1000;
-export const MAP_H = 2420;
+export const MAP_H = 2900;
 
 export const themes = {
   1: { place: "The Burrow", x: 95, y: 548, sky: ["#ffd9a8", "#ffeccf"], ground: "#a8744a", props: "burrow" },
@@ -52,6 +53,13 @@ export const themes = {
   44: { place: "Key Forge", x: 680, y: 2280, sky: ["#2a1b30", "#6a3b5a"], ground: "#4a4050", props: "forge", dark: true },
   45: { place: "Byte Archive", x: 470, y: 2240, sky: ["#1b2340", "#3b4a78"], ground: "#4a5670", props: "magic", dark: true },
   46: { place: "Night Watch Keep", x: 250, y: 2300, sky: ["#0c1226", "#28305c"], ground: "#2f3a52", props: "nightwatch", dark: true },
+  47: { place: "Reading Room", x: 120, y: 2520, sky: ["#1d1838", "#4a3a7a"], ground: "#4b4166", props: "sneaky", dark: true },
+  48: { place: "Guard Desk", x: 330, y: 2580, sky: ["#1d1838", "#4a3a7a"], ground: "#4b4166", props: "promptguard", dark: true },
+  49: { place: "Ink Room", x: 550, y: 2530, sky: ["#161433", "#3a3270"], ground: "#433a5c", props: "ink", dark: true },
+  50: { place: "Key Locker", x: 770, y: 2580, sky: ["#1d1838", "#4a3a7a"], ground: "#4b4166", props: "scrubber", dark: true },
+  51: { place: "Tool Shed", x: 900, y: 2710, sky: ["#1d1838", "#4a3a7a"], ground: "#4b4166", props: "toolgate", dark: true },
+  52: { place: "Model Vault", x: 680, y: 2790, sky: ["#161433", "#3a3270"], ground: "#433a5c", props: "modelseal", dark: true },
+  53: { place: "Power Meter", x: 430, y: 2810, sky: ["#100e26", "#2e2860"], ground: "#3a3252", props: "tokens", dark: true },
 };
 
 export function themeFor(id) {

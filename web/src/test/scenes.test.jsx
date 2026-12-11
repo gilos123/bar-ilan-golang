@@ -18,4 +18,15 @@ describe("level scenes", () => {
       expect(themes[id].y).toBeGreaterThan(1740);
     }
   });
+
+  it("puts the AI security levels 47-53 in the Robot Workshop", () => {
+    for (let id = 47; id <= 53; id++) {
+      expect(themes[id]?.props).toBeTruthy();
+      expect(themes[id].y).toBeGreaterThan(2440);
+      expect(themes[id].dark).toBe(true);
+      const { container, unmount } = render(<LevelScene theme={themes[id]} />);
+      expect(container.querySelector(".bolt")).not.toBeNull();
+      unmount();
+    }
+  });
 });
