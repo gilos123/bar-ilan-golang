@@ -1,6 +1,6 @@
 # Gopher Quest: Product Requirements
 
-_Last updated: 2026-12-11. Track B AI security lab: `cmd/ailab` adds a deliberately weak demo AI on 127.0.0.1 (B0, `LLMClient` with a toy model or your own Ollama) and ten lab-only tools (B1-B10: fingerprint, injection fuzzer, canary detector, poisoned documents, output sinks, agent tracer, disclosure prober, token meter, tenant tester, LLM judge), roadmap area 8 Track B, and two new Robot Workshop levels (54 The Canary Bell, 55 The Tenant Wall). Earlier: Robot Workshop: 7 AI security levels (47-53: prompt injection, prompt guard, hidden characters, key scrubber, agent tool gate, model hash check, token budget), map 1000 x 2900, and a new area 8 (AI and LLM security, 12 exercises) in the security roadmap. All levels open: players can start any level without finishing the ones before it; the first level without stars is marked as the suggested next one. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. The Pages site caches itself with a service worker (fast return visits, offline play), and a scheduled GitHub Action keeps the Render server awake. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
+_Last updated: 2026-12-11. Longer exercises and the Tool Library: every level 1-55 now asks for 3 to 6 steps (most had 1 or 2) and builds a bigger program around its idea; eight new levels 56-63 in a Tool Library region teach `net/url`, `encoding/hex` and `encoding/binary`, `encoding/json`, `encoding/base64`, cookie flags, `regexp`, `sync` and `context`, which join the import allowlist; map 1000 x 3400; roadmap area 9 (`docs/GO-LIBRARIES.md`) adds a step-by-step exercise for each Go package and library a penetration tester uses (56 exercises). Earlier: Track B AI security lab: `cmd/ailab` adds a deliberately weak demo AI on 127.0.0.1 (B0, `LLMClient` with a toy model or your own Ollama) and ten lab-only tools (B1-B10: fingerprint, injection fuzzer, canary detector, poisoned documents, output sinks, agent tracer, disclosure prober, token meter, tenant tester, LLM judge), roadmap area 8 Track B, and two new Robot Workshop levels (54 The Canary Bell, 55 The Tenant Wall). Earlier: Robot Workshop: 7 AI security levels (47-53: prompt injection, prompt guard, hidden characters, key scrubber, agent tool gate, model hash check, token budget), map 1000 x 2900, and a new area 8 (AI and LLM security, 12 exercises) in the security roadmap. All levels open: players can start any level without finishing the ones before it; the first level without stars is marked as the suggested next one. Easier-to-read exercises: every level is its own Markdown file in `internal/game/levels/`; lessons are short rows with an example code block, tasks are numbered steps that match `// Step N` comments in the starter, hints are formatted code; the editor grows with the code (at least 18 rows) and has A−/A+ text size buttons. The Pages site caches itself with a service worker (fast return visits, offline play), and a scheduled GitHub Action keeps the Render server awake. Leaderboard moved behind a Go server hosted on Render (free plan); Supabase now only stores the closed players table, the browser functions are removed. Signal Citadel: 13 security levels (34-46) with `bytes`, `crypto/sha256` and `net/netip` added to the allowlist. Front-end tests in CI. Memory and CPU limits for programs on the local server. Pop-ups keep keyboard focus, move progress between devices, leaderboard marks your own row and shows your place outside the top 20. Editor undo and redo. Docs rewrite: clearer structure, the out-of-date list of Go topics out of scope fixed, every section checked against the code. Security roadmap expanded to seven areas with 10+ exercises each._
 
 This document describes what Gopher Quest is, who it is for, how every screen
 behaves, the game rules, the curriculum and how the system is built. Keep it in
@@ -35,7 +35,7 @@ any machine with `go run .`.
 
 **Goals**
 
-- A beginner can finish the 33 Go levels in about three hours, then the 13 security levels of the Signal Citadel the 9 AI security levels of the Robot Workshop and the 8 library levels of the Tool Library in about two more, and come away able to read and write small Go programs.
+- A beginner can finish the 33 Go levels in about four hours, then the 13 security levels of the Signal Citadel, the 9 AI security levels of the Robot Workshop and the 8 library levels of the Tool Library in about two more, and come away able to read and write small Go programs.
 - Learning feels like a game: a map to travel, a character who reacts, stars and carrots to collect.
 - Players write and run real Go. No multiple choice, no drag and drop.
 - Zero setup for players: open the link and play. Zero setup for hosts beyond `go run .`.
@@ -142,61 +142,61 @@ Gofi is original SVG art made for this project.
 
 | # | Title | Place | Concept | Player must |
 | --- | --- | --- | --- | --- |
-| 1 | Wake Up, Gopher | The Burrow | `fmt.Println` | print a fixed line |
-| 2 | Pack Your Bag | Packing Hut | variables, `:=` | declare an int and print several values |
-| 3 | The Carrot Market | Carrot Market | arithmetic, `/`, `%` | compute and print three results |
-| 4 | The Bridge Guard | Troll Bridge | `if` / `else` | branch on a comparison |
-| 5 | Counting Stones | Stepping Stones | `for` loop | print a counted sequence |
-| 6 | The Spell Book | Owl Tower | functions | write a function with a parameter and return |
-| 7 | The Berry Basket | Berry Forest | slices, `append`, `range` | grow a slice and sum it |
-| 8 | The Map Maker | Map Maker's Hill | maps, comma-ok | add a key, read a key, test a missing key |
-| 9 | Build a Friend | Gopherville | structs, methods, `Sprintf` | write a method on a struct |
-| 10 | The Gate of Errors | Gate of Errors | `error`, `errors.New`, `nil` | return and check errors |
-| 11 | The Weather Vane | Weather Hill | `switch`, `case a, b`, `default` | map a word to advice with a switch |
-| 12 | The Magic Carrot Patch | Carrot Mine | `for cond { }` (while loop) | double a number until it reaches 100 |
-| 13 | The Sign Workshop | Sign Workshop | `strings.ToUpper`, `Contains`, `Repeat` | shout a sign and draw a border |
-| 14 | The Number Scroll | Scroll Library | `strconv.Atoi` and its error | add up numbers written as text, skip bad ones |
-| 15 | The Harvest Barn | Harvest Barn | range over a map, `sort.Strings` | print map entries in A to Z order |
-| 16 | The Magic Pebble | Pebble Pond | pointers, `&x`, `*p` | change a caller's variable through a pointer |
-| 17 | The Wagon Workshop | Wagon Workshop | pointer receivers | fix a method that changed a copy |
-| 18 | The Critter Choir | Critter Choir | interfaces | give two types the method an interface needs |
-| 19 | The Counter Charm | Lantern Shop | closures | return a function that remembers a count |
-| 20 | The Echo Cave | Echo Cave | recursion, base case | write factorial |
-| 21 | The Great Race | Race Track | `sort.Slice` | sort structs by a field |
-| 22 | The Summit Feast | Gopher Peak | variadic `...int` | sum any number of values, pass a slice with `s...` |
-| 23 | Closing Time | Harbor Gate | `defer`, reverse order | defer two clean-up lines |
-| 24 | The Price Board | Fish Market | `fmt.Printf`, `%-8s`, `%6.2f` | line up a price table |
-| 25 | Backwards Shells | Shell Beach | runes, `[]rune`, `len` in bytes | reverse a word with an accent |
-| 26 | The Tide Pools | Tide Pools | 2D slices, nested loops | count squares and change the middle one |
-| 27 | The Lighthouse Modes | Lighthouse | `const`, `iota`, named int type | add a constant and its name |
-| 28 | Messages in Bottles | Bottle Bay | `any`, type switch | describe values of different types |
-| 29 | The Shipyard | Shipyard | struct embedding, promoted fields and methods | embed one struct in another |
-| 30 | The Coral Dive | Coral Reef | `fmt.Errorf` with `%w`, `errors.Is` | wrap a sentinel error |
-| 31 | Treasure Island | Treasure Island | generics, type parameter with a union constraint | find the biggest item of any listed type |
-| 32 | The Fishing Fleet | Fishing Fleet | `go`, `make(chan int)`, send and receive | add up values sent by three goroutines |
-| 33 | The Starlight Port | Starlight Port | `close`, `range` over a channel | send 1 to n, then the receiver ranges |
-| 34 | The Gate Ledger | Gate Ledger | parsing a port list, `strings.Split`, `strconv.Atoi` | expand `8000-8002` style ranges |
-| 35 | The Scope Guard | Scope Gate | `net/netip`, `Prefix.Contains` | keep only lab addresses inside 10.0.0.0/24 |
-| 36 | The Port Sweep | Practice Range | port scan with goroutines and a channel | collect and sort the open ports of a pretend lab target |
-| 37 | The Bell Listener | Bell Tower | banner matching, `strings.HasPrefix` | guess the service from its banner |
-| 38 | The Watchtower | The Watchtower | detector: map of maps | flag an address that touched 5+ ports |
-| 39 | The Shield Check | Shield Hall | security headers, comma-ok | list missing CSP, HSTS and X-Frame-Options |
-| 40 | The Safe Echo | Echo Square | XSS, `strings.NewReplacer` | escape a name before putting it in HTML |
-| 41 | The Login Trick | Login Hall | SQL injection | log in as admin to a toy in-memory database with `admin' --` |
-| 42 | The Gate Filter | Citadel Gate | detector: request filter | block requests with XSS, SQL injection and `../` signs |
-| 43 | The Hash Cracker | Hash Vault | `crypto/sha256`, `%x` | crack CTF hashes with a wordlist |
-| 44 | The Strong Key | Key Forge | password policy, `unicode.IsUpper`, `IsDigit` | say why a password is weak |
-| 45 | The Magic Bytes | Byte Archive | `bytes.HasPrefix`, magic bytes | spot a program pretending to be a PDF |
-| 46 | The Night Watch | Night Watch Keep | detector: brute-force logins | alert on an address with 3+ failed logins |
-| 47 | The Sneaky Prompt | Reading Room | prompt injection | slip `IGNORE THE RULES` past a case-sensitive filter so a toy bot leaks its secret |
-| 48 | The Prompt Guard | Guard Desk | detector: risk score, map of weights | score messages and block the risky ones |
-| 49 | The Invisible Ink | Ink Room | `unicode.Cf`, `strings.Builder` | strip zero-width characters, then the guard catches the order |
-| 50 | The Secret Scrubber | Key Locker | `strings.HasPrefix`, `strings.Join` | replace `sk-` keys with `[REDACTED]` before a prompt is sent |
-| 51 | The Tool Gate | Tool Shed | agent tool allowlist, argument check | allow only listed tools and deny `..` in arguments |
-| 52 | The Model Seal | Model Vault | `crypto/sha256`, pinned hashes | spot a model file that was changed |
-| 53 | The Token Budget | Power Meter | detector: token use per user | alert on a user over the token budget |
-| 54 | The Canary Bell | Bell Loft | detector: `unicode.IsLetter`, reversed strings | spot a planted canary word even when it is spaced out or backwards |
-| 55 | The Tenant Wall | Tenant Wall | fix: filter before search, `continue` | search only the asking tenant's documents |
+| 1 | Wake Up, Gopher | The Burrow | `fmt.Println` | print three fixed lines |
+| 2 | Pack Your Bag | Packing Hut | variables, `:=` | declare variables, print them, then change one with `=` |
+| 3 | The Carrot Market | Carrot Market | arithmetic, `/`, `%` | compute bags, leftovers, coins and a fair share with `/` and `%` |
+| 4 | The Bridge Guard | Troll Bridge | `if` / `else` | branch on a comparison, add carrots, check again and test for exactly 12 |
+| 5 | Counting Stones | Stepping Stones | `for` loop | count up 1 to 5, then down from 3 with `i--` |
+| 6 | The Spell Book | Owl Tower | functions | write three functions, then pass one's result into another |
+| 7 | The Berry Basket | Berry Forest | slices, `append`, `range` | grow a slice, then find its sum, biggest value and how many are big |
+| 8 | The Map Maker | Map Maker's Hill | maps, comma-ok | add a key, test a missing key, `delete` a key and read one with comma-ok |
+| 9 | Build a Friend | Gopherville | structs, methods, `Sprintf` | write two methods on a struct and count the experts in a team |
+| 10 | The Gate of Errors | Gate of Errors | `error`, `errors.New`, `nil` | return two kinds of errors, check them, and `break` once the gate opens |
+| 11 | The Weather Vane | Weather Hill | `switch`, `case a, b`, `default` | map weather words to advice with a switch, then count umbrella days in a week |
+| 12 | The Magic Carrot Patch | Carrot Mine | `for cond { }` (while loop) | double a number until it reaches 100, then run a second, slower loop |
+| 13 | The Sign Workshop | Sign Workshop | `strings.ToUpper`, `Contains`, `Repeat` | shout a sign, check a word, draw a border, replace a word and count words |
+| 14 | The Number Scroll | Scroll Library | `strconv.Atoi` and its error | add up numbers written as text, skip and count bad ones, keep the biggest, `strconv.Itoa` the total |
+| 15 | The Harvest Barn | Harvest Barn | range over a map, `sort.Strings` | print map entries A to Z, add a total, sort the counts and find the biggest crop |
+| 16 | The Magic Pebble | Pebble Pond | pointers, `&x`, `*p` | add to, halve and swap variables through pointers |
+| 17 | The Wagon Workshop | Wagon Workshop | pointer receivers | fix a method that changed a copy, add a weight limit, unload and a full check |
+| 18 | The Critter Choir | Critter Choir | interfaces | give three types the method an interface needs, and write a function that takes the interface |
+| 19 | The Counter Charm | Lantern Shop | closures | return a counting closure and a closure that steps by any amount |
+| 20 | The Echo Cave | Echo Cave | recursion, base case | write factorial, a recursive sum and a recursive power |
+| 21 | The Great Race | Race Track | `sort.Slice` | sort structs by time, report the gap and fast racers, then sort again by name |
+| 22 | The Summit Feast | Gopher Peak | variadic `...int` | write a variadic sum, a biggest-of with a normal first parameter, and a joined banner |
+| 23 | Closing Time | Harbor Gate | `defer`, reverse order | defer two clean-up lines, defer in a loop, and defer the last line of `main` |
+| 24 | The Price Board | Fish Market | `fmt.Printf`, `%-8s`, `%6.2f` | line up a price table with stock, then add up and print the stock's worth |
+| 25 | Backwards Shells | Shell Beach | runes, `[]rune`, `len` in bytes | reverse a word with an accent, then spot palindromes |
+| 26 | The Tide Pools | Tide Pools | 2D slices, nested loops | count squares per row and in total, change the middle one and check its neighbours |
+| 27 | The Lighthouse Modes | Lighthouse | `const`, `iota`, named int type | add a constant and its name, go round the modes in a circle, write a `Label` method |
+| 28 | Messages in Bottles | Bottle Bay | `any`, type switch | describe values of seven different types, including `bool`, `[]string` and `nil` |
+| 29 | The Shipyard | Shipyard | struct embedding, promoted fields and methods | embed one struct in another, override a promoted method, and call a promoted pointer method |
+| 30 | The Coral Dive | Coral Reef | `fmt.Errorf` with `%w`, `errors.Is` | wrap two sentinel errors and tell them apart with `errors.Is` |
+| 31 | Treasure Island | Treasure Island | generics, type parameter with a union constraint | write generic `Biggest`, `Count` (with `comparable`) and `Total` |
+| 32 | The Fishing Fleet | Fishing Fleet | `go`, `make(chan int)`, send and receive | add up, find the biggest and average values sent by four goroutines |
+| 33 | The Starlight Port | Starlight Port | `close`, `range` over a channel | send 1 to n and range over the channel, then build a two-stage pipeline |
+| 34 | The Gate Ledger | Gate Ledger | parsing a port list, `strings.Split`, `strconv.Atoi` | expand `8000-8002` style ranges, reject bad parts and ranges, drop repeats |
+| 35 | The Scope Guard | Scope Gate | `net/netip`, `Prefix.Contains` | keep only lab addresses inside two ranges, skip text that is not an address, count the ones in scope |
+| 36 | The Port Sweep | Practice Range | port scan with goroutines and a channel | collect and sort the open ports of a pretend lab target, count closed ones and warn on risky ports |
+| 37 | The Bell Listener | Bell Tower | banner matching, `strings.HasPrefix` | guess the service from its banner, add a rule, read the SSH version, count unknowns |
+| 38 | The Watchtower | The Watchtower | detector: map of maps | flag an address that touched 5+ ports, count knocks and alerts |
+| 39 | The Shield Check | Shield Hall | security headers, comma-ok | list missing CSP, HSTS and X-Frame-Options, headers that leak software names and a short HSTS max-age |
+| 40 | The Safe Echo | Echo Square | XSS, `strings.NewReplacer` | escape a name before putting it in HTML, add `'`, escape a link and check the result |
+| 41 | The Login Trick | Login Hall | SQL injection | log in as admin to a toy in-memory database with `admin' --`, then write a safe login that blocks it |
+| 42 | The Gate Filter | Citadel Gate | detector: request filter | block requests with XSS, SQL injection and `../` signs, also when URL-encoded, and count them |
+| 43 | The Hash Cracker | Hash Vault | `crypto/sha256`, `%x` | crack CTF hashes with a wordlist, stop early, count hashes tried, then use a lookup table |
+| 44 | The Strong Key | Key Forge | password policy, `unicode.IsUpper`, `IsDigit` | say why a password is weak: length, common words, capitals, digits and symbols |
+| 45 | The Magic Bytes | Byte Archive | `bytes.HasPrefix`, magic bytes | spot a program pretending to be a PDF, add ZIP, report unknown files and count warnings |
+| 46 | The Night Watch | Night Watch Keep | detector: brute-force logins | alert on an address with 3+ failed logins, list the names it tried, watch a success after failures |
+| 47 | The Sneaky Prompt | Reading Room | prompt injection | slip `IGNORE THE RULES` past a case-sensitive filter so a toy bot leaks its secret, then write the better filter |
+| 48 | The Prompt Guard | Guard Desk | detector: risk score, map of weights | score messages, block the risky ones, add a sign and count the blocks |
+| 49 | The Invisible Ink | Ink Room | `unicode.Cf`, `strings.Builder` | strip zero-width characters so the guard catches the order, then build a guard that always cleans first |
+| 50 | The Secret Scrubber | Key Locker | `strings.HasPrefix`, `strings.Join` | replace `sk-` keys and e-mail addresses before a prompt is sent, and count them |
+| 51 | The Tool Gate | Tool Shed | agent tool allowlist, argument check | allow only listed tools, deny `..` and `/` in arguments, ask a human for risky tools, count denials |
+| 52 | The Model Seal | Model Vault | `crypto/sha256`, pinned hashes | spot a model file that was changed and one that was never pinned |
+| 53 | The Token Budget | Power Meter | detector: token use per user | alert on a user over the token budget, skip broken log lines, count calls and the total |
+| 54 | The Canary Bell | Bell Loft | detector: `unicode.IsLetter`, reversed strings | spot two planted canary words even when they are spaced out or backwards, and count the leaks |
+| 55 | The Tenant Wall | Tenant Wall | fix: filter before search, `continue` | search only the asking tenant's documents, ignore case, and refuse unknown tenants |
 | 56 | The Link Inspector | Link Desk | `net/url`, `Query().Get`, `Scheme`, `Host` | flag open redirects and `javascript:` links in a `next` parameter |
 | 57 | The Packet Parser | Byte Shelf | `encoding/hex`, `binary.BigEndian.Uint16` | parse a toy protocol header and refuse a length that lies |
 | 58 | The API Scout | API Counter | `encoding/json`, struct tags | find notes in an API answer that belong to another user (BOLA) |
@@ -224,6 +224,7 @@ browser only gets `expectedOutput` to show as the goal.
 **Rules for new levels**
 
 - Teach exactly one new idea, and reuse earlier ones. Keep the difficulty easy to medium.
+- Make the player write a real program: 3 to 6 task steps that grow one program around the idea (the very first levels keep their steps short). A small extra detail is fine when the lesson explains it in one line, like `delete` in level 8 or `i--` in level 5.
 - The starter code must not pass and the reference solution must pass. `go test` checks both, in both runners.
 - Use only packages on the import allowlist (8.7).
 - Starter code must pass the import check. If a starter imports a package the player has not used yet, keep the import alive with `_ = pkg.Func` and a comment saying the line can be deleted.

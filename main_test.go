@@ -81,7 +81,7 @@ func TestRunEndpoint(t *testing.T) {
 		return rec, r
 	}
 
-	_, r := post(newServer(fakeRunner{out: "Hello, Gopher!\n"}), `{"level":1,"code":"x"}`)
+	_, r := post(newServer(fakeRunner{out: game.Levels[0].Expected}), `{"level":1,"code":"x"}`)
 	if !r.Passed {
 		t.Error("correct output did not pass")
 	}

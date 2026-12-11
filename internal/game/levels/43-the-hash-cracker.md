@@ -6,7 +6,7 @@ concept: SHA-256 hashes
 
 # Story
 
-A practice challenge at the Citadel hands Gofi three password hashes. The prize: recover the passwords with a wordlist of common ones.
+A practice challenge at the Citadel hands Gofi three password hashes. The prize: recover the passwords with a wordlist of common ones, then see how a ready-made table makes it even faster.
 
 # Lesson
 
@@ -16,6 +16,8 @@ A hash turns text into a fixed fingerprint.
 - So crackers guess: hash every word in a wordlist and compare.
 - This is why short, common passwords fall fast, and why real systems use slow hashes such as bcrypt.
 
+- A table from hash to word, made once, cracks any unsalted hash with one lookup. A random salt added to each password makes such tables useless.
+
 ```go
 sum := sha256.Sum256([]byte("hi"))
 fmt.Printf("%x\n", sum) // the hash as hex text
@@ -24,11 +26,33 @@ fmt.Printf("%x\n", sum) // the hash as hex text
 # Task
 
 1. Finish `hashOf`: return the SHA-256 of `pw` as hex text.
+2. In the inner loop, `break` as soon as the guess is found, so no more hashes are wasted.
+3. Add one to `tried` for every hash you compute, and print `Tried <n> hashes` after the users.
+4. Build `table`: for every word in the wordlist, set `table[hashOf(word)] = word`. Then print `Table lookup: dora ->` and `table[stored["dora"]]`.
 
 # Hint
 
 ```go
-return fmt.Sprintf("%x", sha256.Sum256([]byte(pw)))
+func hashOf(pw string) string {
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(pw)))
+}
+```
+
+```go
+for _, guess := range wordlist {
+	tried++
+	if hashOf(guess) == stored[user] {
+		found = guess
+		break
+	}
+}
+```
+
+```go
+for _, w := range wordlist {
+	table[hashOf(w)] = w
+}
+fmt.Println("Table lookup: dora ->", table[stored["dora"]])
 ```
 
 # Starter
@@ -57,11 +81,14 @@ func hashOf(pw string) string {
 }
 
 func main() {
+	tried := 0
 	for _, user := range []string{"alice", "bob", "dora"} {
 		found := ""
 		for _, guess := range wordlist {
+			// Step 3: count this hash in tried
 			if hashOf(guess) == stored[user] {
 				found = guess
+				// Step 2: stop looking once it is found
 			}
 		}
 		if found != "" {
@@ -70,6 +97,11 @@ func main() {
 			fmt.Println(user, "-> not in the wordlist")
 		}
 	}
+	fmt.Println("Tried", tried, "hashes")
+
+	table := map[string]string{}
+	// Step 4: fill table and look up dora's hash
+	_ = table // you can delete this line
 }
 ```
 
@@ -97,11 +129,14 @@ func hashOf(pw string) string {
 }
 
 func main() {
+	tried := 0
 	for _, user := range []string{"alice", "bob", "dora"} {
 		found := ""
 		for _, guess := range wordlist {
+			tried++
 			if hashOf(guess) == stored[user] {
 				found = guess
+				break
 			}
 		}
 		if found != "" {
@@ -110,6 +145,13 @@ func main() {
 			fmt.Println(user, "-> not in the wordlist")
 		}
 	}
+	fmt.Println("Tried", tried, "hashes")
+
+	table := map[string]string{}
+	for _, w := range wordlist {
+		table[hashOf(w)] = w
+	}
+	fmt.Println("Table lookup: dora ->", table[stored["dora"]])
 }
 ```
 
@@ -119,4 +161,6 @@ func main() {
 alice -> not in the wordlist
 bob -> carrot123
 dora -> password
+Tried 10 hashes
+Table lookup: dora -> password
 ```
