@@ -15,6 +15,7 @@ https://gilos123.github.io/bar-ilan-golang/.
 - Levels 34-46 (the Signal Citadel) teach security tools from `docs/SECURITY-ROADMAP.md`. Their targets (lab server, database table, logs, files) are sample data inside each program, because neither runner allows network or file access. Keep it that way, and pair each attack level with a detector or a fix.
 - Levels 47-55 (the Robot Workshop) teach AI security from area 8 of the roadmap. Bolt, the AI helper, is a toy function in each program; never call a real model from a level.
 - Levels 56-63 (the Tool Library) teach one Go package each from area 9 (`docs/GO-LIBRARIES.md`), with sample data only. Every network or web exercise in area 9 must call the scope guard and fail closed outside 127.0.0.1, ::1 and the lab ranges; no credential lists or uncapped request loops.
+- `docs/GO-PENTEST-LESSON.md` is a reading lesson on penetration testing with Go, with sources and a "what was checked" list; its code is `cmd/pentestlesson` and `internal/pentestlesson`. Keep the scope guard (127.0.0.0/8, ::1 and private `-lab` ranges only, no host names) before every connection, the 100-port cap and the weak vs fixed lab app, and keep the code excerpts in the lesson in step with the code. Never wire it into the game server.
 - `cmd/ailab` and `internal/ailab` are the Track B AI lab (roadmap area 8): a deliberately weak demo AI and ten tools. Lab/CTF only: keep the 127.0.0.1/::1 scope guard (`CheckTarget`, `CheckListenAddr`) in every tool, no third-party model or service (toy model or the user's own Ollama on 127.0.0.1), fake secrets only, and an open vs guarded result for every tool. Never wire it into the game server.
 
 ## Commands
@@ -29,6 +30,7 @@ cd web && npm run dev                  # front-end dev server on :5173 (needs `g
 cd web && npm test                     # front-end tests (Vitest + jsdom, in web/src/test/)
 scripts/build-pages.sh                 # build the GitHub Pages site into dist-pages/
 go run ./cmd/ailab serve               # Track B AI lab on 127.0.0.1:8090; tools: go run ./cmd/ailab <tool>
+go run ./cmd/pentestlesson demo        # pentest lesson worked example, all on 127.0.0.1
 go generate ./cmd/gqwasm/symbols       # regenerate interpreter symbols after changing the allowlist
 psql -f supabase/schema.sql && psql -f supabase/test.sql   # database checks (needs anon/authenticated/service_role roles, see README)
 ```
