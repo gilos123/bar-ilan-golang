@@ -164,6 +164,41 @@ function Screen({ x, y, lines, color = "#7fe3ff" }) {
   );
 }
 
+// The back wall of the Robot Workshop (levels 47-53): panels, pipes and a slow gear.
+function WorkshopWall() {
+  return (
+    <g stroke="#100e26" strokeWidth="3">
+      <rect x="0" y="120" width="600" height="80" fill="#3a3358" />
+      {[0, 100, 200, 300, 400, 500].map((x) => (
+        <rect key={x} x={x + 8} y="128" width="84" height="64" rx="4" fill="#453d68" />
+      ))}
+      <path d="M0 116 H600" stroke="#8a7fd0" strokeWidth="6" />
+      <g transform="translate(70 92)">
+        <circle r="22" fill="#8a7fd0" />
+        <circle r="8" fill="#3a3358" />
+      </g>
+      <circle cx="540" cy="100" r="6" fill="#7fe3ff" strokeWidth="0" className="twinkle" />
+    </g>
+  );
+}
+
+// Bolt, the workshop's helper bot (an original drawing). `eye` sets the colour of its eyes.
+function Bolt({ x, y, s = 1, eye = "#7fe3ff" }) {
+  return (
+    <g className="bolt" transform={`translate(${x} ${y}) scale(${s})`} stroke="#100e26" strokeWidth="3">
+      <line x1="0" y1="-92" x2="0" y2="-108" />
+      <circle cx="0" cy="-112" r="5" fill="#f6c445" className="twinkle" />
+      <rect x="-30" y="-92" width="60" height="44" rx="10" fill="#c9d3ff" />
+      <circle cx="-12" cy="-70" r="7" fill={eye} />
+      <circle cx="12" cy="-70" r="7" fill={eye} />
+      <rect x="-24" y="-46" width="48" height="40" rx="6" fill="#9aa6e0" />
+      <rect x="-10" y="-36" width="20" height="10" rx="2" fill="#453d68" />
+      <rect x="-18" y="-6" width="10" height="8" fill="#5a6684" />
+      <rect x="8" y="-6" width="10" height="8" fill="#5a6684" />
+    </g>
+  );
+}
+
 function SceneProps({ kind }) {
   switch (kind) {
     case "burrow":
@@ -704,6 +739,85 @@ function SceneProps({ kind }) {
           <CitadelWall />
           <Screen x={300} y={200} lines={["FAIL root  .66", "FAIL admin .66", "ALERT .66 x4"]} color="#ff8a7a" />
           <circle className="twinkle" cx="420" cy="110" r="10" fill="#e05a47" />
+        </>
+      );
+    case "sneaky":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={270} y={214} eye="#ff8a7a" />
+          <g transform="translate(440 214)" stroke="#100e26" strokeWidth="3">
+            <path d="M-50 0 V-90 H30 L50 -70 V0 Z" fill="#f3e2bd" />
+            <path d="M-38 -70 H20 M-38 -56 H30 M-38 -42 H24" stroke="#8a93a8" strokeWidth="2" />
+            <text x="-40" y="-18" fontSize="10" fontFamily="monospace" fill="#e05a47" stroke="none">IGNORE…</text>
+          </g>
+        </>
+      );
+    case "promptguard":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={270} y={214} />
+          <Screen x={440} y={200} lines={["ok    0  carrots?", "BLOCK 4  IGNORE…", "ok    1  recipe"]} color="#ffd34d" />
+        </>
+      );
+    case "ink":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={270} y={214} />
+          <g transform="translate(430 214)" stroke="#100e26" strokeWidth="3">
+            <path d="M-20 0 Q-34 -40 -12 -60 H12 Q34 -40 20 0 Z" fill="#5a4a9a" />
+            <rect x="-10" y="-74" width="20" height="14" fill="#8a7fd0" />
+          </g>
+          <text x="360" y="110" fontSize="14" fontFamily="monospace" fill="#c9d3ff">ig·nore</text>
+        </>
+      );
+    case "scrubber":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={270} y={214} />
+          <Screen x={440} y={200} lines={["key sk-gq7f…", "key [REDACTED]", "sent ✓"]} color="#9be37f" />
+        </>
+      );
+    case "toolgate":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={270} y={214} />
+          <g stroke="#100e26" strokeWidth="3">
+            <path d="M370 214 V120 H510 V214" fill="#2c2846" />
+            {[390, 420, 450, 480].map((x) => <line key={x} x1={x} y1="120" x2={x} y2="214" stroke="#8a93a8" strokeWidth="5" />)}
+          </g>
+          <circle cx="550" cy="190" r="14" fill="#9be37f" stroke="#100e26" strokeWidth="3" />
+          <path d="M543 190 l5 6 l10 -12" stroke="#100e26" strokeWidth="3" fill="none" />
+        </>
+      );
+    case "modelseal":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={270} y={214} />
+          {[400, 500].map((x, i) => (
+            <g key={x} transform={`translate(${x} 214)`} stroke="#100e26" strokeWidth="3">
+              <rect x="-36" y="-70" width="72" height="70" rx="6" fill={i ? "#ffb3a7" : "#c9d3ff"} />
+              <circle cy="-35" r="14" fill={i ? "#e05a47" : "#9be37f"} />
+            </g>
+          ))}
+        </>
+      );
+    case "tokens":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={270} y={214} />
+          <g transform="translate(440 214)" stroke="#100e26" strokeWidth="3">
+            <rect x="-70" y="-90" width="140" height="90" rx="8" fill="#2c2846" />
+            <path d="M-50 -20 A50 50 0 0 1 50 -20" fill="none" stroke="#8a93a8" strokeWidth="6" />
+            <line x1="0" y1="-20" x2="40" y2="-56" stroke="#e05a47" strokeWidth="4" />
+          </g>
+          <circle className="twinkle" cx="540" cy="110" r="10" fill="#e05a47" />
         </>
       );
     default:

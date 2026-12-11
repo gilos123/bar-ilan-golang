@@ -226,9 +226,9 @@ export default function WorldMap({ levels, progress, nextId, gopherAt, onPlay, o
           </g>
 
           {/* the Signal Citadel across the sea: the security levels (34-46) */}
-          <path d="M0 1750 Q200 1715 420 1745 T800 1735 T1000 1725 L1000 2420 L0 2420 Z" fill="#3d4b63" />
+          <path d="M0 1750 Q200 1715 420 1745 T800 1735 T1000 1725 L1000 2460 L0 2460 Z" fill="#3d4b63" />
           <path d="M0 1750 Q200 1715 420 1745 T800 1735 T1000 1725" fill="none" stroke="#bfe7ff" strokeWidth="5" opacity=".6" />
-          <path d="M0 2140 Q250 2110 500 2145 T1000 2130 L1000 2420 L0 2420 Z" fill="#33405a" />
+          <path d="M0 2140 Q250 2110 500 2145 T1000 2130 L1000 2460 L0 2460 Z" fill="#33405a" />
           {/* glowing circuit lines in the ground */}
           <path d="M40 1960 H200 V2000 H380 M560 1940 H640 V1990 H800 M120 2200 H300 V2180 H420 M560 2360 H760 V2330 H960 M40 2380 H180"
             fill="none" stroke="#00add8" strokeWidth="3" opacity=".45" strokeLinecap="round" />
@@ -253,6 +253,29 @@ export default function WorldMap({ levels, progress, nextId, gopherAt, onPlay, o
           {/* the citadel's own stars */}
           {[[60, 1790], [300, 1770], [520, 1880], [940, 1790], [150, 2260], [620, 2390], [760, 2160]].map(([x, y], i) => (
             <circle key={`st${i}`} className="twinkle" style={{ animationDelay: `${(i % 4) * 0.5}s` }} cx={x} cy={y} r="2" fill="#fff" />
+          ))}
+
+          {/* the Robot Workshop below the Citadel: the AI security levels (47-53) */}
+          <path d="M0 2440 Q250 2410 500 2445 T1000 2430 L1000 2900 L0 2900 Z" fill="#3a3358" />
+          <path d="M0 2440 Q250 2410 500 2445 T1000 2430" fill="none" stroke="#8a7fd0" strokeWidth="5" opacity=".7" />
+          <path d="M0 2700 Q300 2670 600 2705 T1000 2690 L1000 2900 L0 2900 Z" fill="#312b4c" />
+          {/* pipes and gears */}
+          <path d="M30 2640 H240 V2680 H520 M620 2660 H860 V2620 M80 2860 H260 M560 2870 H960"
+            fill="none" stroke="#8a7fd0" strokeWidth="4" opacity=".5" strokeLinecap="round" />
+          {[[240, 2680, 18], [860, 2620, 14], [260, 2860, 12], [960, 2870, 16]].map(([x, y, r]) => (
+            <g key={`g${x}`} transform={`translate(${x} ${y})`}>
+              <circle r={r} fill="#8a7fd0" stroke="#100e26" strokeWidth="3" />
+              <circle r={r / 3} fill="#3a3358" />
+            </g>
+          ))}
+          {/* the workshop roof with a lit sign */}
+          <g transform="translate(560 2650)" stroke="#100e26" strokeWidth="3">
+            <rect x="-60" y="-40" width="120" height="40" fill="#453d68" />
+            <path d="M-70 -40 L0 -74 L70 -40 Z" fill="#2c2846" />
+            <rect x="-14" y="-30" width="28" height="18" fill="#7fe3ff" />
+          </g>
+          {[[60, 2480], [450, 2500], [960, 2500], [180, 2760], [800, 2860]].map(([x, y], i) => (
+            <circle key={`ws${i}`} className="twinkle" style={{ animationDelay: `${(i % 3) * 0.6}s` }} cx={x} cy={y} r="2" fill="#fff" />
           ))}
 
           {/* the trail */}

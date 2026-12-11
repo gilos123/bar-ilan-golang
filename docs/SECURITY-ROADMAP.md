@@ -1,9 +1,10 @@
 # What's next: Go for security tools
 
 You finished Gopher Quest. Levels 34-46 (the Signal Citadel) already
-practise the data-only parts of areas 1 to 7 in the browser. This roadmap takes you from those levels to
-writing your own small security tools in Go, in seven areas with 10 to 11
-exercises each (76 in total). Plan on 2 to 3 weeks per area. Every exercise
+practise the data-only parts of areas 1 to 7 in the browser, and levels 47-53
+(the Robot Workshop) the data-only parts of area 8. This roadmap takes you from those levels to
+writing your own small security tools in Go, in eight areas with 10 to 12
+exercises each (88 in total). Plan on 2 to 3 weeks per area. Every exercise
 names the Go skill it practises and where you may run it.
 
 The exercises go from easy to medium inside each area. Do them in order: later
@@ -36,6 +37,7 @@ area 1, and area 7 uses almost everything).
 | 5 | Passwords and cryptography | 11 | local files, CTF hashes |
 | 6 | Packets, files and forensics | 11 | sample captures, your own files |
 | 7 | Secure code review, detection and capstone | 11 | your own code, full lab |
+| 8 | AI and LLM security | 12 | a local model (Ollama), your own chatbot and agent, Gandalf, PortSwigger LLM labs |
 
 ## Area 1: Go for tools (bridge from Gopher Quest)
 
@@ -166,7 +168,35 @@ join your tools into one project.
 | 7.10 | Capstone: one recon tool joining 2.5, 2.6, 3.5 and 4.1, with scope guard and JSON report | packages, interfaces, tests | full lab |
 | 7.11 | Capstone defence: run the 7.10 tool against your lab while 2.11, 3.11 and 7.8 watch, and write a one-page report of what each side saw | writing, Markdown | full lab |
 
-After area 7, go on with Black Hat Go chapters 8 to 11 and the PentesterLab Go
+## Area 8: AI and LLM security
+
+Goal: build a small AI app in Go, attack it the way real attackers attack AI
+apps, then add the guards. The area follows the
+[OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)
+(LLM01 to LLM10 in the table). Use a model that runs on your own laptop
+(Ollama on `localhost:11434`), so no test prompt reaches anyone else's
+service. Attack only your own apps and sites built for practice, like Gandalf
+and the PortSwigger LLM labs. Never put a real API key in a test prompt.
+
+| # | Exercise | Go skills | Practise on |
+| --- | --- | --- | --- |
+| 8.1 | Chat client for a local model: send a prompt, stream the answer, keep the history | `net/http`, `encoding/json`, `bufio` for streamed lines | Ollama on localhost |
+| 8.2 | Your own "secret keeper" bot: a system prompt with a canary word it must never say, behind a small web page | `net/http` handlers, `html/template` | localhost |
+| 8.3 | Prompt injection test harness: send 30+ attack prompts from a file to 8.2 and report which ones leak the canary (LLM01, LLM07) | worker pool from 1.4, `strings.Contains`, JSON report | your 8.2 bot, Gandalf |
+| 8.4 | Indirect injection: a summariser bot that fetches a page; hide an order in a page you serve yourself (HTML comment, white text, zero-width characters) and show the bot obeys | `golang.org/x/net/html`, `net/http/httptest` | localhost |
+| 8.5 | **D** Prompt guard: normalise text (lower case, NFKC, strip `unicode.Cf`), score warning signs, measure false positives on 50 normal prompts | `unicode`, `golang.org/x/text/unicode/norm`, table tests | 8.3 prompts plus normal ones |
+| 8.6 | **D** Spotlighting: wrap untrusted text in random delimiters and tell the model it is data; re-run 8.3 and 8.4 and compare the leak rate | `crypto/rand`, `text/template` | your 8.2 and 8.4 bots |
+| 8.7 | Secret and personal data scrubber for prompts and logs (API keys, emails, card numbers), with a fuzz test (LLM02) | `regexp`, `testing.F` | laptop |
+| 8.8 | Insecure output handling: make the bot's answer run as HTML (XSS) in your app, then fix it with `html/template` and strict JSON parsing (LLM05) | `html/template`, `json.Decoder.DisallowUnknownFields` | localhost, PortSwigger "insecure output handling" lab |
+| 8.9 | Tool-calling agent with an allowlist, argument checks, `os.Root` for files and a human "yes" for risky tools; then trick it with 8.4 and check the gate holds (LLM06) | interfaces, `os.Root`, `bufio` prompts | localhost, PortSwigger "excessive agency" lab |
+| 8.10 | Model supply chain: verify a downloaded model file against a pinned SHA-256 manifest, refuse pickle files by their magic bytes, and run `govulncheck` on your AI app (LLM03, LLM04) | `crypto/sha256`, `io.Copy`, `bytes.HasPrefix` | model files you download |
+| 8.11 | **D** LLM gateway: a reverse proxy in front of the model with per-user token budgets, rate limits, size limits and a JSON audit log (LLM10) | `net/http/httputil.ReverseProxy`, `time.Ticker`, `log/slog` | your 8.1 setup |
+| 8.12 | **D** Capstone: run 8.3 and 8.4 through the 8.11 gateway with 8.5 switched on, alert on users with many blocked prompts or token spikes (rule engine from 7.8), and write a one-page red team / blue team report | packages, tests, Markdown | full AI lab |
+
+Levels 47-53 in the game practise the data-only core of 8.3, 8.5, 8.7, 8.9,
+8.10 and 8.11.
+
+After area 8, go on with Black Hat Go chapters 8 to 11 and the PentesterLab Go
 track for secure code review.
 
 ## Lab setup
@@ -184,10 +214,13 @@ Docker for the web apps.
 | TryHackMe, Hack The Box | Online labs over VPN, legal by design | all |
 | PortSwigger Web Security Academy | Free online web labs | 4 |
 | PentesterLab | Go code review exercises | 7 |
+| Ollama | Runs open models on your own laptop, with an HTTP API on localhost | 8 |
+| Gandalf (Lakera) | Free prompt injection game, built to be attacked | 8 |
+| PortSwigger Web LLM attacks | Free labs for prompt injection, excessive agency and insecure output | 8 |
 
 ## Where the exercises come from
 
-The area order follows the books and courses below (checked 2026-12-08).
+The area order follows the books and courses below (checked 2026-12-08; area 8 sources checked 2026-12-11).
 
 - [Black Hat Go](https://nostarch.com/blackhatgo) by Steele, Patten and Kottmann (No Starch, 2020): scanners, proxies, DNS, packets, fuzzing, crypto.
 - [Security with Go](https://oreilly.com/library/view/security-with-go/9781788627917) by John Daniel Leon (Packt, 2018): files, forensics, SSH, brute force, banner grabbing.
@@ -198,3 +231,6 @@ The area order follows the books and courses below (checked 2026-12-08).
 - [TryHackMe: where to practise hacking legally](https://tryhackme.com/resources/blog/vulnerable-machines-and-sites-where-to-practice-hacking-legally).
 - [Go security best practices](https://go.dev/doc/security/best-practices): `govulncheck`, fuzzing and the race detector, used in area 7.
 - [gosec](https://github.com/securego/gosec): Go security linter used in 7.1.
+- [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/): the risk list area 8 follows.
+- [PortSwigger Web LLM attacks](https://portswigger.net/web-security/llm-attacks): free labs for indirect prompt injection, excessive agency and insecure output handling.
+- [MITRE ATLAS](https://atlas.mitre.org/): attacker techniques against AI systems, the AI version of MITRE ATT&CK.

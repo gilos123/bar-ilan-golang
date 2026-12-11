@@ -13,6 +13,7 @@ https://gilos123.github.io/bar-ilan-golang/.
 - The GitHub Pages build runs player code in the browser instead, with the yaegi interpreter compiled to WebAssembly (`cmd/gqwasm`).
 - An opt-in leaderboard is served by the same Go server, hosted on Render (`render.yaml`), which stores players in Supabase Postgres. The browser never talks to the database.
 - Levels 34-46 (the Signal Citadel) teach security tools from `docs/SECURITY-ROADMAP.md`. Their targets (lab server, database table, logs, files) are sample data inside each program, because neither runner allows network or file access. Keep it that way, and pair each attack level with a detector or a fix.
+- Levels 47-53 (the Robot Workshop) teach AI security from area 8 of the roadmap. Bolt, the AI helper, is a toy function in each program; never call a real model from a level.
 
 ## Commands
 

@@ -4,17 +4,18 @@ A visual browser game that teaches Go to complete beginners.
 
 **▶ Play now: https://gilos123.github.io/bar-ilan-golang/** (no sign-up, nothing to install)
 
-Gofi the gopher travels across a world map. Each of the 46 stops is a level that
+Gofi the gopher travels across a world map. Each of the 53 stops is a level that
 teaches one Go idea. You clear it by writing a real Go program that prints the
 right output. Your code is compiled and run, and Gofi cheers, sulks or points at
 the broken line.
 
-The journey has four regions:
+The journey has five regions:
 
 - **The Green Valley** (levels 1-10): from the burrow to the castle. The basics.
 - **The Autumn Lands** (levels 11-22): south to Gopher Peak. Everyday Go.
 - **The Starlight Coast** (levels 23-33): along the beach and out to the islands. The fun extras.
 - **The Signal Citadel** (levels 34-46): across the sea to a fortress of the Gopher Guard. Security tools in Go: port lists, lab scope, a port sweep, banners, SQL injection, XSS, hash cracking, file magic bytes, and detectors for each. Every target is sample data inside the level, so nothing touches a real network.
+- **The Robot Workshop** (levels 47-53): below the Citadel, home of Bolt the helper bot. AI security in Go: prompt injection and a prompt guard, hidden characters, keeping API keys out of prompts, an agent tool gate, checking model files, and a token budget. Bolt is a toy inside each program; no real AI model is called.
 
 ## Contents
 
@@ -64,6 +65,15 @@ The journey has four regions:
 | 39 | Shield Hall | security headers | 46 | Night Watch Keep | detector: brute-force logins |
 | 40 | Echo Square | XSS | | | |
 
+**The Robot Workshop** (AI security, levels 47-53)
+
+| # | Place | Concept | # | Place | Concept |
+| --- | --- | --- | --- | --- | --- |
+| 47 | Reading Room | prompt injection | 51 | Tool Shed | agent tool allowlist |
+| 48 | Guard Desk | detector: prompt risk score | 52 | Model Vault | model file hash check |
+| 49 | Ink Room | hidden `unicode.Cf` characters | 53 | Power Meter | detector: token budget |
+| 50 | Key Locker | API key scrubber | | | |
+
 The full curriculum, with what each level asks the player to do, is in
 [PRD.md section 7](PRD.md#7-curriculum).
 
@@ -83,10 +93,10 @@ The full curriculum, with what each level asks the player to do, is in
 
 ## What's next
 
-Finished all 46 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
-roadmap of 76 Go exercises for security tools in seven areas (Go tooling, network
+Finished all 53 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
+roadmap of 88 Go exercises for security tools in eight areas (Go tooling, network
 basics, DNS and HTTP recon, web testing, passwords and crypto, packets and
-forensics, secure code review and detection), each with a defender exercise,
+forensics, secure code review and detection, AI and LLM security), each with a defender exercise,
 all practised in a legal home lab or CTF.
 
 ## Two ways to run it
@@ -128,7 +138,7 @@ so `go run .` and `go build` work without Node.
 | `Dockerfile`, `render.yaml` | The hosted Go server on Render: a small image with no Go toolchain, and the Render Blueprint |
 | `runner.go` | Checks a player's program, then builds and runs it with time and output limits |
 | `internal/game/` | The `Level` type, the level loader (`load.go`), output comparison, and the public view without solutions |
-| `internal/game/levels/` | All 46 levels, one Markdown file each (`07-the-berry-basket.md`): story, lesson, steps, hint, starter, solution, expected output |
+| `internal/game/levels/` | All 53 levels, one Markdown file each (`07-the-berry-basket.md`): story, lesson, steps, hint, starter, solution, expected output |
 | `internal/sandbox/` | Import allowlist, the `func main` check, and beginner tips for crashes. Shared by both runners |
 | `cmd/gqwasm/` | Browser runner: yaegi compiled to WebAssembly. `symbols/` holds only the allowed packages |
 | `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
