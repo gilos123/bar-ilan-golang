@@ -2,10 +2,13 @@
 
 You finished Gopher Quest. Levels 34-46 (the Signal Citadel) already
 practise the data-only parts of areas 1 to 7 in the browser, and levels 47-55
-(the Robot Workshop) the data-only parts of area 8. Area 8 also has Track B,
+(the Robot Workshop) the data-only parts of area 8, and levels 56-63 (the Tool
+Library) the data-only parts of area 9. Area 8 also has Track B,
 a ready-made AI lab with ten tools you run on your own machine (`cmd/ailab`). This roadmap takes you from those levels to
-writing your own small security tools in Go, in eight areas with 10 to 12
-exercises each (88 in total). Plan on 2 to 3 weeks per area. Every exercise
+writing your own small security tools in Go, in nine areas (144 exercises in
+total). Areas 1 to 8 have 10 to 12 exercises each; area 9 has a longer,
+step-by-step exercise for every Go package and library a penetration tester
+uses (56 exercises, in [GO-LIBRARIES.md](GO-LIBRARIES.md)). Plan on 2 to 3 weeks per area. Every exercise
 names the Go skill it practises and where you may run it.
 
 The exercises go from easy to medium inside each area. Do them in order: later
@@ -39,6 +42,7 @@ area 1, and area 7 uses almost everything).
 | 6 | Packets, files and forensics | 11 | sample captures, your own files |
 | 7 | Secure code review, detection and capstone | 11 | your own code, full lab |
 | 8 | AI and LLM security | 12 + Track B (11 tools) | the Track B lab (`cmd/ailab`), a local model (Ollama), your own chatbot and agent, Gandalf, PortSwigger LLM labs |
+| 9 | Go libraries for security tools ([GO-LIBRARIES.md](GO-LIBRARIES.md)) | 56 | localhost, your lab VMs, Juice Shop, crAPI, VAmPI, DVGA, Keycloak |
 
 ## Area 1: Go for tools (bridge from Gopher Quest)
 
@@ -251,6 +255,28 @@ Exercises for Track B, in order:
 After area 8, go on with Black Hat Go chapters 8 to 11 and the PentesterLab Go
 track for secure code review.
 
+## Area 9: Go libraries for security tools
+
+Goal: know the standard library packages and the third-party libraries that
+real Go security tools are built from, with one longer exercise for each:
+numbered steps, a "done when" check and a lab target. Area 9 lives in its own
+file, [GO-LIBRARIES.md](GO-LIBRARIES.md), because each exercise is a page of
+steps:
+
+- Part A (9.1-9.24): the standard library, from `net` and `net/http` to
+  `debug/elf`. No downloads needed.
+- Part B (9.25-9.34): network libraries (gopacket, `x/net`, nmap, naabu,
+  miekg/dns, `x/crypto/ssh`, quic-go, mdlayher/arp) and projects such as a PCAP
+  analyzer and a protocol fuzzer.
+- Part C (9.35-9.56): web and API libraries (Resty, Colly, goquery, chromedp,
+  Rod, fasthttp, both WebSocket libraries, gRPC, protobuf, kin-openapi,
+  golang-jwt, go-jose, `x/oauth2`, go-oidc, gjson, uTLS) and projects such as
+  an API authorization test suite and an OIDC discovery analyzer.
+
+Every network and web tool in area 9 calls the 1.6 scope guard before each
+connection and fails closed on anything outside `127.0.0.1`, `::1` and your
+lab ranges. Levels 56-63 in the game practise the data-only core.
+
 ## Lab setup
 
 One laptop is enough: VirtualBox or VMware with a host-only network, plus
@@ -268,6 +294,7 @@ Docker for the web apps.
 | PentesterLab | Go code review exercises | 7 |
 | Ollama | Runs open models on your own laptop, with an HTTP API on localhost | 8 |
 | Track B lab (`go run ./cmd/ailab serve`) | Deliberately weak demo AI on 127.0.0.1 with a toy model, for the B1-B10 tools | 8 |
+| crAPI, VAmPI, DVGA, Keycloak | Vulnerable REST and GraphQL APIs and a login server, in Docker on localhost | 9 |
 | Gandalf (Lakera) | Free prompt injection game, built to be attacked | 8 |
 | PortSwigger Web LLM attacks | Free labs for prompt injection, excessive agency and insecure output | 8 |
 

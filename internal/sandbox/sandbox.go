@@ -25,18 +25,33 @@ const MaxSourceBytes = 64 << 10
 // (34-45). They only work on values in memory: bytes handles byte slices,
 // crypto/sha256 computes hashes, and net/netip parses and compares IP
 // addresses without opening any connection (unlike the net package).
+//
+// context, encoding/base64, encoding/binary, encoding/hex, encoding/json,
+// net/url, regexp and sync were added for the library levels (56-63). The
+// encoding packages, net/url and regexp only turn bytes and text into values
+// and back; net/url parses and builds URL strings and cannot open a
+// connection (that is net/http, which stays out). sync and context only
+// coordinate goroutines inside the program.
 var AllowedImports = map[string]bool{
-	"bytes":         true,
-	"crypto/sha256": true,
-	"errors":        true,
-	"fmt":           true,
-	"math":          true,
-	"net/netip":     true,
-	"sort":          true,
-	"strconv":       true,
-	"strings":       true,
-	"unicode":       true,
-	"unicode/utf8":  true,
+	"bytes":           true,
+	"context":         true,
+	"crypto/sha256":   true,
+	"encoding/base64": true,
+	"encoding/binary": true,
+	"encoding/hex":    true,
+	"encoding/json":   true,
+	"errors":          true,
+	"fmt":             true,
+	"math":            true,
+	"net/netip":       true,
+	"net/url":         true,
+	"regexp":          true,
+	"sort":            true,
+	"strconv":         true,
+	"strings":         true,
+	"sync":            true,
+	"unicode":         true,
+	"unicode/utf8":    true,
 }
 
 // CheckSource parses the program and rejects anything outside the beginner sandbox.

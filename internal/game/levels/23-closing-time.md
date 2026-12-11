@@ -6,7 +6,7 @@ concept: defer
 
 # Story
 
-Gofi gets a summer job at the Harbor Gate fish shop. The owner has one rule: never forget to lock up, even on a busy day.
+Gofi gets a summer job at the Harbor Gate fish shop. The owner has one rule: never forget to lock up, even on a busy day. Then there are boxes to stack and unpack, and a long day ends with a good night.
 
 # Lesson
 
@@ -14,6 +14,7 @@ Gofi gets a summer job at the Harbor Gate fish shop. The owner has one rule: nev
 
 - It is perfect for clean-up, like closing or locking things.
 - If you defer several calls, they run in reverse order: the last one deferred runs first.
+- A deferred call remembers its values at the moment you defer it, so `defer fmt.Println(i)` in a loop keeps each `i`.
 
 ```go
 func visit() {
@@ -30,13 +31,29 @@ Right after the shop opens:
 1. Defer printing `Lock the door`.
 2. Then defer printing `Turn off the lights`.
 
-Leave the other lines as they are.
+Leave the other lines as they are. Then:
+
+3. In `stackBoxes`, inside the loop, defer printing `Unpack box` and `i`. The boxes come out in reverse order.
+4. At the very top of `main`, defer printing `Good night`, so it is the last line of the day.
 
 # Hint
 
 ```go
 defer fmt.Println("Lock the door")
 defer fmt.Println("Turn off the lights")
+```
+
+```go
+for i := 1; i <= 3; i++ {
+	defer fmt.Println("Unpack box", i)
+}
+```
+
+```go
+func main() {
+	defer fmt.Println("Good night")
+	// ...
+}
 ```
 
 # Starter
@@ -55,8 +72,17 @@ func workDay() {
 	fmt.Println("Count coins")
 }
 
+func stackBoxes() {
+	for i := 1; i <= 3; i++ {
+		// Step 3: defer printing "Unpack box" and i
+	}
+	fmt.Println("Boxes stacked")
+}
+
 func main() {
+	// Step 4: defer "Good night" here
 	workDay()
+	stackBoxes()
 	fmt.Println("Home time")
 }
 ```
@@ -77,8 +103,17 @@ func workDay() {
 	fmt.Println("Count coins")
 }
 
+func stackBoxes() {
+	for i := 1; i <= 3; i++ {
+		defer fmt.Println("Unpack box", i)
+	}
+	fmt.Println("Boxes stacked")
+}
+
 func main() {
+	defer fmt.Println("Good night")
 	workDay()
+	stackBoxes()
 	fmt.Println("Home time")
 }
 ```
@@ -91,5 +126,10 @@ Sell fish
 Count coins
 Turn off the lights
 Lock the door
+Boxes stacked
+Unpack box 3
+Unpack box 2
+Unpack box 1
 Home time
+Good night
 ```

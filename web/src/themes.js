@@ -1,10 +1,11 @@
-// Where each level sits on the world map (in a 1000 x 2900 viewBox) and how its scene looks.
+// Where each level sits on the world map (in a 1000 x 3400 viewBox) and how its scene looks.
 // Levels 1-10 are in the green valley at the top (y < 640). Levels 11-22 continue
 // south into the Autumn Lands, levels 23-33 along the Starlight Coast and its islands, and the security
 // levels 34-46 in the Signal Citadel across the sea (y > 1740), and the AI security levels 47-55 in the
-// Robot Workshop below it (y > 2440). `dark: true` gives a level scene a night sky.
+// Robot Workshop below it (y > 2440), and the Go library levels 56-63 in the Tool Library at the bottom
+// (y > 2940). `dark: true` gives a level scene a night sky.
 export const MAP_W = 1000;
-export const MAP_H = 2900;
+export const MAP_H = 3400;
 
 export const themes = {
   1: { place: "The Burrow", x: 95, y: 548, sky: ["#ffd9a8", "#ffeccf"], ground: "#a8744a", props: "burrow" },
@@ -62,6 +63,14 @@ export const themes = {
   53: { place: "Power Meter", x: 430, y: 2810, sky: ["#100e26", "#2e2860"], ground: "#3a3252", props: "tokens", dark: true },
   54: { place: "Bell Loft", x: 240, y: 2790, sky: ["#161433", "#3a3270"], ground: "#433a5c", props: "canary", dark: true },
   55: { place: "Tenant Wall", x: 90, y: 2730, sky: ["#1d1838", "#4a3a7a"], ground: "#4b4166", props: "tenantwall", dark: true },
+  56: { place: "Link Desk", x: 150, y: 3020, sky: ["#f3dfc0", "#fff4e2"], ground: "#8a5a3b", props: "links" },
+  57: { place: "Byte Shelf", x: 380, y: 3070, sky: ["#f3dfc0", "#fff4e2"], ground: "#8a5a3b", props: "packets" },
+  58: { place: "API Counter", x: 610, y: 3010, sky: ["#e6dcff", "#f7f3ff"], ground: "#7a5a43", props: "apiscout" },
+  59: { place: "Token Room", x: 850, y: 3060, sky: ["#f3dfc0", "#fff4e2"], ground: "#8a5a3b", props: "jwt" },
+  60: { place: "Cookie Pantry", x: 880, y: 3230, sky: ["#ffe3c2", "#fff3e4"], ground: "#9a6a43", props: "cookies" },
+  61: { place: "Log Archive", x: 640, y: 3290, sky: ["#2d2350", "#6a4f8f"], ground: "#5a4a3a", props: "loghunt", dark: true },
+  62: { place: "Crew Hall", x: 400, y: 3240, sky: ["#e6dcff", "#f7f3ff"], ground: "#7a5a43", props: "crew" },
+  63: { place: "Stop Gate", x: 160, y: 3310, sky: ["#2d2350", "#6a4f8f"], ground: "#5a4a3a", props: "stopsign", dark: true },
 };
 
 export function themeFor(id) {

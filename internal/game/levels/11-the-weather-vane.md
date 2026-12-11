@@ -6,7 +6,7 @@ concept: switch
 
 # Story
 
-On top of Weather Hill a creaky vane spins in the wind. Gofi wants a helper that says what to take along for any kind of weather.
+On top of Weather Hill a creaky vane spins in the wind. Gofi wants a helper that says what to take along for any kind of weather, and then plans a whole week with it.
 
 # Lesson
 
@@ -33,6 +33,11 @@ Finish `advice(weather string)`. `"sunny"` is already done.
 2. `"snow"` gives `Grab a scarf`.
 3. Anything else gives `Just walk`.
 
+Then in `main`, the loop already prints the advice for each day of the week:
+
+4. Add one to `umbrellas` for every day whose advice is `Take an umbrella`.
+5. After the loop, print `Umbrella days:` and the count.
+
 # Hint
 
 ```go
@@ -42,6 +47,18 @@ case "snow":
 	return "Grab a scarf"
 default:
 	return "Just walk"
+```
+
+And in `main`:
+
+```go
+for _, w := range week {
+	fmt.Println(w+":", advice(w))
+	if advice(w) == "Take an umbrella" {
+		umbrellas++
+	}
+}
+fmt.Println("Umbrella days:", umbrellas)
 ```
 
 # Starter
@@ -65,9 +82,14 @@ func advice(weather string) string {
 }
 
 func main() {
-	for _, w := range []string{"sunny", "storm", "snow", "fog"} {
-		fmt.Println(advice(w))
+	week := []string{"sunny", "rain", "fog", "storm", "snow", "rain", "sunny"}
+	umbrellas := 0
+	for _, w := range week {
+		fmt.Println(w+":", advice(w))
+		// Step 4: count the umbrella days
 	}
+	// Step 5: print Umbrella days: and the count
+	_ = umbrellas // you can delete this line
 }
 ```
 
@@ -92,17 +114,27 @@ func advice(weather string) string {
 }
 
 func main() {
-	for _, w := range []string{"sunny", "storm", "snow", "fog"} {
-		fmt.Println(advice(w))
+	week := []string{"sunny", "rain", "fog", "storm", "snow", "rain", "sunny"}
+	umbrellas := 0
+	for _, w := range week {
+		fmt.Println(w+":", advice(w))
+		if advice(w) == "Take an umbrella" {
+			umbrellas++
+		}
 	}
+	fmt.Println("Umbrella days:", umbrellas)
 }
 ```
 
 # Expected
 
 ```text
-Wear a hat
-Take an umbrella
-Grab a scarf
-Just walk
+sunny: Wear a hat
+rain: Take an umbrella
+fog: Just walk
+storm: Take an umbrella
+snow: Grab a scarf
+rain: Take an umbrella
+sunny: Wear a hat
+Umbrella days: 3
 ```

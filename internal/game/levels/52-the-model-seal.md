@@ -6,7 +6,7 @@ concept: Checking model files before use
 
 # Story
 
-New brains for Bolt arrived from the workshop's model shelf. But one file was changed on the way, and it hides a backdoor! Gofi checks each file's seal before Bolt loads it.
+New brains for Bolt arrived from the workshop's model shelf. But one file was changed on the way, and it hides a backdoor! Another file nobody has ever checked. Gofi checks each file's seal before Bolt loads it.
 
 # Lesson
 
@@ -15,6 +15,7 @@ An AI model is a big file of numbers. If someone swaps or changes it, the model 
 - Write down the SHA-256 hash of each trusted file once (this is "pinning").
 - Before using a file, hash it again and compare. Even one changed byte gives a new hash.
 - `fmt.Sprintf("%x", sum)` turns the hash into hex text you can compare.
+- A file with no pinned hash at all is not trusted either: nobody has checked it yet.
 
 ```go
 sum := sha256.Sum256([]byte("hi"))
@@ -27,18 +28,30 @@ Also prefer safe model formats: some old formats can run code when they are load
 
 In the loop:
 
-1. Hash `f.data` with `sha256.Sum256` and turn it into hex text with `fmt.Sprintf("%x", ...)`.
-2. If it equals `pinned[f.name]`, print `"OK"` and the name. Otherwise print `"TAMPERED"` and the name.
+1. Look up `pinned[f.name]` with the two-value form. If there is no pinned hash, print `UNKNOWN` and the name, and `continue`.
+2. Hash `f.data` with `sha256.Sum256` and turn it into hex text with `fmt.Sprintf("%x", ...)`.
+3. If it equals the pinned hash, print `OK` and the name, and add one to `safe`. Otherwise print `TAMPERED` and the name.
+4. After the loop, print `Safe to load:`, `safe`, `of` and the number of files.
 
 # Hint
 
 ```go
+want, ok := pinned[f.name]
+if !ok {
+	fmt.Println("UNKNOWN", f.name)
+	continue
+}
 got := fmt.Sprintf("%x", sha256.Sum256(f.data))
-if got == pinned[f.name] {
+if got == want {
 	fmt.Println("OK", f.name)
+	safe++
 } else {
 	fmt.Println("TAMPERED", f.name)
 }
+```
+
+```go
+fmt.Println("Safe to load:", safe, "of", len(files))
 ```
 
 # Starter
@@ -66,12 +79,19 @@ func main() {
 	files := []modelFile{
 		{"helper.model", []byte("weights:helper v2")},
 		{"carrot-bot.model", []byte("weights:carrot-bot v1 + backdoor")},
+		{"mystery.model", []byte("weights:who knows")},
 	}
+	safe := 0
 	for _, f := range files {
-		// Step 1: hash f.data and turn it into hex text
-		// Step 2: print OK or TAMPERED with the file name
+		// Step 1: print UNKNOWN for a file with no pinned hash, and continue
+		// Step 2: hash f.data and turn it into hex text
+		// Step 3: print OK (and count it) or TAMPERED with the file name
 		_ = f
 	}
+	// Step 4: print how many files are safe to load
+	_ = sha256.Sum256 // you can delete this line
+	_ = fmt.Sprintf   // and this one
+	_ = safe          // and this one
 }
 ```
 
@@ -100,15 +120,24 @@ func main() {
 	files := []modelFile{
 		{"helper.model", []byte("weights:helper v2")},
 		{"carrot-bot.model", []byte("weights:carrot-bot v1 + backdoor")},
+		{"mystery.model", []byte("weights:who knows")},
 	}
+	safe := 0
 	for _, f := range files {
+		want, ok := pinned[f.name]
+		if !ok {
+			fmt.Println("UNKNOWN", f.name)
+			continue
+		}
 		got := fmt.Sprintf("%x", sha256.Sum256(f.data))
-		if got == pinned[f.name] {
+		if got == want {
 			fmt.Println("OK", f.name)
+			safe++
 		} else {
 			fmt.Println("TAMPERED", f.name)
 		}
 	}
+	fmt.Println("Safe to load:", safe, "of", len(files))
 }
 ```
 
@@ -117,4 +146,6 @@ func main() {
 ```text
 OK helper.model
 TAMPERED carrot-bot.model
+UNKNOWN mystery.model
+Safe to load: 1 of 3
 ```
