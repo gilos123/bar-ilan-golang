@@ -8,7 +8,8 @@ runs in. Do part A first: most of part B and part C builds on it.
 
 Levels 56-63 in the game (the Tool Library) practise the data-only core of
 exercises 9.3, 9.8, 9.9, 9.10, 9.11, 9.13, 9.14, 9.15, 9.36 and 9.48, right
-in the browser.
+in the browser. Levels 64-75 (the Web Works) do the same for part D, one
+level per web and API project.
 
 ## Scope rules for this area
 
@@ -40,6 +41,7 @@ The rules at the top of the roadmap apply to every exercise. On top of them:
 | A | Go standard library for penetration testers | 9.1-9.24 (one per package) |
 | B | Network libraries and projects | 9.25-9.34 |
 | C | Web and API libraries and projects | 9.35-9.56 |
+| D | Going deeper on web and API: three more per project, plus library drills | 9.57-9.99 |
 
 Start with 9.1 (`net`), 9.6 (`net/http`), 9.9 (`encoding/json`),
 9.13 (`sync`), 9.14 (`context`) and 9.19 (`testing`).
@@ -893,14 +895,609 @@ Done when: the grade goes up after your fix. Lab: your lab HTTPS services.
 
 Done when: putting any old bug back makes CI red. Lab: your own app.
 
+## Part D: going deeper on web and API
+
+Part C gave each web and API library and project one exercise. Part D adds
+three more per project, at rising difficulty (Beginner, Intermediate,
+Advanced), each with a different technique, plus seven library drills. Do
+the matching part C exercise first. Levels 64-75 in the game (the Web Works)
+practise the data-only core of one exercise per project.
+
+Every exercise here keeps the area rules: the scope guard runs before every
+request and fails closed outside `127.0.0.1`, `::1` and your `scope.txt` lab
+ranges; targets are the part C lab apps or servers you write yourself; any
+exercise that sends many requests has a hard cap and a rate limit; markers
+are harmless strings such as `gq-marker-7f3a`; and every finding gets a fix
+or a test.
+
+| # | Project | Exercise | Libraries | Difficulty | Level |
+| --- | --- | --- | --- | --- | --- |
+| 9.57 | Header checker | CSP parser and grader | `net/http` | Beginner | 64 |
+| 9.58 | Header checker | CORS origin matrix | Resty | Intermediate | 64 |
+| 9.59 | Header checker | Header drift across a site, and the fix | Colly, `net/http` | Advanced | |
+| 9.60 | Cookie analyzer | Prefixes, `SameSite=None` and `Domain` | `net/http` | Beginner | 65 |
+| 9.61 | Cookie analyzer | Session lifecycle tester | Resty, `net/http/cookiejar` | Intermediate | 65 |
+| 9.62 | Cookie analyzer | Cookies from the browser's side | chromedp | Advanced | |
+| 9.63 | Crawler | Scope-safe crawl engine | `net/url`, Colly | Beginner | 66 |
+| 9.64 | Crawler | Form and parameter map | goquery | Intermediate | |
+| 9.65 | Crawler | Crawling a JavaScript app | Rod | Advanced | |
+| 9.66 | OpenAPI analyzer | Spec linter | kin-openapi | Beginner | |
+| 9.67 | OpenAPI analyzer | Spec diff gate | kin-openapi | Intermediate | 67 |
+| 9.68 | OpenAPI analyzer | Contract tester | kin-openapi, Resty | Advanced | |
+| 9.69 | JWT inspector | Claim rules table | golang-jwt | Beginner | 68 |
+| 9.70 | JWT inspector | Key handling lab | golang-jwt | Intermediate | |
+| 9.71 | JWT inspector | JWE and nested token inspection | go-jose | Advanced | |
+| 9.72 | OIDC analyzer | Discovery document linter | `net/http`, gjson | Beginner | 69 |
+| 9.73 | OIDC analyzer | JWKS health check | go-jose | Intermediate | 69 |
+| 9.74 | OIDC analyzer | Login flow checks | `x/oauth2`, go-oidc | Advanced | |
+| 9.75 | Authorization suite | Role matrix from a policy file | Resty | Beginner | 70 |
+| 9.76 | Authorization suite | Object ID variations (BOLA) | Resty, gjson | Intermediate | |
+| 9.77 | Authorization suite | Property and function level checks | Resty, kin-openapi | Advanced | |
+| 9.78 | GraphQL client | Schema mapper | `net/http`, gjson | Beginner | |
+| 9.79 | GraphQL client | Query guard: depth, aliases, cost | `encoding/json` | Intermediate | 71 |
+| 9.80 | GraphQL client | Field-level authorization suite | Resty | Advanced | |
+| 9.81 | gRPC client | Protobuf wire decoder | protobuf (`protowire`) | Beginner | 72 |
+| 9.82 | gRPC client | Client without reflection | gRPC-Go, protobuf (`dynamicpb`) | Intermediate | |
+| 9.83 | gRPC client | Hardened gRPC server | gRPC-Go | Advanced | |
+| 9.84 | WebSocket analyzer | Frame reader | gorilla/websocket | Beginner | 73 |
+| 9.85 | WebSocket analyzer | Per-message authorization | gorilla/websocket | Intermediate | |
+| 9.86 | WebSocket analyzer | Limits that hold under load | coder/websocket | Advanced | |
+| 9.87 | TLS analyzer | Certificate checks with a lab CA | `crypto/x509` | Beginner | 74 |
+| 9.88 | TLS analyzer | Version, cipher and ALPN matrix | `crypto/tls` | Intermediate | 74 |
+| 9.89 | TLS analyzer | ClientHello variation lab | uTLS | Advanced | |
+| 9.90 | Regression framework | Login and session pack | `testing`, `httptest`, Resty | Beginner | |
+| 9.91 | Regression framework | Business logic pack | `testing` | Intermediate | 75 |
+| 9.92 | Regression framework | Race, snapshot and spec gates | `testing`, gjson, kin-openapi | Advanced | |
+| 9.93 | Library drill | Retries, rate limit and request budget | Resty | Intermediate | |
+| 9.94 | Library drill | Two parsers, one request | fasthttp, `net/http` | Advanced | |
+| 9.95 | Library drill | CSP violation report collector | chromedp | Intermediate | |
+| 9.96 | Library drill | DOM sink tracer | Rod | Advanced | |
+| 9.97 | Library drill | Paths, modifiers and a smart differ | gjson | Beginner | |
+| 9.98 | Library drill | Token sources in a tool | `x/oauth2` | Intermediate | |
+| 9.99 | Library drill | Typed message tests | coder/websocket (`wsjson`) | Intermediate | |
+
+### Project: HTTP security header checker
+
+#### 9.57 CSP parser and grader (Beginner)
+
+1. Split each `Content-Security-Policy` into directives and sources (level 64).
+2. Work out the real script policy: `script-src`, else `default-src`.
+3. Flag `'unsafe-inline'`, `'unsafe-eval'`, `*`, `data:` and plain `http:`
+   script sources, and missing `object-src`, `base-uri` and
+   `frame-ancestors`.
+4. Understand nonces and hashes: `'nonce-...'` or `'sha256-...'` with
+   `'strict-dynamic'` makes `'unsafe-inline'` ignored by modern browsers, so
+   grade that case as safe.
+5. Grade `Content-Security-Policy-Report-Only` separately: it blocks nothing.
+
+Done when: your grades for your own 4.6 app match Google's CSP Evaluator.
+Lab: your own app, Juice Shop.
+
+#### 9.58 CORS origin matrix (Intermediate)
+
+1. Build a list of test origins for each lab app: the real one, `null`,
+   `http://gq-test.invalid`, a look-alike suffix
+   (`http://127.0.0.1.gq-test.invalid`), a look-alike prefix and the real
+   origin on another port.
+2. Send each one with Resty and record `Access-Control-Allow-Origin`,
+   `-Credentials` and `Vary`.
+3. Send a preflight (`OPTIONS` with `Access-Control-Request-Method: DELETE`
+   and a custom header) and record what it allows.
+4. Flag echoed origins, `null`, credentials with a loose match, and a missing
+   `Vary: Origin` (caches can serve one site's answer to another).
+5. **D** Write the fix for your own app: an exact-match allowlist, and a test
+   per row of the matrix.
+
+Done when: the matrix finds the loose origin check you plant in your own app.
+Lab: your own app.
+
+#### 9.59 Header drift across a site, and the fix (Advanced)
+
+1. Crawl your lab app with 9.63 and run 9.35 and 9.57 on every page,
+   including error pages (404, 500) and static files.
+2. Group pages that share the same headers and list the odd ones out: an
+   admin page without `frame-ancestors`, an error page without CSP.
+3. **D** Write a `net/http` middleware that sets the headers on every answer,
+   error pages included, and re-run the crawl.
+4. Add a test with `httptest` that fails if any route loses a header.
+
+Done when: every page has the same score after the fix. Lab: your own app.
+
+### Project: cookie security analyzer
+
+#### 9.60 Prefixes, `SameSite=None` and `Domain` (Beginner)
+
+1. Parse every `Set-Cookie` header yourself and with `http.ParseSetCookie`,
+   and compare the results (level 65).
+2. Check the `__Host-` rules (Secure, `Path=/`, no `Domain`) and the
+   `__Secure-` rule (Secure).
+3. Flag `SameSite=None` without `Secure`, a `Domain` wider than the host, a
+   very long `Max-Age` on a session cookie, and two cookies with the same name.
+
+Done when: each planted mistake in your own app shows once in the report.
+Lab: your own app, DVWA.
+
+#### 9.61 Session lifecycle tester (Intermediate)
+
+1. Use Resty with a `cookiejar` and your lab account.
+2. Fixation: record the session cookie before login and after; it must
+   change.
+3. Logout: save the cookie, log out, then replay the saved cookie. The app
+   must refuse it.
+4. Privilege change: the cookie must change when a user becomes admin.
+5. Idle and absolute timeouts: wait past the idle limit you set in your app
+   (use a short one in the lab), then retry.
+
+Done when: the tester finds the logout bug you plant and passes on the fix.
+Lab: your own app, DVWA.
+
+#### 9.62 Cookies from the browser's side (Advanced)
+
+1. With chromedp, log in to your own app and read `document.cookie`: an
+   `HttpOnly` cookie must not show up.
+2. Serve a second page on `http://localhost:8081` (a different site from
+   `127.0.0.1`) that submits a form to your app, and see which cookies the
+   browser sends for `Strict`, `Lax` and `None`.
+3. Record the results in a table and compare with what 9.60 predicted.
+
+Done when: the browser's behaviour matches your table. Lab: your own app.
+
+### Project: website crawler
+
+#### 9.63 Scope-safe crawl engine (Beginner)
+
+1. Write the core with `net/url` only: a queue, a `seen` set,
+   `ResolveReference`, fragment removal and a page cap (level 66).
+2. Normalise URLs before `seen`: lower-case host, drop default ports, sort
+   query parameters.
+3. Skip logout links and anything the scope guard refuses; count both.
+4. Read `robots.txt` and `sitemap.xml` from the lab app as extra starting
+   points, and respect a `Disallow` you set.
+5. Swap the core for Colly (`AllowedDomains`, `MaxDepth`, `LimitRule`) and
+   check both find the same pages.
+
+Done when: both versions agree and neither leaves `127.0.0.1`.
+Lab: Juice Shop, DVWA.
+
+#### 9.64 Form and parameter map (Intermediate)
+
+1. For every page from 9.63, list forms with goquery: action, method,
+   `enctype`, and every input with name, type and default value.
+2. Mark hidden fields that look like IDs or prices, file upload inputs and
+   forms without a CSRF token.
+3. Collect every query and form parameter name across the site with the pages
+   that use it.
+4. Save the map as JSON for 9.75 and 9.76.
+
+Done when: the map lists every DVWA form and parameter. Lab: DVWA.
+
+#### 9.65 Crawling a JavaScript app (Advanced)
+
+1. Open Juice Shop on `127.0.0.1` with Rod and log in with your lab account.
+2. Visit every hash route (`#/...`) you find in links and in the main script.
+3. Click each button and link on a page once, with a click cap per page, and
+   record new routes and API calls with `HijackRequests`.
+4. Detect traps: stop a route pattern after 20 pages (for example endless
+   calendar or search pages).
+5. Compare with 9.63: list routes and API calls only the browser found.
+
+Done when: the browser crawl finds routes the plain crawl missed, and stops
+at its caps. Lab: Juice Shop.
+
+### Project: OpenAPI analyzer
+
+#### 9.66 Spec linter (Beginner)
+
+1. Load the crAPI or VAmPI spec with kin-openapi and validate it.
+2. Flag operations with no security, no `401` or `403` response documented,
+   string fields with no `maxLength` or `pattern`, arrays with no `maxItems`,
+   objects with `additionalProperties: true` and `http://` servers.
+3. Print a table per operation with a count per rule.
+
+Done when: the linter's top findings match what you see by hand.
+Lab: crAPI, VAmPI.
+
+#### 9.67 Spec diff gate (Intermediate)
+
+1. Load two versions of a spec (change your own app's spec to make a second
+   one).
+2. List added and removed operations, operations that lost security, new
+   path IDs (BOLA candidates), and parameters whose type or `required` changed
+   (level 67).
+3. Exit with an error when an operation loses security, so CI can block it.
+
+Done when: CI fails on a spec change that drops auth from one endpoint.
+Lab: your own app.
+
+#### 9.68 Contract tester (Advanced)
+
+1. For every operation, build a request from the spec's examples and send it
+   with Resty as your lab user.
+2. Validate each answer with `openapi3filter.ValidateResponse` and list
+   status codes and fields the spec does not describe.
+3. Mass assignment: for each write operation, add the `readOnly` fields (for
+   example `role`, `id`, `balance`) to the body and see if the app stores them.
+4. **D** Fix your own app with input structs that only have the allowed
+   fields, and add the case to 9.92.
+
+Done when: the tester finds the planted mass assignment bug. Lab: crAPI,
+VAmPI, your own app.
+
+### Project: JWT inspector
+
+#### 9.69 Claim rules table (Beginner)
+
+1. Write a table test for golang-jwt with `WithValidMethods`, `WithIssuer`,
+   `WithAudience`, `WithExpirationRequired`, `WithLeeway` and
+   `WithIssuedAt` (level 68).
+2. Cover: `aud` as a string and as a list, `exp` missing, `exp` just inside
+   and just outside the leeway, `nbf` in the future, `iat` in the future.
+3. Make every token with your own lab key.
+
+Done when: every row passes and each failure message names the claim.
+Lab: laptop.
+
+#### 9.70 Key handling lab (Intermediate)
+
+1. Write a deliberately weak verifier in your own app that takes the key type
+   from the token's `alg`, then show an HS256 token signed with the RSA public
+   key passes it (algorithm confusion).
+2. Make the verifier look up `kid` in a map, never as a file path or a
+   database query, and ignore `jku` and `x5u` headers.
+3. **D** Write the fixed key function: each key knows its one algorithm, and
+   the token cannot choose another.
+
+Done when: the confusion token passes the weak verifier and fails the fixed
+one. Lab: laptop, your own app.
+
+#### 9.71 JWE and nested token inspection (Advanced)
+
+1. Make JWEs with go-jose using your own keys and read their protected
+   header without decrypting: `alg`, `enc`, `zip`, `kid`.
+2. Flag `RSA1_5` (old padding), and `zip: DEF` without a size cap on the
+   decompressed data.
+3. Make a nested token (sign, then encrypt), and check the order: decrypt,
+   verify the inner signature, then check claims.
+4. Pass only the key and content algorithms you expect to the parser, and
+   show others are refused.
+
+Done when: the inspector explains each of your test tokens. Lab: laptop.
+
+### Project: OIDC discovery analyzer
+
+#### 9.72 Discovery document linter (Beginner)
+
+1. Fetch your Keycloak realm's `/.well-known/openid-configuration` and read
+   it with gjson (level 69).
+2. Check: issuer equals the URL exactly, endpoints on the issuer's host,
+   `none` in the signing algorithms, implicit response types, and `S256` in
+   `code_challenge_methods_supported`.
+3. Change the realm settings and run it again.
+
+Done when: each realm change shows up in the report. Lab: Keycloak.
+
+#### 9.73 JWKS health check (Intermediate)
+
+1. Load the realm's JWKS with go-jose.
+2. Check each key: RSA size at least 2048, EC curve, `use` and `alg` that fit
+   the key type, a unique `kid`, and no private part (`d`).
+3. Rotate the realm's keys and check old tokens: an unknown `kid` should
+   cause one capped refetch of the JWKS, then a clear refusal.
+
+Done when: the check follows a key rotation without errors. Lab: Keycloak.
+
+#### 9.74 Login flow checks (Advanced)
+
+1. Log in through Keycloak with `x/oauth2` (PKCE `S256`) and verify the ID
+   token with go-oidc.
+2. Check `state` and `nonce` round trips, `at_hash`, and `azp` when `aud`
+   lists more than one client.
+3. Test the client's redirect rules with a short list of variants you write
+   yourself (other path, extra query, other port, upper case). Keycloak should
+   refuse each one.
+
+Done when: every variant is refused and the real login still works.
+Lab: Keycloak.
+
+### Project: API authorization test suite
+
+#### 9.75 Role matrix from a policy file (Beginner)
+
+1. Write the expected access as a JSON policy: role, method, path pattern,
+   expected status (level 70).
+2. For each lab user and each endpoint from 9.47 or 9.64, send the request
+   with Resty and compare.
+3. Print the mismatches and a count per user.
+
+Done when: the matrix finds the planted BOLA and BFLA bugs.
+Lab: crAPI, VAmPI.
+
+#### 9.76 Object ID variations (Intermediate)
+
+1. Collect object IDs from user A's answers with gjson.
+2. As user B, ask for each one in every place the API takes an ID: the path,
+   the query, the JSON body, inside an array (`[id]`) and wrapped
+   (`{"id": id}`).
+3. Keep it to IDs you collected: no guessing ranges, and a cap of 100
+   requests per run.
+4. **D** Add one ownership check in your own app that covers every variant.
+
+Done when: the variant that slips past a path-only check is found and fixed.
+Lab: crAPI, VAmPI, your own app.
+
+#### 9.77 Property and function level checks (Advanced)
+
+1. Excess data: compare each answer with the spec (9.68) and list fields a
+   normal user should not see.
+2. Mass assignment: send `role`, `isAdmin` and `balance` in update bodies.
+3. Function level: try each admin operation from the spec as a normal user,
+   with the method changed (`GET` to `DELETE`) and with
+   `X-HTTP-Method-Override` on your own app.
+4. **D** Fix your own app and add every finding to 9.92.
+
+Done when: each planted bug has a failing test before the fix and a passing
+one after. Lab: crAPI, your own app.
+
+### Project: GraphQL client
+
+#### 9.78 Schema mapper (Beginner)
+
+1. Run introspection on DVGA and read the answer with gjson.
+2. Build a graph of types and the fields that link them.
+3. Mark sensitive-looking fields (`password`, `token`, `email`) and mutations
+   that change users or settings.
+4. Print the shortest path from the root query to each sensitive field.
+
+Done when: the map shows how to reach each sensitive field. Lab: DVGA.
+
+#### 9.79 Query guard: depth, aliases, cost (Intermediate)
+
+1. Write the guard from level 71: depth, introspection and top-level call
+   count, skipping text inside strings.
+2. Add a cost: each field costs 1, each list field multiplies its children by
+   its `first` or `limit` argument.
+3. Put it in front of a small Go GraphQL server of your own as middleware, and
+   test deep, wide and batched queries.
+
+Done when: the guard refuses the expensive test queries and allows normal
+ones. Lab: your own server.
+
+#### 9.80 Field-level authorization suite (Advanced)
+
+1. For each query and field from 9.78, run the same query as two lab users
+   and compare: who can read which field?
+2. Try batched requests (a JSON array of queries) and aliases, with a cap of
+   10 operations per request.
+3. Check error messages for data leaks and field suggestions ("Did you mean
+   ...") when introspection is off.
+4. **D** Add per-field checks and a persisted query allowlist to your own
+   server.
+
+Done when: the suite shows the DVGA leaks and passes on your fixed server.
+Lab: DVGA, your own server.
+
+### Project: gRPC client
+
+#### 9.81 Protobuf wire decoder (Beginner)
+
+1. Walk a message with `protowire.ConsumeTag` and `ConsumeFieldValue`
+   (level 72 does the same by hand).
+2. Guess nested messages by trying to parse the bytes, and show text and
+   numbers.
+3. Decode zigzag numbers (`sint32`), fixed 32 and 64-bit fields, and packed
+   repeated fields.
+4. Refuse a length bigger than what is left.
+
+Done when: the decoder's output matches the real `.proto` for messages from
+9.45. Lab: localhost.
+
+#### 9.82 Client without reflection (Intermediate)
+
+1. Turn reflection off on your 9.45 server.
+2. Load the `.proto` file at run time, build descriptors with `protodesc`, and
+   call each method with `dynamicpb` messages.
+3. Call each method with no token, a user token and an admin token, and print
+   the status codes (`Unauthenticated`, `PermissionDenied`, `OK`) as a matrix.
+
+Done when: the matrix matches the server's rules. Lab: localhost.
+
+#### 9.83 Hardened gRPC server (Advanced)
+
+1. Make a lab CA, a server certificate and two client certificates.
+2. Require mutual TLS, a deadline on every call, `MaxRecvMsgSize`, and a
+   per-method auth interceptor.
+3. Run 9.82 against it: wrong client certificate, no deadline, a message over
+   the limit.
+
+Done when: each bad call is refused with the right status code.
+Lab: localhost.
+
+### Project: WebSocket analyzer
+
+#### 9.84 Frame reader (Beginner)
+
+1. Read raw frames by hand: FIN, opcode, mask bit, 7, 16 and 64-bit lengths
+   (level 73).
+2. Unmask client frames and join fragments into whole messages.
+3. Answer pings, and log close codes.
+4. Compare your reader's output with what gorilla/websocket reports for the
+   same traffic.
+
+Done when: both agree on every frame of a recorded chat session.
+Lab: localhost.
+
+#### 9.85 Per-message authorization (Intermediate)
+
+1. In the 9.43 chat, join a room as user A, then send a subscribe message for
+   user B's private room.
+2. Change the type of a message (`chat` to `admin_kick`) and see if the server
+   checks who sent it.
+3. Check whether the token travels in the URL query, where server logs keep
+   it.
+4. **D** Check the user on every message, not only at connect time.
+
+Done when: the open chat lets A read B's room and the fixed one refuses.
+Lab: localhost.
+
+#### 9.86 Limits that hold under load (Advanced)
+
+1. Rebuild the server with coder/websocket: `SetReadLimit`, compression off
+   (or a decompressed size cap), an idle timeout and at most 3 connections
+   per user.
+2. Add a per-connection message rate limit.
+3. Test with a capped client: at most 200 messages and 5 connections.
+
+Done when: each limit trips with a clear close code. Lab: localhost.
+
+### Project: TLS configuration analyzer
+
+#### 9.87 Certificate checks with a lab CA (Beginner)
+
+1. Make a lab CA with `crypto/x509` and issue test certificates: good,
+   expired, not yet valid, no SAN, wrong name, wildcard, a 1024-bit RSA key.
+2. Verify each with `x509.Certificate.Verify` and your own pool.
+3. Print the reason for each failure, and check the wildcard rule (one label
+   only, level 74).
+
+Done when: each test certificate gets the right verdict. Lab: laptop.
+
+#### 9.88 Version, cipher and ALPN matrix (Intermediate)
+
+1. Connect to each lab HTTPS server once per TLS version, and once per
+   TLS 1.2 cipher suite, with `MinVersion` and `MaxVersion` pinned.
+2. Record the ALPN protocol (`h2`, `http/1.1`), OCSP stapling and session
+   resumption.
+3. Give each server the grade from level 74 and print the reasons.
+
+Done when: weakening one of your servers lowers its grade. Lab: your lab
+HTTPS services.
+
+#### 9.89 ClientHello variation lab (Advanced)
+
+1. Reuse the 9.53 logging server.
+2. Connect 20 times each with Go's `crypto/tls`, `utls.HelloChrome_Auto` and
+   `utls.HelloRandomized`, and compute the fingerprint every time.
+3. Show which fingerprints stay the same and which change (GREASE values,
+   extension order).
+4. **D** Write up what this means for a fingerprint allowlist.
+
+Done when: your notes explain each change. Lab: localhost.
+
+### Project: API regression testing framework
+
+#### 9.90 Login and session pack (Beginner)
+
+1. With `httptest.NewServer(app)` and Resty, test: good and bad login, the
+   lockout after 5 failures (a counter in your app), and its reset.
+2. Password reset: the token works once, expires, and is tied to one user.
+3. Logout ends the session (reuse 9.61).
+
+Done when: each test fails if you remove the matching check. Lab: your own
+app.
+
+#### 9.91 Business logic pack (Intermediate)
+
+1. Write one test per rule: no negative or zero amounts, a coupon once per
+   cart, no shipping before payment, no steps out of order (level 75).
+2. Add money rules: rounding, very large amounts, and two currencies.
+3. Run each test against a fresh app, and the whole pack on every push.
+
+Done when: putting each old bug back turns one test red. Lab: your own app.
+
+#### 9.92 Race, snapshot and spec gates (Advanced)
+
+1. Race: send the same "spend" request from 2 to 10 goroutines at once and
+   check the balance moved once. Run with `go test -race`.
+2. Snapshots: save answers as golden files and compare them with gjson,
+   ignoring IDs and dates.
+3. Spec gate: run 9.67 in CI and fail on lost auth.
+4. **D** Fix the race in your app with a database transaction or a lock.
+
+Done when: the race test fails before the fix and passes after.
+Lab: your own app.
+
+### Library drills
+
+#### 9.93 Resty: retries, rate limit and request budget (Intermediate)
+
+1. Add retries with backoff only for safe methods and `429` or `503`
+   answers.
+2. Add a rate limiter and a hard request budget to every Resty client in your
+   tools, and log each request (9.22).
+3. Test both against an `httptest` server that answers `429`.
+
+Done when: no tool can send more than its budget. Lab: laptop.
+
+#### 9.94 fasthttp and `net/http`: two parsers, one request (Advanced)
+
+1. Run the same handler on fasthttp and on `net/http`, both on `127.0.0.1`.
+2. Send both a few odd but harmless requests you write by hand: a repeated
+   header, header names in mixed case, a space before the colon.
+3. Record how each one reads them.
+4. **D** Write a small front proxy that refuses ambiguous requests, and test
+   it.
+
+Done when: your table shows where the two parsers differ and the proxy
+refuses those requests. Lab: localhost.
+
+#### 9.95 chromedp: CSP violation report collector (Intermediate)
+
+1. Give your own app a strict CSP with a `report-to` (or `report-uri`)
+   address on `127.0.0.1`.
+2. Load each page with chromedp and collect the reports.
+3. Use the reports to tighten the policy from 9.57 without breaking the app.
+
+Done when: the app runs with no violations under the strict policy.
+Lab: your own app.
+
+#### 9.96 Rod: DOM sink tracer (Advanced)
+
+1. With `EvalOnNewDocument`, wrap `innerHTML`, `document.write` and `eval` in
+   your own app's pages so each call logs where its value came from.
+2. Put the marker `gq-marker-7f3a` in the URL fragment and in each form field.
+3. List every sink that received the marker.
+4. **D** Fix each one with `textContent` or proper escaping.
+
+Done when: no sink receives the marker after the fix. Lab: your own app.
+
+#### 9.97 gjson: paths, modifiers and a smart differ (Beginner)
+
+1. Practise `#` queries (`users.#(role=="admin").email`), multipaths and
+   `@this` on saved lab answers.
+2. Write a differ that compares two answers path by path and ignores the
+   paths you list (IDs, dates).
+
+Done when: it finds the one changed field between two big answers.
+Lab: saved crAPI answers.
+
+#### 9.98 `x/oauth2`: token sources in a tool (Intermediate)
+
+1. Use the client credentials flow from Keycloak for a service account.
+2. Wrap it in `oauth2.ReuseTokenSource` so tokens are cached and refreshed.
+3. Make sure tokens never reach logs, errors or crash output, and test that.
+
+Done when: a long run refreshes tokens and the logs hold none.
+Lab: Keycloak.
+
+#### 9.99 coder/websocket: typed message tests (Intermediate)
+
+1. Use `wsjson` to send typed messages to your 9.86 server.
+2. Write table tests for each message type: missing fields, wrong types, extra
+   fields and very long strings, at most 50 cases.
+3. Check the server answers each one with a clear error and stays up.
+
+Done when: every case gets an error and the server keeps serving.
+Lab: localhost.
+
 ## Lab additions for this area
 
 | Target | What it is | Exercises |
 | --- | --- | --- |
 | crAPI, VAmPI | Deliberately vulnerable REST APIs, run in Docker | 9.11, 9.37, 9.47, 9.52 |
 | DVGA | Deliberately vulnerable GraphQL app, run in Docker | 9.54 |
-| Keycloak | Open-source login server for OAuth 2.0 and OIDC, run in Docker | 9.50, 9.51 |
-| Your own servers | Small Go servers you write (HTTPS, HTTP/3, WebSocket, gRPC, DNS) | 9.4, 9.5, 9.31, 9.43-9.45, 9.53 |
+| Keycloak | Open-source login server for OAuth 2.0 and OIDC, run in Docker | 9.50, 9.51, 9.72-9.74, 9.98 |
+| Your own servers | Small Go servers you write (HTTPS, HTTP/3, WebSocket, gRPC, GraphQL, DNS) | 9.4, 9.5, 9.31, 9.43-9.45, 9.53, 9.79-9.89, 9.94, 9.99 |
+| Your own app with planted bugs | The 4.6 app with one bug per part D exercise, and its fixed version | 9.57-9.77, 9.90-9.96 |
 
 ## Sources
 

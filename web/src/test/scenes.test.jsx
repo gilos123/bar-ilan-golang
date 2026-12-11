@@ -55,4 +55,16 @@ describe("level scenes", () => {
     }
     expect(seen.size).toBe(8);
   });
+
+  it("puts the web and API levels 64-75 in the Web Works, each with its own scene", () => {
+    const seen = new Set();
+    for (let id = 64; id <= 75; id++) {
+      expect(themes[id]?.props).toBeTruthy();
+      expect(themes[id].y).toBeGreaterThan(3440);
+      const { container, unmount } = render(<LevelScene theme={themes[id]} />);
+      seen.add(container.innerHTML);
+      unmount();
+    }
+    expect(seen.size).toBe(12);
+  });
 });

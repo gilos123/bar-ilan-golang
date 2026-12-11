@@ -15,6 +15,7 @@ https://gilos123.github.io/bar-ilan-golang/.
 - Levels 34-46 (the Signal Citadel) teach security tools from `docs/SECURITY-ROADMAP.md`. Their targets (lab server, database table, logs, files) are sample data inside each program, because neither runner allows network or file access. Keep it that way, and pair each attack level with a detector or a fix.
 - Levels 47-55 (the Robot Workshop) teach AI security from area 8 of the roadmap. Bolt, the AI helper, is a toy function in each program; never call a real model from a level.
 - Levels 56-63 (the Tool Library) teach one Go package each from area 9 (`docs/GO-LIBRARIES.md`), with sample data only. Every network or web exercise in area 9 must call the scope guard and fail closed outside 127.0.0.1, ::1 and the lab ranges; no credential lists or uncapped request loops.
+- Levels 64-75 (the Web Works) give each web and API project of area 9 (part D, 9.57-9.99) one level. Same rules: sample data only, each level a checker, guard or fix.
 - `cmd/ailab` and `internal/ailab` are the Track B AI lab (roadmap area 8): a deliberately weak demo AI and ten tools. Lab/CTF only: keep the 127.0.0.1/::1 scope guard (`CheckTarget`, `CheckListenAddr`) in every tool, no third-party model or service (toy model or the user's own Ollama on 127.0.0.1), fake secrets only, and an open vs guarded result for every tool. Never wire it into the game server.
 
 ## Commands

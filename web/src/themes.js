@@ -1,11 +1,12 @@
-// Where each level sits on the world map (in a 1000 x 3400 viewBox) and how its scene looks.
+// Where each level sits on the world map (in a 1000 x 4040 viewBox) and how its scene looks.
 // Levels 1-10 are in the green valley at the top (y < 640). Levels 11-22 continue
 // south into the Autumn Lands, levels 23-33 along the Starlight Coast and its islands, and the security
 // levels 34-46 in the Signal Citadel across the sea (y > 1740), and the AI security levels 47-55 in the
-// Robot Workshop below it (y > 2440), and the Go library levels 56-63 in the Tool Library at the bottom
-// (y > 2940). `dark: true` gives a level scene a night sky.
+// Robot Workshop below it (y > 2440), the Go library levels 56-63 in the Tool Library (y > 2940), and
+// the web and API levels 64-75 in the Web Works at the bottom (y > 3440). `dark: true` gives a level
+// scene a night sky.
 export const MAP_W = 1000;
-export const MAP_H = 3400;
+export const MAP_H = 4040;
 
 export const themes = {
   1: { place: "The Burrow", x: 95, y: 548, sky: ["#ffd9a8", "#ffeccf"], ground: "#a8744a", props: "burrow" },
@@ -71,6 +72,18 @@ export const themes = {
   61: { place: "Log Archive", x: 640, y: 3290, sky: ["#2d2350", "#6a4f8f"], ground: "#5a4a3a", props: "loghunt", dark: true },
   62: { place: "Crew Hall", x: 400, y: 3240, sky: ["#e6dcff", "#f7f3ff"], ground: "#7a5a43", props: "crew" },
   63: { place: "Stop Gate", x: 160, y: 3310, sky: ["#2d2350", "#6a4f8f"], ground: "#5a4a3a", props: "stopsign", dark: true },
+  64: { place: "Mirror Hall", x: 130, y: 3520, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "corsmirror" },
+  65: { place: "Bakery Stall", x: 350, y: 3570, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "cookieprefix" },
+  66: { place: "Spider Bridge", x: 580, y: 3510, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "crawler" },
+  67: { place: "Blueprint Room", x: 820, y: 3560, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "specdiff" },
+  68: { place: "Token Gate", x: 880, y: 3720, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "strictgate" },
+  69: { place: "Signpost Tower", x: 660, y: 3770, sky: ["#123040", "#2f5f6f"], ground: "#2f4f56", props: "discovery", dark: true },
+  70: { place: "Role Board", x: 430, y: 3730, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "rolematrix" },
+  71: { place: "Query Well", x: 190, y: 3780, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "querydepth" },
+  72: { place: "Wire Loom", x: 130, y: 3930, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "wireloom" },
+  73: { place: "Chat Tower", x: 370, y: 3970, sky: ["#123040", "#2f5f6f"], ground: "#2f4f56", props: "frames", dark: true },
+  74: { place: "Lock Smithy", x: 620, y: 3920, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "tlsgrade" },
+  75: { place: "Test Track", x: 860, y: 3960, sky: ["#d4f1ee", "#f0fbfa"], ground: "#4f7f86", props: "regression" },
 };
 
 export function themeFor(id) {

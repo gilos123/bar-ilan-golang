@@ -4,12 +4,12 @@ A visual browser game that teaches Go to complete beginners.
 
 **▶ Play now: https://gilos123.github.io/bar-ilan-golang/** (no sign-up, nothing to install)
 
-Gofi the gopher travels across a world map. Each of the 63 stops is a level that
+Gofi the gopher travels across a world map. Each of the 75 stops is a level that
 teaches one Go idea. You clear it by writing a real Go program that prints the
 right output, built up in 3 to 6 small numbered steps. Your code is compiled and
 run, and Gofi cheers, sulks or points at the broken line.
 
-The journey has six regions:
+The journey has seven regions:
 
 - **The Green Valley** (levels 1-10): from the burrow to the castle. The basics.
 - **The Autumn Lands** (levels 11-22): south to Gopher Peak. Everyday Go.
@@ -17,6 +17,7 @@ The journey has six regions:
 - **The Signal Citadel** (levels 34-46): across the sea to a fortress of the Gopher Guard. Security tools in Go: port lists, lab scope, a port sweep, banners, SQL injection, XSS, hash cracking, file magic bytes, and detectors for each. Every target is sample data inside the level, so nothing touches a real network.
 - **The Robot Workshop** (levels 47-55): below the Citadel, home of Bolt the helper bot. AI security in Go: prompt injection and a prompt guard, hidden characters, keeping API keys out of prompts, an agent tool gate, checking model files, a token budget, spotting a leaked secret in disguise, and keeping each customer's documents apart. Bolt is a toy inside each program; no real AI model is called.
 - **The Tool Library** (levels 56-63): the Go packages real security tools are built from. URLs and open redirects (`net/url`), binary protocol headers (`encoding/hex`, `encoding/binary`), API answers and a BOLA check (`encoding/json`), a JWT inspector (`encoding/base64`), cookie flags, log hunting (`regexp`), a concurrent inventory (`sync`) and stopping work cleanly (`context`). Every target is still sample data inside the level.
+- **The Web Works** (levels 64-75): one level for each of the twelve classic web and API security projects. CORS and CSP checks, cookie prefixes and session fixation, a crawler that stays in scope, an OpenAPI diff, strict JWT checks, an OIDC discovery and key set check, a BOLA and BFLA test matrix, a GraphQL query guard, a protobuf decoder, a WebSocket frame reader, a TLS grader and a business logic regression suite. The lab servers are sample data inside each level.
 
 ## Contents
 
@@ -85,6 +86,17 @@ The journey has six regions:
 | 58 | API Counter | `encoding/json`, BOLA | 62 | Crew Hall | `sync.WaitGroup`, `sync.Mutex` |
 | 59 | Token Room | `encoding/base64`, JWT | 63 | Stop Gate | `context` cancelling |
 
+**The Web Works** (web and API security projects, levels 64-75)
+
+| # | Place | Concept | # | Place | Concept |
+| --- | --- | --- | --- | --- | --- |
+| 64 | Mirror Hall | CORS and CSP headers | 70 | Role Board | BOLA and BFLA test matrix |
+| 65 | Bakery Stall | cookie prefixes, session fixation | 71 | Query Well | GraphQL depth guard |
+| 66 | Spider Bridge | scoped crawler, `ResolveReference` | 72 | Wire Loom | protobuf, `binary.Uvarint` |
+| 67 | Blueprint Room | OpenAPI diff | 73 | Chat Tower | WebSocket frames, bit masks |
+| 68 | Token Gate | strict JWT claims | 74 | Lock Smithy | TLS grade |
+| 69 | Signpost Tower | OIDC discovery, JWKS | 75 | Test Track | regression suite |
+
 The full curriculum, with what each level asks the player to do, is in
 [PRD.md section 7](PRD.md#7-curriculum).
 
@@ -104,8 +116,8 @@ The full curriculum, with what each level asks the player to do, is in
 
 ## What's next
 
-Finished all 63 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
-roadmap of 144 Go exercises for security tools in nine areas (Go tooling, network
+Finished all 75 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
+roadmap of 187 Go exercises for security tools in nine areas (Go tooling, network
 basics, DNS and HTTP recon, web testing, passwords and crypto, packets and
 forensics, secure code review and detection, AI and LLM security, Go libraries), each with a defender exercise,
 all practised in a legal home lab or CTF. Area 8 comes with Track B: a
@@ -113,7 +125,10 @@ deliberately weak demo AI and ten Go tools that test it (`cmd/ailab`), which
 only ever talk to 127.0.0.1. Area 9 ([docs/GO-LIBRARIES.md](docs/GO-LIBRARIES.md))
 has a longer, step-by-step exercise for every Go package and library a
 penetration tester uses: 24 standard library packages, 9 network libraries
-and 18 web and API libraries, each against lab targets only.
+and 18 web and API libraries, each against lab targets only. Its part D goes
+deeper on web and API: three more exercises for each of the twelve web and API
+projects at rising difficulty, plus seven library drills (99 exercises in area
+9 in all). Levels 64-75 practise one of them per project.
 
 ## Two ways to run it
 
@@ -154,7 +169,7 @@ so `go run .` and `go build` work without Node.
 | `Dockerfile`, `render.yaml` | The hosted Go server on Render: a small image with no Go toolchain, and the Render Blueprint |
 | `runner.go` | Checks a player's program, then builds and runs it with time and output limits |
 | `internal/game/` | The `Level` type, the level loader (`load.go`), output comparison, and the public view without solutions |
-| `internal/game/levels/` | All 63 levels, one Markdown file each (`07-the-berry-basket.md`): story, lesson, steps, hint, starter, solution, expected output |
+| `internal/game/levels/` | All 75 levels, one Markdown file each (`07-the-berry-basket.md`): story, lesson, steps, hint, starter, solution, expected output |
 | `internal/sandbox/` | Import allowlist, the `func main` check, and beginner tips for crashes. Shared by both runners |
 | `cmd/gqwasm/` | Browser runner: yaegi compiled to WebAssembly. `symbols/` holds only the allowed packages |
 | `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
