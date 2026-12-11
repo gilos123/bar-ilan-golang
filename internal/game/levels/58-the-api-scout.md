@@ -12,7 +12,7 @@ Gofi logs in to the lab notes app as `gofi` and asks the API for "my notes". The
 
 JSON is the text format most APIs answer in. `json.Unmarshal` fills Go values from it:
 
-- A struct tag like `` `json:"owner"` `` says which JSON key goes into which field.
+- A struct tag like `json:"owner"`, written in backquotes after a field, says which JSON key goes into that field.
 - A JSON list `[...]` fits into a slice, like `[]note`.
 - Always check the error: broken JSON is common.
 

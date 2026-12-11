@@ -6,8 +6,8 @@ A visual browser game that teaches Go to complete beginners.
 
 Gofi the gopher travels across a world map. Each of the 63 stops is a level that
 teaches one Go idea. You clear it by writing a real Go program that prints the
-right output. Your code is compiled and run, and Gofi cheers, sulks or points at
-the broken line.
+right output, built up in 3 to 6 small numbered steps. Your code is compiled and
+run, and Gofi cheers, sulks or points at the broken line.
 
 The journey has six regions:
 
