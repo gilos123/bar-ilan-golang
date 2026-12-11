@@ -11,6 +11,13 @@ step-by-step exercise for every Go package and library a penetration tester
 uses, and three more per web and API project (99 exercises, in [GO-LIBRARIES.md](GO-LIBRARIES.md)). Plan on 2 to 3 weeks per area. Every exercise
 names the Go skill it practises and where you may run it.
 
+New to penetration testing? Read the lesson
+[GO-PENTEST-LESSON.md](GO-PENTEST-LESSON.md) first. It explains permission
+and scope, the phases of a test (PTES, NIST SP 800-115), why Go is used for
+security tools, and walks through a small tool built from exercises 1.4, 1.6,
+9.1, 9.4 and 9.6, with a honeyport detector and a report
+(`go run ./cmd/pentestlesson demo`).
+
 The exercises go from easy to medium inside each area. Do them in order: later
 exercises reuse code from earlier ones (area 2 uses the worker pool from
 area 1, and area 7 uses almost everything).

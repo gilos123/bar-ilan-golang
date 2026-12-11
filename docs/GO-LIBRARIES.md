@@ -10,6 +10,9 @@ Levels 56-63 in the game (the Tool Library) practise the data-only core of
 exercises 9.3, 9.8, 9.9, 9.10, 9.11, 9.13, 9.14, 9.15, 9.36 and 9.48, right
 in the browser. Levels 64-75 (the Web Works) do the same for part D, one
 level per web and API project.
+The reading lesson [GO-PENTEST-LESSON.md](GO-PENTEST-LESSON.md)
+has worked answers for small versions of 9.1 (`net`), 9.4 (`crypto/tls`),
+9.6 (`net/http`) and 9.20 (`net/http/httptest`) in `internal/pentestlesson`.
 
 ## Scope rules for this area
 
