@@ -1,7 +1,7 @@
 // Where each level sits on the world map (in a 1000 x 2900 viewBox) and how its scene looks.
 // Levels 1-10 are in the green valley at the top (y < 640). Levels 11-22 continue
 // south into the Autumn Lands, levels 23-33 along the Starlight Coast and its islands, and the security
-// levels 34-46 in the Signal Citadel across the sea (y > 1740), and the AI security levels 47-53 in the
+// levels 34-46 in the Signal Citadel across the sea (y > 1740), and the AI security levels 47-55 in the
 // Robot Workshop below it (y > 2440). `dark: true` gives a level scene a night sky.
 export const MAP_W = 1000;
 export const MAP_H = 2900;
@@ -60,6 +60,8 @@ export const themes = {
   51: { place: "Tool Shed", x: 900, y: 2710, sky: ["#1d1838", "#4a3a7a"], ground: "#4b4166", props: "toolgate", dark: true },
   52: { place: "Model Vault", x: 680, y: 2790, sky: ["#161433", "#3a3270"], ground: "#433a5c", props: "modelseal", dark: true },
   53: { place: "Power Meter", x: 430, y: 2810, sky: ["#100e26", "#2e2860"], ground: "#3a3252", props: "tokens", dark: true },
+  54: { place: "Bell Loft", x: 240, y: 2790, sky: ["#161433", "#3a3270"], ground: "#433a5c", props: "canary", dark: true },
+  55: { place: "Tenant Wall", x: 90, y: 2730, sky: ["#1d1838", "#4a3a7a"], ground: "#4b4166", props: "tenantwall", dark: true },
 };
 
 export function themeFor(id) {

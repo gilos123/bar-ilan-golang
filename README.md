@@ -4,7 +4,7 @@ A visual browser game that teaches Go to complete beginners.
 
 **▶ Play now: https://gilos123.github.io/bar-ilan-golang/** (no sign-up, nothing to install)
 
-Gofi the gopher travels across a world map. Each of the 53 stops is a level that
+Gofi the gopher travels across a world map. Each of the 55 stops is a level that
 teaches one Go idea. You clear it by writing a real Go program that prints the
 right output. Your code is compiled and run, and Gofi cheers, sulks or points at
 the broken line.
@@ -15,7 +15,7 @@ The journey has five regions:
 - **The Autumn Lands** (levels 11-22): south to Gopher Peak. Everyday Go.
 - **The Starlight Coast** (levels 23-33): along the beach and out to the islands. The fun extras.
 - **The Signal Citadel** (levels 34-46): across the sea to a fortress of the Gopher Guard. Security tools in Go: port lists, lab scope, a port sweep, banners, SQL injection, XSS, hash cracking, file magic bytes, and detectors for each. Every target is sample data inside the level, so nothing touches a real network.
-- **The Robot Workshop** (levels 47-53): below the Citadel, home of Bolt the helper bot. AI security in Go: prompt injection and a prompt guard, hidden characters, keeping API keys out of prompts, an agent tool gate, checking model files, and a token budget. Bolt is a toy inside each program; no real AI model is called.
+- **The Robot Workshop** (levels 47-55): below the Citadel, home of Bolt the helper bot. AI security in Go: prompt injection and a prompt guard, hidden characters, keeping API keys out of prompts, an agent tool gate, checking model files, a token budget, spotting a leaked secret in disguise, and keeping each customer's documents apart. Bolt is a toy inside each program; no real AI model is called.
 
 ## Contents
 
@@ -65,14 +65,15 @@ The journey has five regions:
 | 39 | Shield Hall | security headers | 46 | Night Watch Keep | detector: brute-force logins |
 | 40 | Echo Square | XSS | | | |
 
-**The Robot Workshop** (AI security, levels 47-53)
+**The Robot Workshop** (AI security, levels 47-55)
 
 | # | Place | Concept | # | Place | Concept |
 | --- | --- | --- | --- | --- | --- |
 | 47 | Reading Room | prompt injection | 51 | Tool Shed | agent tool allowlist |
 | 48 | Guard Desk | detector: prompt risk score | 52 | Model Vault | model file hash check |
 | 49 | Ink Room | hidden `unicode.Cf` characters | 53 | Power Meter | detector: token budget |
-| 50 | Key Locker | API key scrubber | | | |
+| 50 | Key Locker | API key scrubber | 54 | Bell Loft | detector: canary in disguise |
+| | | | 55 | Tenant Wall | fix: filter by tenant |
 
 The full curriculum, with what each level asks the player to do, is in
 [PRD.md section 7](PRD.md#7-curriculum).
@@ -93,11 +94,13 @@ The full curriculum, with what each level asks the player to do, is in
 
 ## What's next
 
-Finished all 53 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
+Finished all 55 levels? [docs/SECURITY-ROADMAP.md](docs/SECURITY-ROADMAP.md) is a
 roadmap of 88 Go exercises for security tools in eight areas (Go tooling, network
 basics, DNS and HTTP recon, web testing, passwords and crypto, packets and
 forensics, secure code review and detection, AI and LLM security), each with a defender exercise,
-all practised in a legal home lab or CTF.
+all practised in a legal home lab or CTF. Area 8 comes with Track B: a
+deliberately weak demo AI and ten Go tools that test it (`cmd/ailab`), which
+only ever talk to 127.0.0.1.
 
 ## Two ways to run it
 
@@ -138,10 +141,11 @@ so `go run .` and `go build` work without Node.
 | `Dockerfile`, `render.yaml` | The hosted Go server on Render: a small image with no Go toolchain, and the Render Blueprint |
 | `runner.go` | Checks a player's program, then builds and runs it with time and output limits |
 | `internal/game/` | The `Level` type, the level loader (`load.go`), output comparison, and the public view without solutions |
-| `internal/game/levels/` | All 53 levels, one Markdown file each (`07-the-berry-basket.md`): story, lesson, steps, hint, starter, solution, expected output |
+| `internal/game/levels/` | All 55 levels, one Markdown file each (`07-the-berry-basket.md`): story, lesson, steps, hint, starter, solution, expected output |
 | `internal/sandbox/` | Import allowlist, the `func main` check, and beginner tips for crashes. Shared by both runners |
 | `cmd/gqwasm/` | Browser runner: yaegi compiled to WebAssembly. `symbols/` holds only the allowed packages |
 | `cmd/genlevels/` | Writes `levels.json` (no solutions) for the static site |
+| `cmd/ailab/`, `internal/ailab/` | Track B AI security lab, lab/CTF only: a deliberately weak demo AI on 127.0.0.1 (B0) and ten tools that test it (B1-B10). Not part of the game server. See the roadmap, area 8 |
 | `scripts/build-pages.sh` | Builds the GitHub Pages site into `dist-pages/` |
 | `.github/workflows/pages.yml` | CI: format, vet, tests and the database script on every push and pull request. Deploys to Pages from `main` |
 | `supabase/` | Leaderboard database: `schema.sql` (the closed `players` table) and `test.sql` |
@@ -175,6 +179,7 @@ go vet ./... && go test ./...     # all Go checks (about 10 s, compiles every le
 go test -short ./...              # fast checks, skips tests that compile Go programs
 gofmt -l .                        # must print nothing
 scripts/build-pages.sh            # build the GitHub Pages site into dist-pages/
+go run ./cmd/ailab serve          # Track B AI lab on 127.0.0.1:8090 (lab only), then e.g. go run ./cmd/ailab fuzz
 ```
 
 ### Front end
@@ -340,6 +345,12 @@ To keep that reasonable:
 That is fine for a classroom or your own laptop, but it is not a real sandbox.
 Before putting the server on the public internet, run it in a container or VM
 with no network, CPU and memory limits, and a read-only file system.
+
+**The Track B AI lab** (`cmd/ailab`) is a separate program, never part of
+the game server or the Render image. It is weak on purpose, so it refuses to
+listen on anything but 127.0.0.1 or ::1, and every tool refuses any other
+target. Its model is a toy or your own Ollama on 127.0.0.1, and all its
+secrets are fake.
 
 ## More documents
 

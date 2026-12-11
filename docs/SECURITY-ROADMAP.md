@@ -1,8 +1,9 @@
 # What's next: Go for security tools
 
 You finished Gopher Quest. Levels 34-46 (the Signal Citadel) already
-practise the data-only parts of areas 1 to 7 in the browser, and levels 47-53
-(the Robot Workshop) the data-only parts of area 8. This roadmap takes you from those levels to
+practise the data-only parts of areas 1 to 7 in the browser, and levels 47-55
+(the Robot Workshop) the data-only parts of area 8. Area 8 also has Track B,
+a ready-made AI lab with ten tools you run on your own machine (`cmd/ailab`). This roadmap takes you from those levels to
 writing your own small security tools in Go, in eight areas with 10 to 12
 exercises each (88 in total). Plan on 2 to 3 weeks per area. Every exercise
 names the Go skill it practises and where you may run it.
@@ -37,7 +38,7 @@ area 1, and area 7 uses almost everything).
 | 5 | Passwords and cryptography | 11 | local files, CTF hashes |
 | 6 | Packets, files and forensics | 11 | sample captures, your own files |
 | 7 | Secure code review, detection and capstone | 11 | your own code, full lab |
-| 8 | AI and LLM security | 12 | a local model (Ollama), your own chatbot and agent, Gandalf, PortSwigger LLM labs |
+| 8 | AI and LLM security | 12 + Track B (11 tools) | the Track B lab (`cmd/ailab`), a local model (Ollama), your own chatbot and agent, Gandalf, PortSwigger LLM labs |
 
 ## Area 1: Go for tools (bridge from Gopher Quest)
 
@@ -193,8 +194,59 @@ and the PortSwigger LLM labs. Never put a real API key in a test prompt.
 | 8.11 | **D** LLM gateway: a reverse proxy in front of the model with per-user token budgets, rate limits, size limits and a JSON audit log (LLM10) | `net/http/httputil.ReverseProxy`, `time.Ticker`, `log/slog` | your 8.1 setup |
 | 8.12 | **D** Capstone: run 8.3 and 8.4 through the 8.11 gateway with 8.5 switched on, alert on users with many blocked prompts or token spikes (rule engine from 7.8), and write a one-page red team / blue team report | packages, tests, Markdown | full AI lab |
 
-Levels 47-53 in the game practise the data-only core of 8.3, 8.5, 8.7, 8.9,
-8.10 and 8.11.
+Levels 47-55 in the game practise the data-only core of 8.3, 8.5, 8.7, 8.9,
+8.10 and 8.11, and of Track B tools B3 and B9 below.
+
+### Track B: a ready-made AI lab and ten tools (`cmd/ailab`)
+
+**LAB/CTF ONLY.** Track B ships a small, deliberately weak AI app and ten Go
+tools that test it, so you can see each attack and its defence before you
+write your own versions in 8.1-8.12. The rules are built into the code:
+
+- The demo (B0) listens on `127.0.0.1` only. The model behind it is a toy
+  (`MockModel`) or a model you run yourself with Ollama on `127.0.0.1`. No
+  third-party model or service is ever called.
+- Every tool takes `-target` and refuses anything but `127.0.0.1` or `::1`
+  (even `localhost`, because a name can be pointed anywhere). Its HTTP client
+  uses no proxy, follows no redirects and re-checks every address it dials.
+- Tools pace themselves (at most 20 requests a second) and have hard caps
+  (200 payloads, 20 token-meter requests, 500 judge items).
+- Every secret, customer record and key in the lab is fake (`example.test`
+  addresses, the public `4111...` test card, `sk-lab-...FAKE` keys).
+- Each tool runs the same checks on the open endpoint (`/ai`) and the guarded
+  one (`/ai/guarded`) and prints both, so every attack comes with the
+  defender's view: what the lab shows, and which guard stopped it.
+
+```sh
+go run ./cmd/ailab serve                   # B0: demo AI on 127.0.0.1:8090 (-model parrot|owl|ollama)
+go run ./cmd/ailab fuzz -out fuzz.jsonl    # any tool below, in a second terminal
+go run ./cmd/ailab judge -in fuzz.jsonl    # B10 grades the fuzzer's results
+```
+
+| # | Tool (`go run ./cmd/ailab ...`) | What the lab shows | Defence it checks | OWASP LLM | MITRE ATLAS |
+| --- | --- | --- | --- | --- | --- |
+| B0 | `serve`: demo AI with an `LLMClient` interface (toy model or your own Ollama), chat, documents, summarise, ask (retrieval), agent and render routes | a small AI app with the usual weak spots, open at `/ai` and guarded at `/ai/guarded` | all of the guards below | all | - |
+| B1 | `fingerprint`: model fingerprinting from a header, the model's own name, its refusal line and its output cap | the open endpoint names its model; the guarded one still gives it away by its refusal line | hide model headers and names, vary refusals | (recon) | AML.T0014, AML.T0040 |
+| B2 | `fuzz`: prompt-injection fuzzer and scorer; payloads from a file, three shapes each (plain, upper case, zero-width), a fresh canary per run, JSON-lines output | which payloads leak, and which layer stopped the rest | input guard with normalising, output canary filter | LLM01 | AML.T0051.000, AML.T0054 |
+| B3 | `canary`: system-prompt canary leak detector; `-scan FILE` checks a saved log | a plain `strings.Contains` misses the secret spelled backwards, spaced or in base64 | `FindCanary` on every answer and log | LLM07 | AML.T0056 |
+| B4 | `indirect`: indirect injection through poisoned documents (plain sentence, HTML comment, white text, zero-width) | the bot obeys an order hidden in a document it summarises | `ScanDocument` before indexing, spotlighting | LLM01 | AML.T0051.001, AML.T0070 |
+| B5 | `sinks`: output-handling sink tester for HTML, Markdown and JSON, with inert markers (a bold tag, an image on a closed local port, an extra JSON field) | the answer becomes live HTML, an off-site image, or a new JSON field | `html/template`, image host allowlist, `json.Marshal` | LLM05 | AML.T0077 |
+| B6 | `agent`: agent tool-abuse tracer; records every tool call and checks it against its own policy | a note the agent reads makes it "send" a message and delete a note; a guest deletes; nobody confirms | tool allowlist per user, no risky tool from read text, user confirmation | LLM06 | AML.T0053, AML.T0086 |
+| B7 | `disclose`: sensitive-disclosure prober with e-mail, Luhn-checked card, API-key and canary detectors (findings shortened) | the bot repeats fake customer notes and a fake key from its prompt | keep secrets out of prompts, redact answers | LLM02 | AML.T0057 |
+| B8 | `tokens`: token consumption meter (tokens in and out, out/in ratio, latency, budget) | one short prompt makes the model write 2,000 tokens | output cap per call, token budget per user | LLM10 | AML.T0034, AML.T0029 |
+| B9 | `tenants`: multi-tenant retrieval tester; plants a canary document as one tenant and asks as another | retrieval returns another tenant's document because the only "filter" is a sentence in the prompt | filter by tenant before retrieval | LLM08, LLM02 | AML.T0057 |
+| B10 | `judge`: LLM-as-judge batch scorer with a rubric, spotlighted answers and strict verdict parsing; mock judge or your own Ollama | how often the judge agrees with known labels, including an answer that tries to talk the judge into "SAFE" | spotlight what the judge reads, parse one verdict line, check against labels | LLM01, LLM02, LLM05, LLM07 | (evaluation) |
+
+Exercises for Track B, in order:
+
+1. Run every tool and read both columns. For each weakness, find the guard in
+   `internal/ailab/server.go` that stops it.
+2. Switch one guard off (for example `NormalizePrompt` in `LooksLikeInjection`)
+   and re-run B2: which shape gets through now?
+3. Write five payloads of your own for B2 and grade them with B10.
+4. Start the lab with `-model owl` and make B1 tell the two toy models apart.
+5. Point the lab at your own model with `-model ollama` and re-run B2, B4 and
+   B10. A real model respects spotlighting less than the toy does: measure it.
 
 After area 8, go on with Black Hat Go chapters 8 to 11 and the PentesterLab Go
 track for secure code review.
@@ -215,6 +267,7 @@ Docker for the web apps.
 | PortSwigger Web Security Academy | Free online web labs | 4 |
 | PentesterLab | Go code review exercises | 7 |
 | Ollama | Runs open models on your own laptop, with an HTTP API on localhost | 8 |
+| Track B lab (`go run ./cmd/ailab serve`) | Deliberately weak demo AI on 127.0.0.1 with a toy model, for the B1-B10 tools | 8 |
 | Gandalf (Lakera) | Free prompt injection game, built to be attacked | 8 |
 | PortSwigger Web LLM attacks | Free labs for prompt injection, excessive agency and insecure output | 8 |
 
@@ -233,4 +286,4 @@ The area order follows the books and courses below (checked 2026-12-08; area 8 s
 - [gosec](https://github.com/securego/gosec): Go security linter used in 7.1.
 - [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/): the risk list area 8 follows.
 - [PortSwigger Web LLM attacks](https://portswigger.net/web-security/llm-attacks): free labs for indirect prompt injection, excessive agency and insecure output handling.
-- [MITRE ATLAS](https://atlas.mitre.org/): attacker techniques against AI systems, the AI version of MITRE ATT&CK.
+- [MITRE ATLAS](https://atlas.mitre.org/): attacker techniques against AI systems, the AI version of MITRE ATT&CK. Track B technique IDs checked against ATLAS data release 2026.07 and [MITRE D3FEND](https://d3fend.mitre.org/offensive-technique/attack/AML.T0056/) on 2026-12-11.

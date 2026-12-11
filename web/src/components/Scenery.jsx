@@ -164,7 +164,7 @@ function Screen({ x, y, lines, color = "#7fe3ff" }) {
   );
 }
 
-// The back wall of the Robot Workshop (levels 47-53): panels, pipes and a slow gear.
+// The back wall of the Robot Workshop (levels 47-55): panels, pipes and a slow gear.
 function WorkshopWall() {
   return (
     <g stroke="#100e26" strokeWidth="3">
@@ -818,6 +818,52 @@ function SceneProps({ kind }) {
             <line x1="0" y1="-20" x2="40" y2="-56" stroke="#e05a47" strokeWidth="4" />
           </g>
           <circle className="twinkle" cx="540" cy="110" r="10" fill="#e05a47" />
+        </>
+      );
+    case "canary":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={270} y={214} />
+          {/* a bell that rings when the canary word shows up */}
+          <g transform="translate(450 120)" stroke="#100e26" strokeWidth="3">
+            <line x1="0" y1="-20" x2="0" y2="0" />
+            <path d="M-34 56 Q-34 4 0 0 Q34 4 34 56 Z" fill="#f6c445" />
+            <rect x="-40" y="54" width="80" height="10" rx="4" fill="#d9a520" />
+            <circle cy="72" r="7" fill="#d9a520" />
+          </g>
+          {/* the canary bird on the bell rope */}
+          <g transform="translate(530 176)" stroke="#100e26" strokeWidth="3">
+            <ellipse rx="16" ry="12" fill="#ffe066" />
+            <circle cx="12" cy="-12" r="9" fill="#ffe066" />
+            <path d="M20 -13 L28 -10 L20 -7 Z" fill="#f08c2e" />
+            <circle cx="14" cy="-14" r="1.5" fill="#100e26" strokeWidth="0" />
+          </g>
+          <circle className="twinkle" cx="450" cy="96" r="6" fill="#fff" />
+        </>
+      );
+    case "tenantwall":
+      return (
+        <>
+          <WorkshopWall />
+          <Bolt x={230} y={214} />
+          {/* two shops' papers with a brick wall between them */}
+          {[[360, "#9be37f"], [520, "#7fe3ff"]].map(([x, c]) => (
+            <g key={x} transform={`translate(${x} 214)`} stroke="#100e26" strokeWidth="3">
+              <rect x="-26" y="-50" width="52" height="50" rx="3" fill={c} />
+              <rect x="-20" y="-58" width="52" height="50" rx="3" fill="#fff" />
+              <line x1="-12" y1="-44" x2="22" y2="-44" strokeWidth="2" />
+              <line x1="-12" y1="-34" x2="22" y2="-34" strokeWidth="2" />
+            </g>
+          ))}
+          <g transform="translate(440 214)" stroke="#100e26" strokeWidth="2">
+            {[0, 1, 2, 3, 4].map((row) => (
+              <g key={row}>
+                <rect x={row % 2 ? -18 : -14} y={-20 - row * 18} width="16" height="18" fill="#b5563f" />
+                <rect x={row % 2 ? -2 : 2} y={-20 - row * 18} width="16" height="18" fill="#c96a4f" />
+              </g>
+            ))}
+          </g>
         </>
       );
     default:
