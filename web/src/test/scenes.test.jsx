@@ -43,4 +43,16 @@ describe("level scenes", () => {
     expect(html(55)).not.toBe(html(53));
     expect(html(54)).not.toBe(html(55));
   });
+
+  it("puts the Go library levels 56-63 in the Tool Library, each with its own scene", () => {
+    const seen = new Set();
+    for (let id = 56; id <= 63; id++) {
+      expect(themes[id]?.props).toBeTruthy();
+      expect(themes[id].y).toBeGreaterThan(2940);
+      const { container, unmount } = render(<LevelScene theme={themes[id]} />);
+      seen.add(container.innerHTML);
+      unmount();
+    }
+    expect(seen.size).toBe(8);
+  });
 });

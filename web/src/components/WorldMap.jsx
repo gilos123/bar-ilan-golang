@@ -278,6 +278,32 @@ export default function WorldMap({ levels, progress, nextId, gopherAt, onPlay, o
             <circle key={`ws${i}`} className="twinkle" style={{ animationDelay: `${(i % 3) * 0.6}s` }} cx={x} cy={y} r="2" fill="#fff" />
           ))}
 
+          {/* the Tool Library at the bottom: the Go library levels (56-63) */}
+          <path d="M0 2940 Q250 2910 500 2945 T1000 2930 L1000 3400 L0 3400 Z" fill="#c9a77c" />
+          <path d="M0 2940 Q250 2910 500 2945 T1000 2930" fill="none" stroke="#f3e2bd" strokeWidth="5" opacity=".8" />
+          <path d="M0 3150 Q300 3120 600 3155 T1000 3140 L1000 3400 L0 3400 Z" fill="#b48e63" />
+          {/* bookshelves */}
+          {[[260, 3150], [520, 3140], [760, 3150], [80, 3190], [930, 3360], [300, 3390]].map(([x, y]) => (
+            <g key={`b${x}`} transform={`translate(${x} ${y})`} stroke="#4a3220" strokeWidth="3">
+              <rect x="-34" y="-60" width="68" height="60" fill="#8a5a3b" />
+              <line x1="-34" y1="-30" x2="34" y2="-30" />
+              {[-26, -16, -6, 4, 14, 24].map((bx, i) => (
+                <rect key={bx} x={bx} y={i % 2 ? -56 : -54} width="8" height={i % 2 ? 24 : 22} strokeWidth="1.5"
+                  fill={["#e05a47", "#00add8", "#f6c445", "#5bd16b", "#8a7fd0", "#f08c2e"][i]} />
+              ))}
+              {[-26, -14, -2, 10, 22].map((bx, i) => (
+                <rect key={`l${bx}`} x={bx} y="-26" width="9" height="24" strokeWidth="1.5"
+                  fill={["#5bd16b", "#e05a47", "#00add8", "#f6c445", "#8a7fd0"][i]} />
+              ))}
+            </g>
+          ))}
+          {/* a big open book in the middle */}
+          <g transform="translate(520 3360)" stroke="#4a3220" strokeWidth="3">
+            <path d="M0 0 Q-40 -14 -80 0 V-40 Q-40 -54 0 -40 Z" fill="#fff8ea" />
+            <path d="M0 0 Q40 -14 80 0 V-40 Q40 -54 0 -40 Z" fill="#fff8ea" />
+            <text x="-62" y="-18" fontSize="12" fontFamily="monospace" fill="#00add8" stroke="none">import</text>
+          </g>
+
           {/* the trail */}
           <path d={path} fill="none" stroke="#f3e2bd" strokeWidth="18" strokeLinecap="round" />
           <path d={path} fill="none" stroke="#c9a46b" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" />

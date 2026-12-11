@@ -35,7 +35,7 @@ any machine with `go run .`.
 
 **Goals**
 
-- A beginner can finish the 33 Go levels in about three hours, then the 13 security levels of the Signal Citadel and the 9 AI security levels of the Robot Workshop in about one and a half more, and come away able to read and write small Go programs.
+- A beginner can finish the 33 Go levels in about three hours, then the 13 security levels of the Signal Citadel the 9 AI security levels of the Robot Workshop and the 8 library levels of the Tool Library in about two more, and come away able to read and write small Go programs.
 - Learning feels like a game: a map to travel, a character who reacts, stars and carrots to collect.
 - Players write and run real Go. No multiple choice, no drag and drop.
 - Zero setup for players: open the link and play. Zero setup for hosts beyond `go run .`.
@@ -57,11 +57,11 @@ any machine with `go run .`.
 
 ## 4. Player journey
 
-1. **Title screen.** Gofi bounces next to a one-line pitch and a "Start the quest" button. Returning players see "Continue (n/55)" and a "Start over" link.
+1. **Title screen.** Gofi bounces next to a one-line pitch and a "Start the quest" button. Returning players see "Continue (n/63)" and a "Start over" link.
 2. **World map.** The whole journey is visible. Every level is open and can be played in any order. The suggested next level (the first one without stars) pulses, and finished levels show stars. Gofi walks along the trail to the suggested next level.
 3. **Level.** Read the story and lesson, write code, press Run, read Gofi's reaction and the output, fix, and win.
 4. **Win.** Confetti, 1 to 3 stars, carrots added, then "Next level" or "Stay here".
-5. **Finish.** When the player wins the last level and every other level has stars, the window says "Quest complete!" for reaching the Tenant Wall, and the player can go back to the map to replay levels for 3 stars. If they win level 55 with levels still unfinished, the window says "Level complete!" and how many levels still wait on the map.
+5. **Finish.** When the player wins the last level and every other level has stars, the window says "Quest complete!" for reaching the Stop Gate, and the player can go back to the map to replay levels for 3 stars. If they win level 63 with levels still unfinished, the window says "Level complete!" and how many levels still wait on the map.
 
 ## 5. Screens and components
 
@@ -79,14 +79,15 @@ any machine with `go run .`.
 
 ### 5.2 World map (`WorldMap.jsx`, `themes.js`)
 
-- An illustrated SVG (1000 x 2900 viewBox) with five regions from top to bottom:
+- An illustrated SVG (1000 x 3400 viewBox) with six regions from top to bottom:
   - **Green Valley** (levels 1-10): sky, clouds, mountains, a river, forest, village, owl tower and castle.
   - **Autumn Lands** (levels 11-22): weather vane, mine, signpost, lake, barn, pebble pond, wagon, lanterns, echo cave, podium and Gopher Peak.
   - **Starlight Coast** (levels 23-33): a beach with a lighthouse, pier, stalls and shells, then the sea with boats and sand islands.
   - **Signal Citadel** (levels 34-46): a dark stone island across the sea with walls, towers, a radar dish and glowing circuit lines. Its scenes share a citadel wall and add a prop per level (ledger, gate, doors, bells, watchtower, shields, screens, vault, forge, files).
   - **Robot Workshop** (levels 47-55): a purple workshop floor below the Citadel with pipes, gears and a lit workshop. Its scenes share a panelled workshop wall and Bolt, the helper bot (original SVG), plus a prop per level (page, screens, ink bottle, gate, model files, power meter, bell and canary bird, brick wall between two shops' papers).
+  - **Tool Library** (levels 56-63): a warm wooden floor at the bottom of the map, lined with bookshelves and a big open book. Its scenes share a wall of book shelves, plus a prop per level (a link screen, hex byte tiles, a JSON screen, a three-part token, a cookie jar with a flag list, a log screen and magnifier, a crew of five workers, a stop sign).
 - The map is taller than most screens, so it scrolls Gofi's spot into view (instantly when motion is reduced).
-- A smooth trail joins the 55 level nodes. Finished stretches are painted gold.
+- A smooth trail joins the 63 level nodes. Finished stretches are painted gold.
 - Node states: **open** (white, clickable), **next** (white with a pulsing ring: the first level without stars), **done** (gold with 1 to 3 stars). There are no locked levels.
 - Gofi stands on the suggested next level, and walks there after the player clears it.
 - A side card for the hovered or current level: place, title, concept, story, stars and a Play button.
@@ -196,10 +197,20 @@ Gofi is original SVG art made for this project.
 | 53 | The Token Budget | Power Meter | detector: token use per user | alert on a user over the token budget |
 | 54 | The Canary Bell | Bell Loft | detector: `unicode.IsLetter`, reversed strings | spot a planted canary word even when it is spaced out or backwards |
 | 55 | The Tenant Wall | Tenant Wall | fix: filter before search, `continue` | search only the asking tenant's documents |
+| 56 | The Link Inspector | Link Desk | `net/url`, `Query().Get`, `Scheme`, `Host` | flag open redirects and `javascript:` links in a `next` parameter |
+| 57 | The Packet Parser | Byte Shelf | `encoding/hex`, `binary.BigEndian.Uint16` | parse a toy protocol header and refuse a length that lies |
+| 58 | The API Scout | API Counter | `encoding/json`, struct tags | find notes in an API answer that belong to another user (BOLA) |
+| 59 | The Token Reader | Token Room | `base64.RawURLEncoding`, JSON | read a JWT and flag `alg: none` and an expired token |
+| 60 | The Cookie Jar | Cookie Pantry | `strings.Cut`, `strings.ToLower` | list missing `Secure`, `HttpOnly` and `SameSite` flags |
+| 61 | The Log Hunter | Log Archive | `regexp`, `FindStringSubmatch` | find `../` tricks and a directory scan in a web log |
+| 62 | The Inventory Crew | Crew Hall | `sync.WaitGroup`, `sync.Mutex` | probe five lab machines at once and collect a safe inventory |
+| 63 | The Stop Signal | Stop Gate | `context.WithCancel`, `ctx.Err`, `errors.Is` | stop a sweep when its budget is used up |
 
 Levels 34-46 (Signal Citadel) turn exercises from `docs/SECURITY-ROADMAP.md` into levels. The browser runner has no network or files, so every target is sample data inside the program: a map stands in for a lab server, a slice of structs for a database table, and string slices for logs. Each attack level is paired with a detector or fix (38 after 36, 40 and 42 after the XSS and SQL injection tricks, 46 for brute force).
 
 Levels 47-55 (Robot Workshop) do the same for area 8 of the roadmap, AI and LLM security. Bolt, the helper bot, is a toy function inside each program; no level calls a real AI model. The prompt injection level (47) is followed by its detector (48) and the trick that dodges it, with the fix (49); the other levels are guards: a key scrubber, an agent tool gate, a model file hash check and a token budget. Levels 54 and 55 are the data-only core of Track B tools B3 (canary leak detector) and B9 (multi-tenant retrieval tester).
+
+Levels 56-63 (Tool Library) are the data-only core of area 9 of the roadmap (`docs/GO-LIBRARIES.md`), one Go package each: `net/url`, `encoding/hex` with `encoding/binary`, `encoding/json`, `encoding/base64`, cookie flags with `strings`, `regexp`, `sync` and `context`. As before, the lab server, API answers, tokens and logs are sample data inside the program. The attack ideas (open redirect, lying length field, BOLA, unsigned JWT, weak cookies, path climbing) are all shown from the checker's side.
 
 Every level is one Markdown file in `internal/game/levels/`, named `NN-title.md`
 (for example `07-the-berry-basket.md`). A header between `---` lines holds
@@ -309,7 +320,7 @@ Browser (github.io) ──fetch /api/leaderboard, /api/score, /api/leave──�
 
 ### 8.7 Security limits
 
-- Import allowlist: `fmt`, `strings`, `strconv`, `math`, `sort`, `errors`, `unicode`, `unicode/utf8`, plus `bytes`, `crypto/sha256` and `net/netip` for the security levels. These three work only on values in memory (`net/netip` parses addresses and never connects, unlike `net`). `cgo` is blocked. (`slices` and `maps` were removed because yaegi supports only part of them.)
+- Import allowlist: `fmt`, `strings`, `strconv`, `math`, `sort`, `errors`, `unicode`, `unicode/utf8`, plus `bytes`, `crypto/sha256` and `net/netip` for the security levels, and `context`, `encoding/base64`, `encoding/binary`, `encoding/hex`, `encoding/json`, `net/url`, `regexp` and `sync` for the library levels. All of them work only on values in memory (`net/netip` and `net/url` parse text and never connect, unlike `net` and `net/http`; `regexp` is Go's RE2 engine, which runs in linear time). `cgo` is blocked. (`slices` and `maps` were removed because yaegi supports only part of them.)
 - Online, code runs in the player's own browser, so it cannot reach any server.
 - On the local server, each program may use 2 CPU cores (`GOMAXPROCS`), and on Linux and macOS 1 GB of address space and 10 s of CPU time (set with `ulimit` by `sh` just before the program starts, because Go's standard library can't limit a child process on its own). A program that runs out of memory gets a beginner tip, in both runners.
 - These limits are still not a sandbox. Public hosting needs a container or VM with no network, CPU and memory limits, and a read-only file system.
@@ -338,9 +349,9 @@ A separate command, never built into the game server or the Render image. Lab/CT
 
 ## 10. Roadmap ideas
 
-- More worlds: `select`, `sync.WaitGroup` (needs `sync` on the allowlist), `strings.Builder`, methods on generic types, testing.
+- More worlds: `select`, `strings.Builder`, methods on generic types, testing.
 - Hebrew interface and lessons, with a right-to-left layout.
 - Teacher mode: a class code and exported progress.
 - A hardened server runner that runs player programs in a container.
 - A screen reader pass on the code editor.
-- After the game: `docs/SECURITY-ROADMAP.md` lists 88 Go exercises for security tools in eight areas (the eighth is AI and LLM security), each area with detector exercises, practised only in a legal lab or CTF, plus Track B in area 8 (the `cmd/ailab` lab, section 8.8). The exercises that work on data alone became levels 34-55; the ones that need a real network, files or outside tools stay a reading list.
+- After the game: `docs/SECURITY-ROADMAP.md` lists 144 Go exercises for security tools in nine areas (the eighth is AI and LLM security, the ninth, in `docs/GO-LIBRARIES.md`, is a step-by-step exercise for each Go package and library a penetration tester uses), each area with detector exercises, practised only in a legal lab or CTF, plus Track B in area 8 (the `cmd/ailab` lab, section 8.8). The exercises that work on data alone became levels 34-63; the ones that need a real network, files or outside tools stay a reading list.

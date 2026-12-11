@@ -199,6 +199,23 @@ function Bolt({ x, y, s = 1, eye = "#7fe3ff" }) {
   );
 }
 
+// The shelves behind every Tool Library scene (levels 56-63).
+function LibraryWall() {
+  const colors = ["#e05a47", "#00add8", "#f6c445", "#5bd16b", "#8a7fd0", "#f08c2e"];
+  return (
+    <g stroke="#4a3220" strokeWidth="3">
+      <rect x="0" y="110" width="600" height="96" fill="#8a5a3b" />
+      <line x1="0" y1="158" x2="600" y2="158" />
+      {Array.from({ length: 30 }, (_, i) => (
+        <rect key={i} x={6 + i * 20} y={i % 3 ? 120 : 124} width="14" height={i % 3 ? 36 : 32} strokeWidth="1.5" fill={colors[i % 6]} />
+      ))}
+      {Array.from({ length: 24 }, (_, i) => (
+        <rect key={`b${i}`} x={10 + i * 25} y={i % 2 ? 164 : 168} width="18" height={i % 2 ? 40 : 36} strokeWidth="1.5" fill={colors[(i + 3) % 6]} />
+      ))}
+    </g>
+  );
+}
+
 function SceneProps({ kind }) {
   switch (kind) {
     case "burrow":
@@ -864,6 +881,108 @@ function SceneProps({ kind }) {
               </g>
             ))}
           </g>
+        </>
+      );
+    case "links":
+      return (
+        <>
+          <LibraryWall />
+          <Screen x={300} y={196} lines={["?next=/home   ok", "?next=//evil  !!"]} />
+          <path d="M440 190 q20 -20 40 0 q-20 20 -40 0" fill="none" stroke="#2b3a4a" strokeWidth="5" />
+          <path d="M470 190 q20 -20 40 0 q-20 20 -40 0" fill="none" stroke="#00add8" strokeWidth="5" />
+        </>
+      );
+    case "packets":
+      return (
+        <>
+          <LibraryWall />
+          {["00", "01", "00", "02", "68", "69"].map((b, i) => (
+            <g key={i} transform={`translate(${150 + i * 52} 190)`} stroke="#2b3a4a" strokeWidth="3">
+              <rect x="-22" y="-22" width="44" height="36" rx="4" fill={i < 4 ? "#f6c445" : "#fff8ea"} />
+              <text x="0" y="4" textAnchor="middle" fontSize="15" fontFamily="monospace" fill="#2b3a4a" stroke="none">{b}</text>
+            </g>
+          ))}
+        </>
+      );
+    case "apiscout":
+      return (
+        <>
+          <LibraryWall />
+          <Screen x={300} y={196} lines={['{"owner":"gofi"}', '{"owner":"bolt"}']} />
+          <circle cx="470" cy="170" r="14" fill="#5bd16b" stroke="#2b3a4a" strokeWidth="3" />
+          <circle cx="470" cy="206" r="14" fill="#e05a47" stroke="#2b3a4a" strokeWidth="3" />
+        </>
+      );
+    case "jwt":
+      return (
+        <>
+          <LibraryWall />
+          <g transform="translate(300 200)" stroke="#2b3a4a" strokeWidth="3">
+            <rect x="-120" y="-34" width="240" height="44" rx="8" fill="#fff8ea" />
+            <text x="-104" y="-6" fontSize="16" fontFamily="monospace" fill="#e05a47" stroke="none">eyJ</text>
+            <text x="-62" y="-6" fontSize="16" fontFamily="monospace" fill="#2b3a4a" stroke="none">.</text>
+            <text x="-46" y="-6" fontSize="16" fontFamily="monospace" fill="#8a7fd0" stroke="none">eyJ</text>
+            <text x="-4" y="-6" fontSize="16" fontFamily="monospace" fill="#2b3a4a" stroke="none">.</text>
+            <text x="12" y="-6" fontSize="16" fontFamily="monospace" fill="#00add8" stroke="none">sig?</text>
+          </g>
+        </>
+      );
+    case "cookies":
+      return (
+        <>
+          <LibraryWall />
+          <g transform="translate(300 200)" stroke="#2b3a4a" strokeWidth="3">
+            <path d="M-40 10 L-46 -40 Q0 -60 46 -40 L40 10 Z" fill="#cfe8ff" opacity=".85" />
+            {[[-20, -10], [8, -18], [22, 0], [-6, 2]].map(([cx, cy], i) => (
+              <g key={i}>
+                <circle cx={cx} cy={cy} r="11" fill="#d9a35a" />
+                <circle cx={cx - 3} cy={cy - 2} r="2" fill="#5a3a22" strokeWidth="0" />
+                <circle cx={cx + 3} cy={cy + 3} r="2" fill="#5a3a22" strokeWidth="0" />
+              </g>
+            ))}
+          </g>
+          {["Secure", "HttpOnly", "SameSite"].map((t, i) => (
+            <text key={t} x="420" y={172 + i * 18} fontSize="13" fontFamily="monospace" fill="#2b3a4a">{i === 1 ? "✗ " : "✓ "}{t}</text>
+          ))}
+        </>
+      );
+    case "loghunt":
+      return (
+        <>
+          <LibraryWall />
+          <Screen x={260} y={196} lines={["10.0.0.9 404", "10.0.0.9 404", "10.0.0.9 404"]} color="#f6c445" />
+          <g transform="translate(430 176)" stroke="#2b3a4a" strokeWidth="4">
+            <circle r="20" fill="#bfe7ff" opacity=".7" />
+            <line x1="14" y1="14" x2="34" y2="34" strokeWidth="7" />
+          </g>
+        </>
+      );
+    case "crew":
+      return (
+        <>
+          <LibraryWall />
+          {[160, 240, 320, 400, 480].map((x, i) => (
+            <g key={x} transform={`translate(${x} 212)`} stroke="#2b3a4a" strokeWidth="3">
+              <rect x="-18" y="-40" width="36" height="40" rx="6" fill="#00add8" />
+              <circle cy="-50" r="12" fill="#bfe7ff" />
+              <text y="-14" textAnchor="middle" fontSize="13" fontFamily="monospace" fill="#fff" stroke="none">{i + 1}</text>
+            </g>
+          ))}
+          <rect x="140" y="214" width="360" height="8" fill="#f6c445" stroke="#2b3a4a" strokeWidth="2" />
+        </>
+      );
+    case "stopsign":
+      return (
+        <>
+          <LibraryWall />
+          <line x1="300" y1="214" x2="300" y2="150" stroke="#2b3a4a" strokeWidth="6" />
+          <g transform="translate(300 130)" stroke="#2b3a4a" strokeWidth="3">
+            <path d="M-14 -34 H14 L34 -14 V14 L14 34 H-14 L-34 14 V-14 Z" fill="#e05a47" />
+            <text y="6" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#fff" stroke="none">STOP</text>
+          </g>
+          {[420, 470, 520].map((x, i) => (
+            <circle key={x} cx={x} cy="196" r="10" fill={i < 1 ? "#5bd16b" : "#6b7590"} stroke="#2b3a4a" strokeWidth="3" />
+          ))}
         </>
       );
     default:
