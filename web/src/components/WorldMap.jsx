@@ -304,6 +304,33 @@ export default function WorldMap({ levels, progress, nextId, gopherAt, onPlay, o
             <text x="-62" y="-18" fontSize="12" fontFamily="monospace" fill="#00add8" stroke="none">import</text>
           </g>
 
+          {/* the Web Works at the very bottom: the web and API levels (64-75) */}
+          <path d="M0 3440 Q250 3410 500 3445 T1000 3430 L1000 4040 L0 4040 Z" fill="#7fb8b4" />
+          <path d="M0 3440 Q250 3410 500 3445 T1000 3430" fill="none" stroke="#e7f7f5" strokeWidth="5" opacity=".8" />
+          <path d="M0 3840 Q300 3810 600 3845 T1000 3830 L1000 4040 L0 4040 Z" fill="#6aa6a2" />
+          {/* server racks with blinking lights */}
+          {[[300, 3650], [760, 3660], [60, 3680], [520, 3860], [960, 3850], [250, 4030]].map(([x, y], i) => (
+            <g key={`r${x}`} transform={`translate(${x} ${y})`} stroke="#1f3a40" strokeWidth="3">
+              <rect x="-22" y="-64" width="44" height="64" rx="4" fill="#3b5f66" />
+              {[0, 1, 2].map((j) => (
+                <g key={j}>
+                  <rect x="-16" y={-58 + j * 20} width="32" height="14" rx="2" fill="#24454c" strokeWidth="2" />
+                  <circle className="twinkle" style={{ animationDelay: `${((i + j) % 3) * 0.5}s` }}
+                    cx="10" cy={-51 + j * 20} r="3" fill={j === 1 ? "#5bd16b" : "#f6c445"} strokeWidth="0" />
+                </g>
+              ))}
+            </g>
+          ))}
+          {/* cables between the racks */}
+          <path d="M300 3640 Q530 3600 760 3650 M520 3850 Q740 3800 960 3840" fill="none" stroke="#24454c"
+            strokeWidth="4" opacity=".6" strokeLinecap="round" />
+          {/* a big browser window sign */}
+          <g transform="translate(500 3620)" stroke="#1f3a40" strokeWidth="3">
+            <rect x="-70" y="-46" width="140" height="56" rx="6" fill="#e7f7f5" />
+            <rect x="-70" y="-46" width="140" height="14" rx="6" fill="#00add8" />
+            <text x="-58" y="-6" fontSize="14" fontFamily="monospace" fill="#1f3a40" stroke="none">GET /api</text>
+          </g>
+
           {/* the trail */}
           <path d={path} fill="none" stroke="#f3e2bd" strokeWidth="18" strokeLinecap="round" />
           <path d={path} fill="none" stroke="#c9a46b" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" />

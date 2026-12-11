@@ -2,13 +2,13 @@
 
 You finished Gopher Quest. Levels 34-46 (the Signal Citadel) already
 practise the data-only parts of areas 1 to 7 in the browser, and levels 47-55
-(the Robot Workshop) the data-only parts of area 8, and levels 56-63 (the Tool
-Library) the data-only parts of area 9. Area 8 also has Track B,
+(the Robot Workshop) the data-only parts of area 8, and levels 56-75 (the Tool
+Library and the Web Works) the data-only parts of area 9. Area 8 also has Track B,
 a ready-made AI lab with ten tools you run on your own machine (`cmd/ailab`). This roadmap takes you from those levels to
-writing your own small security tools in Go, in nine areas (144 exercises in
+writing your own small security tools in Go, in nine areas (187 exercises in
 total). Areas 1 to 8 have 10 to 12 exercises each; area 9 has a longer,
 step-by-step exercise for every Go package and library a penetration tester
-uses (56 exercises, in [GO-LIBRARIES.md](GO-LIBRARIES.md)). Plan on 2 to 3 weeks per area. Every exercise
+uses, and three more per web and API project (99 exercises, in [GO-LIBRARIES.md](GO-LIBRARIES.md)). Plan on 2 to 3 weeks per area. Every exercise
 names the Go skill it practises and where you may run it.
 
 New to penetration testing? Read the lesson
@@ -49,7 +49,7 @@ area 1, and area 7 uses almost everything).
 | 6 | Packets, files and forensics | 11 | sample captures, your own files |
 | 7 | Secure code review, detection and capstone | 11 | your own code, full lab |
 | 8 | AI and LLM security | 12 + Track B (11 tools) | the Track B lab (`cmd/ailab`), a local model (Ollama), your own chatbot and agent, Gandalf, PortSwigger LLM labs |
-| 9 | Go libraries for security tools ([GO-LIBRARIES.md](GO-LIBRARIES.md)) | 56 | localhost, your lab VMs, Juice Shop, crAPI, VAmPI, DVGA, Keycloak |
+| 9 | Go libraries for security tools ([GO-LIBRARIES.md](GO-LIBRARIES.md)) | 99 | localhost, your lab VMs, Juice Shop, crAPI, VAmPI, DVGA, Keycloak |
 
 ## Area 1: Go for tools (bridge from Gopher Quest)
 
@@ -279,10 +279,17 @@ steps:
   Rod, fasthttp, both WebSocket libraries, gRPC, protobuf, kin-openapi,
   golang-jwt, go-jose, `x/oauth2`, go-oidc, gjson, uTLS) and projects such as
   an API authorization test suite and an OIDC discovery analyzer.
+- Part D (9.57-9.99): going deeper on web and API. Three more exercises per
+  project at rising difficulty (CSP and CORS variants, cookie and session
+  edge cases, scoped crawling, OpenAPI linting and diffing, JWT, JWE, OIDC
+  and JWKS checks, BOLA, BFLA and mass assignment, GraphQL limits, gRPC and
+  protobuf, WebSocket authorization and limits, TLS checks, regression
+  suites), plus seven library drills.
 
 Every network and web tool in area 9 calls the 1.6 scope guard before each
 connection and fails closed on anything outside `127.0.0.1`, `::1` and your
-lab ranges. Levels 56-63 in the game practise the data-only core.
+lab ranges. Levels 56-63 (Tool Library) and 64-75 (Web Works) in the game
+practise the data-only core.
 
 ## Lab setup
 

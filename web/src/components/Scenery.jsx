@@ -216,6 +216,33 @@ function LibraryWall() {
   );
 }
 
+// The browser windows and server racks behind every Web Works scene (levels 64-75).
+function WorksWall() {
+  return (
+    <g stroke="#1f3a40" strokeWidth="3">
+      {[40, 520].map((x) => (
+        <g key={x} transform={`translate(${x} 214)`}>
+          <rect x="-26" y="-96" width="52" height="96" rx="4" fill="#3b5f66" />
+          {[0, 1, 2, 3].map((i) => (
+            <g key={i}>
+              <rect x="-20" y={-88 + i * 22} width="40" height="16" rx="2" fill="#24454c" strokeWidth="2" />
+              <circle cx="12" cy={-80 + i * 22} r="3" fill={i % 2 ? "#5bd16b" : "#f6c445"} strokeWidth="0" />
+            </g>
+          ))}
+        </g>
+      ))}
+      <g transform="translate(300 112)" strokeWidth="2.5">
+        <rect x="-150" y="-34" width="300" height="20" rx="5" fill="#e7f7f5" />
+        {["#e05a47", "#f6c445", "#5bd16b"].map((c, i) => (
+          <circle key={c} cx={-138 + i * 12} cy="-24" r="4" fill={c} strokeWidth="1" />
+        ))}
+        <rect x="-96" y="-30" width="200" height="12" rx="6" fill="#fff" strokeWidth="1.5" />
+        <text x="-88" y="-21" fontSize="10" fontFamily="monospace" fill="#1f3a40" stroke="none">http://127.0.0.1:8080/</text>
+      </g>
+    </g>
+  );
+}
+
 function SceneProps({ kind }) {
   switch (kind) {
     case "burrow":
@@ -982,6 +1009,187 @@ function SceneProps({ kind }) {
           </g>
           {[420, 470, 520].map((x, i) => (
             <circle key={x} cx={x} cy="196" r="10" fill={i < 1 ? "#5bd16b" : "#6b7590"} stroke="#2b3a4a" strokeWidth="3" />
+          ))}
+        </>
+      );
+    case "corsmirror":
+      return (
+        <>
+          <WorksWall />
+          <g transform="translate(250 210)" stroke="#1f3a40" strokeWidth="3">
+            <rect x="-10" y="-8" width="20" height="10" fill="#8a5a3b" />
+            <ellipse cx="0" cy="-50" rx="34" ry="44" fill="#bfe7ff" />
+            <path d="M-16 -70 L4 -30" stroke="#fff" strokeWidth="4" opacity=".8" />
+          </g>
+          <Screen x={410} y={196} lines={["Origin: evil", "Allow: evil  !!"]} color="#f6c445" />
+        </>
+      );
+    case "cookieprefix":
+      return (
+        <>
+          <WorksWall />
+          <g transform="translate(300 214)" stroke="#1f3a40" strokeWidth="3">
+            <rect x="-90" y="-30" width="180" height="30" fill="#e9c58f" />
+            <path d="M-98 -30 L98 -30 L88 -56 L-88 -56 Z" fill="#00add8" />
+            {[-60, -20, 20, 60].map((cx, i) => (
+              <g key={cx}>
+                <circle cx={cx} cy="-40" r="12" fill="#d9a35a" />
+                <text x={cx} y="-36" textAnchor="middle" fontSize="9" fontFamily="monospace" fill="#2b3a4a" stroke="none">{["__H", "__S", "sid", "none"][i]}</text>
+              </g>
+            ))}
+          </g>
+        </>
+      );
+    case "crawler":
+      return (
+        <>
+          <WorksWall />
+          <g stroke="#1f3a40" strokeWidth="2.5" fill="none">
+            {[[300, 140, 200, 196], [300, 140, 300, 200], [300, 140, 400, 196], [200, 196, 160, 220]].map(([a, b, c, d], i) => (
+              <line key={i} x1={a} y1={b} x2={c} y2={d} />
+            ))}
+          </g>
+          {[[300, 140, "#00add8"], [200, 196, "#5bd16b"], [300, 200, "#5bd16b"], [400, 196, "#e05a47"], [160, 220, "#f6c445"]].map(([x, y, c]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="11" fill={c} stroke="#1f3a40" strokeWidth="3" />
+          ))}
+          <text x="380" y="226" fontSize="12" fontFamily="monospace" fill="#1f3a40">off scope</text>
+        </>
+      );
+    case "specdiff":
+      return (
+        <>
+          <WorksWall />
+          {[[220, "v1"], [380, "v2"]].map(([x, v]) => (
+            <g key={v} transform={`translate(${x} 210)`} stroke="#1f3a40" strokeWidth="3">
+              <rect x="-56" y="-70" width="112" height="70" fill="#2f6fb0" />
+              <text x="-46" y="-50" fontSize="12" fontFamily="monospace" fill="#fff" stroke="none">{v}</text>
+              <line x1="-46" y1="-36" x2="40" y2="-36" stroke="#bfe7ff" strokeWidth="2" />
+              <line x1="-46" y1="-22" x2={v === "v2" ? 10 : 40} y2="-22" stroke={v === "v2" ? "#f6c445" : "#bfe7ff"} strokeWidth="2" />
+              <line x1="-46" y1="-10" x2="30" y2="-10" stroke="#bfe7ff" strokeWidth="2" />
+            </g>
+          ))}
+          <text x="300" y="180" textAnchor="middle" fontSize="20" fill="#1f3a40">≠</text>
+        </>
+      );
+    case "strictgate":
+      return (
+        <>
+          <WorksWall />
+          <g transform="translate(300 214)" stroke="#1f3a40" strokeWidth="3">
+            <rect x="-70" y="-80" width="18" height="80" fill="#6b7590" />
+            <rect x="52" y="-80" width="18" height="80" fill="#6b7590" />
+            <rect x="-52" y="-64" width="104" height="8" fill="#e05a47" />
+          </g>
+          {["alg ✓", "iss ✓", "aud ✗", "exp ✓"].map((t, i) => (
+            <text key={t} x="410" y={160 + i * 16} fontSize="12" fontFamily="monospace" fill="#1f3a40">{t}</text>
+          ))}
+        </>
+      );
+    case "discovery":
+      return (
+        <>
+          <WorksWall />
+          <line x1="300" y1="214" x2="300" y2="110" stroke="#c9d3ff" strokeWidth="6" />
+          {[["issuer", -1, 126], ["token", 1, 150], ["jwks", -1, 174]].map(([t, dir, y]) => (
+            <g key={t} transform={`translate(300 ${y})`} stroke="#c9d3ff" strokeWidth="2">
+              <path d={dir > 0 ? "M0 -9 H70 L82 0 L70 9 H0 Z" : "M0 -9 H-70 L-82 0 L-70 9 H0 Z"} fill="#2f6fb0" />
+              <text x={dir > 0 ? 8 : -74} y="4" fontSize="11" fontFamily="monospace" fill="#fff" stroke="none">{t}</text>
+            </g>
+          ))}
+          <g transform="translate(440 200)" stroke="#c9d3ff" strokeWidth="2.5">
+            <circle r="10" fill="#f6c445" />
+            <rect x="8" y="-3" width="26" height="6" fill="#f6c445" />
+          </g>
+        </>
+      );
+    case "rolematrix":
+      return (
+        <>
+          <WorksWall />
+          <g transform="translate(220 136)" stroke="#1f3a40" strokeWidth="2">
+            {[0, 1, 2].map((r) =>
+              [0, 1, 2, 3].map((c) => {
+                const bug = (r === 0 && c === 2) || (r === 1 && c === 0);
+                return <rect key={`${r}${c}`} x={c * 40} y={r * 26} width="36" height="22" fill={bug ? "#e05a47" : "#5bd16b"} />;
+              })
+            )}
+          </g>
+          {["alice", "bob", "ada"].map((n, i) => (
+            <text key={n} x="170" y={151 + i * 26} fontSize="11" fontFamily="monospace" fill="#1f3a40">{n}</text>
+          ))}
+        </>
+      );
+    case "querydepth":
+      return (
+        <>
+          <WorksWall />
+          <g transform="translate(300 214)" stroke="#1f3a40" strokeWidth="3">
+            <ellipse cx="0" cy="-6" rx="60" ry="14" fill="#6b7590" />
+            <rect x="-60" y="-30" width="120" height="24" fill="#8a94b0" />
+            <ellipse cx="0" cy="-30" rx="60" ry="14" fill="#24454c" />
+          </g>
+          <text x="300" y="164" textAnchor="middle" fontSize="16" fontFamily="monospace" fill="#1f3a40">{"{ { { { { } } } } }"}</text>
+          <text x="440" y="200" fontSize="13" fontFamily="monospace" fill="#e05a47">depth 5 &gt; 4</text>
+        </>
+      );
+    case "wireloom":
+      return (
+        <>
+          <WorksWall />
+          {["08", "96", "01", "12", "04", "67"].map((b, i) => (
+            <g key={i} transform={`translate(${160 + i * 56} 196)`} stroke="#1f3a40" strokeWidth="3">
+              <rect x="-22" y="-20" width="44" height="34" rx="4" fill={i === 0 || i === 3 ? "#00add8" : "#fff8ea"} />
+              <text x="0" y="4" textAnchor="middle" fontSize="14" fontFamily="monospace" fill="#1f3a40" stroke="none">{b}</text>
+            </g>
+          ))}
+          <path d="M140 160 Q300 130 460 160" fill="none" stroke="#f6c445" strokeWidth="4" />
+        </>
+      );
+    case "frames":
+      return (
+        <>
+          <WorksWall />
+          <g transform="translate(250 214)" stroke="#c9d3ff" strokeWidth="3">
+            <path d="M-20 0 L-10 -100 H10 L20 0 Z" fill="#3b5f66" />
+            <circle cy="-108" r="8" fill="#f6c445" className="twinkle" />
+          </g>
+          {[["81 87", "#5bd16b"], ["81 07", "#e05a47"], ["89 84", "#5bd16b"]].map(([t, c], i) => (
+            <g key={t} transform={`translate(${340 + i * 70} ${170 + (i % 2) * 20})`} stroke="#c9d3ff" strokeWidth="2">
+              <rect x="-28" y="-14" width="56" height="24" rx="12" fill={c} />
+              <text x="0" y="3" textAnchor="middle" fontSize="11" fontFamily="monospace" fill="#10202a" stroke="none">{t}</text>
+            </g>
+          ))}
+        </>
+      );
+    case "tlsgrade":
+      return (
+        <>
+          <WorksWall />
+          <g transform="translate(260 206)" stroke="#1f3a40" strokeWidth="3">
+            <path d="M-22 -40 V-56 A22 22 0 0 1 22 -56 V-40" fill="none" strokeWidth="7" />
+            <rect x="-34" y="-42" width="68" height="50" rx="6" fill="#f6c445" />
+            <circle cy="-20" r="6" fill="#1f3a40" />
+          </g>
+          {[["A", "#5bd16b"], ["C", "#f6c445"], ["F", "#e05a47"]].map(([g, c], i) => (
+            <g key={g} transform={`translate(${370 + i * 46} 180)`} stroke="#1f3a40" strokeWidth="3">
+              <rect x="-18" y="-18" width="36" height="36" rx="6" fill={c} />
+              <text y="7" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#1f3a40" stroke="none">{g}</text>
+            </g>
+          ))}
+        </>
+      );
+    case "regression":
+      return (
+        <>
+          <WorksWall />
+          <path d="M110 214 Q300 170 490 214" fill="none" stroke="#1f3a40" strokeWidth="10" />
+          <path d="M110 214 Q300 170 490 214" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="10 10" />
+          {[["PASS", "#5bd16b", 170], ["FAIL", "#e05a47", 300], ["PASS", "#5bd16b", 430]].map(([t, c, x], i) => (
+            <g key={i} transform={`translate(${x} 160)`} stroke="#1f3a40" strokeWidth="2.5">
+              <line x1="0" y1="0" x2="0" y2="40" />
+              <rect x="0" y="-16" width="46" height="20" fill={c} />
+              <text x="5" y="-1" fontSize="11" fontFamily="monospace" fill="#fff" stroke="none">{t}</text>
+            </g>
           ))}
         </>
       );
